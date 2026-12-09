@@ -49,3 +49,6 @@ app.*.map.json
 
 # Lifer: the API contact is passed in at build time and never committed.
 /config/contact.json
+
+# Screenshot differences from a failed test run.
+/test/goldens/failures/
