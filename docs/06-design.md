@@ -25,6 +25,8 @@ The direction was set with six design skills. Hallmark's *Garden* theme was the 
 
 Emil Kowalski's motion skill guided the motion: short durations and a strong ease-out. Every pair of colours was checked for WCAG contrast with a script before it went in.
 
+avoid-ai-design's checker now runs after every file Claude Code edits in this repository, and reports serious tells straight back to it. It reads web files only, so it covers mockups and pages rather than the Flutter code (see `.claude/hooks/avoid-ai-design/README.md`).
+
 ## Principles
 
 1. **Credit every photo.** Show only openly licensed images, always with author and licence.
