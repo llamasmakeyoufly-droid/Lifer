@@ -34,15 +34,23 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, Insets.xl),
+          padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.xl),
           children: [
-            Semantics(header: true, child: Text('Profile', style: text.headlineMedium)),
-            const SizedBox(height: Insets.xxs),
-            Text(
-              'Your settings and your data, all kept on this phone.',
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(header: true, child: Text('Profile', style: text.headlineLarge)),
+                  const SizedBox(height: Insets.xxs),
+                  Text(
+                    'Your settings and your data, all kept on this phone.',
+                    style: text.bodyMedium?.copyWith(color: colors.ink2),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: Insets.lg),
+            const SizedBox(height: Insets.xl),
             _Section(
               title: 'Names',
               footer:
@@ -119,7 +127,10 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Theme',
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(Insets.sm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Insets.screen,
+                    vertical: Insets.sm,
+                  ),
                   child: SegmentedButton<ThemePreference>(
                     segments: const [
                       ButtonSegment(value: ThemePreference.system, label: Text('System')),
@@ -140,19 +151,16 @@ class SettingsScreen extends ConsumerWidget {
                   'you change phones.',
               children: [
                 _ActionTile(
-                  icon: Icons.table_chart_outlined,
                   title: 'Export a spreadsheet',
                   subtitle: 'Every sighting as CSV, with Darwin Core columns',
                   onTap: () => unawaited(_exportCsv(context, ref)),
                 ),
                 _ActionTile(
-                  icon: Icons.save_alt_rounded,
                   title: 'Back up',
                   subtitle: 'Everything in one file, to restore on any phone',
                   onTap: () => unawaited(_backUp(context, ref)),
                 ),
                 _ActionTile(
-                  icon: Icons.settings_backup_restore_rounded,
                   title: 'Restore a backup',
                   subtitle: 'Adds the sightings from a Lifer backup',
                   onTap: () => unawaited(_restore(context, ref)),
@@ -164,15 +172,11 @@ class SettingsScreen extends ConsumerWidget {
               title: 'About',
               children: [
                 _ActionTile(
-                  icon: Icons.menu_book_outlined,
                   title: 'Sources and credits',
+                  opensPage: true,
                   onTap: () => unawaited(context.push(Routes.credits)),
                 ),
-                const ListTile(
-                  leading: Icon(Icons.info_outline_rounded),
-                  title: Text('Version'),
-                  trailing: Text(AppConfig.version),
-                ),
+                const ListTile(title: Text('Version'), trailing: Text(AppConfig.version)),
               ],
             ),
           ],
@@ -348,6 +352,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
 
 // ----------------------------------------------------------------- widgets
 
+/// A titled group of settings: ruled rows, then a note on what they do.
 class _Section extends StatelessWidget {
   const new({required this.title, required this.children, this.footer});
 
@@ -360,19 +365,19 @@ class _Section extends StatelessWidget {
     final text = context.textStyles;
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.lg),
+      padding: const EdgeInsets.only(bottom: Insets.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: Insets.xxs, bottom: Insets.xs),
-            child: Semantics(header: true, child: Text(title, style: text.titleMedium)),
+            padding: const EdgeInsets.fromLTRB(Insets.screen, 0, Insets.screen, Insets.xs),
+            child: Semantics(header: true, child: Text(title, style: text.titleLarge)),
           ),
-          CardList(children: children),
+          RuledList(top: true, bottom: true, children: children),
           if (footer case final footer?)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.xxs, Insets.xs, Insets.xxs, 0),
-              child: Text(footer, style: text.bodySmall?.copyWith(color: colors.ink2)),
+              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
+              child: Text(footer, style: text.bodySmall?.copyWith(color: colors.muted)),
             ),
         ],
       ),
@@ -405,7 +410,7 @@ class _WithName extends StatelessWidget {
   }
 }
 
-/// A setting with a current value that opens a choice.
+/// A setting with its current value on the right; tapping offers the others.
 class _ChoiceTile extends StatelessWidget {
   const new({required this.title, required this.value, required this.onTap});
 
@@ -415,30 +420,27 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      subtitle: Text(value),
-      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
-      onTap: onTap,
-    );
+    return ListTile(title: Text(title), trailing: Text(value), onTap: onTap);
   }
 }
 
+/// Something to do, such as an export, or another page to open.
 class _ActionTile extends StatelessWidget {
-  const new({required this.icon, required this.title, required this.onTap, this.subtitle});
+  const new({required this.title, required this.onTap, this.subtitle, this.opensPage = false});
 
-  final IconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
 
+  /// Adds a chevron, for rows that lead to another screen.
+  final bool opensPage;
+
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+      trailing: opensPage ? Icon(Icons.chevron_right, color: context.colors.muted) : null,
       onTap: onTap,
     );
   }
@@ -461,18 +463,22 @@ class _TaxonomyTile extends ConsumerWidget {
       (_, null) => 'Not checked yet',
       (_, final at?) => 'Checked ${Format.relativeDay(at, now: now)}',
     };
+    final colors = context.colors;
     return ListTile(
-      leading: const Icon(Icons.account_tree_outlined),
       title: const Text('Taxonomy updates'),
-      subtitle: Text([status, if (open > 0) '$open waiting for you'].join(' · ')),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // The subtitle says it in words.
-          if (open > 0) ExcludeSemantics(child: Badge(label: Text('$open'))),
-          Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
-        ],
+      subtitle: Text.rich(
+        TextSpan(
+          text: status,
+          children: [
+            if (open > 0)
+              TextSpan(
+                text: ', $open waiting for you',
+                style: TextStyle(color: colors.accent, fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
       ),
+      trailing: Icon(Icons.chevron_right, color: colors.muted),
       onTap: () => unawaited(context.push(Routes.updates)),
     );
   }

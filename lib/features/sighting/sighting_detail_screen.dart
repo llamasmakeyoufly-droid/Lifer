@@ -148,16 +148,16 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
                     AsyncValue(hasValue: false, hasError: false) =>
                       const CircularProgressIndicator(),
                     AsyncError(:final error) => MessageView(
-                      icon: Icons.error_outline_rounded,
+                      icon: Icons.error_outline,
                       title: "Can't open this sighting",
                       message: '$error',
                     ),
                     _ when item == null => const MessageView(
-                      icon: Icons.search_off_rounded,
+                      icon: Icons.search_off,
                       title: "This sighting isn't on this phone",
                     ),
                     _ => MessageView(
-                      icon: Icons.delete_outline_rounded,
+                      icon: Icons.delete_outline,
                       title: 'This sighting was deleted',
                       actionLabel: 'Restore it',
                       onAction: () => unawaited(ref.read(sightingRepositoryProvider).restore(_id)),
@@ -206,35 +206,34 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
             ScreenHeader(
               title: 'Sighting',
               actions: [
-                CircleIconButton(
-                  icon: Icons.delete_outline_rounded,
+                HeaderIconButton(
+                  icon: Icons.delete_outline,
                   label: 'Delete sighting',
                   onPressed: () => unawaited(_delete(item)),
                 ),
               ],
             ),
-            const SizedBox(height: Insets.sm),
-            _TaxonCard(
+            const SizedBox(height: Insets.xs),
+            _SpeciesBlock(
               item: item,
               status: status,
               onIdentify: () => unawaited(_identify(sighting)),
             ),
-            const SizedBox(height: Insets.sm),
+            const SizedBox(height: Insets.md),
+            const Divider(),
             _Details(sighting: sighting, taxon: taxon),
             const SizedBox(height: Insets.md),
             Text(
               'Logged on ${Format.date(logged)}',
-              style: text.labelSmall?.copyWith(color: colors.ink3),
-              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: colors.muted),
             ),
           ],
         ),
       ),
       bottomNavigationBar: BottomActionBar(
-        child: FilledButton.icon(
+        child: FilledButton(
           onPressed: () => unawaited(context.push(Routes.editSighting(_id))),
-          icon: const Icon(Icons.edit_rounded, size: 20),
-          label: const Text('Edit sighting'),
+          child: const Text('Edit sighting'),
         ),
       ),
     );
@@ -253,7 +252,9 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
   }
 }
 
-class _TaxonCard extends StatelessWidget {
+/// The species at the head of the record: opens its page, or, for a
+/// sighting you have not named yet, offers to identify it.
+class _SpeciesBlock extends StatelessWidget {
   const new({required this.item, required this.status, required this.onIdentify});
 
   final SightingWithTaxon item;
@@ -267,70 +268,62 @@ class _TaxonCard extends StatelessWidget {
     final text = context.textStyles;
     final colors = context.colors;
     final taxon = item.taxon;
-    final titleStyle = text.titleMedium?.copyWith(fontSize: 17, height: 22 / 17);
-    final thumb = TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other, size: 60);
+    final thumb = TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other, size: 64);
     final status = this.status;
 
-    return SurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (taxon == null)
-            Padding(
-              padding: const EdgeInsets.all(Insets.sm),
-              child: Row(
-                children: [
-                  thumb,
-                  const SizedBox(width: Insets.sm),
-                  Expanded(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(item.sighting.recordedName, style: titleStyle),
-                        const LiferBadge('TO IDENTIFY'),
-                      ],
-                    ),
-                  ),
-                  TextButton(onPressed: onIdentify, child: const Text('Identify')),
-                ],
-              ),
-            )
-          else
-            PressableSurface(
-              onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
-              child: Padding(
-                padding: const EdgeInsets.all(Insets.sm),
-                child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (taxon == null)
+          Row(
+            children: [
+              thumb,
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Wrap(
+                  spacing: Insets.xs,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    thumb,
-                    const SizedBox(width: Insets.sm),
-                    Expanded(
-                      child: TaxonNameText(
-                        taxon: taxon,
-                        showRank: !taxon.isSpeciesOrBelow,
-                        maxLines: 2,
-                        primaryStyle: titleStyle,
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: colors.ink3),
+                    Text(item.sighting.recordedName, style: text.titleLarge),
+                    const Tag('To identify'),
                   ],
                 ),
               ),
+              const SizedBox(width: Insets.sm),
+              InlineLink(label: 'Identify', onPressed: onIdentify),
+            ],
+          )
+        else
+          PressableSurface(
+            radius: Radii.box,
+            onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
+            child: Row(
+              children: [
+                thumb,
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: TaxonNameText(
+                    taxon: taxon,
+                    showRank: !taxon.isSpeciesOrBelow,
+                    maxLines: 2,
+                    primaryStyle: text.titleLarge,
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: colors.muted),
+              ],
             ),
-          if (status case (:final message, :final lifer))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.sm, 0, Insets.sm, Insets.sm),
-              child: StatusNote(message, lifer: lifer),
-            ),
+          ),
+        if (status case (:final message, :final lifer)) ...[
+          const SizedBox(height: Insets.sm),
+          StatusNote(message, lifer: lifer),
         ],
-      ),
+      ],
     );
   }
 }
 
+/// The record itself, as label and value in two columns between rules.
 class _Details extends StatelessWidget {
   const new({required this.sighting, required this.taxon});
 
@@ -339,7 +332,6 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final s = sighting;
     final (latitude, longitude, accuracy) = (s.latitude, s.longitude, s.accuracyM);
     final position = latitude != null && longitude != null
@@ -350,60 +342,35 @@ class _Details extends StatelessWidget {
         : null;
     final count = s.individualCount;
     final rows = [
+      _Detail(label: 'When', value: Format.longDate(s.observedLocal, s.precision)),
       _Detail(
-        icon: Icons.event_rounded,
-        label: 'When',
-        value: Format.longDate(s.observedLocal, s.precision),
-      ),
-      _Detail(
-        icon: Icons.place_outlined,
         label: 'Where',
         value: s.placeLabel ?? (position == null ? 'Not recorded' : 'Location saved'),
         note: position,
         action: latitude != null && longitude != null
-            ? TextButton(
+            ? InlineLink(
+                label: 'Show on map',
                 onPressed: () => unawaited(openLink(context, _mapUrl(latitude, longitude))),
-                child: const Text('Show on map'),
               )
             : null,
       ),
-      _Detail(
-        icon: Icons.tag_rounded,
-        label: 'How many',
-        value: count == null ? 'Not recorded' : Format.count(count),
-      ),
-      _Detail(
-        icon: s.evidenceKind == Evidence.heard ? Icons.hearing_rounded : Icons.visibility_outlined,
-        label: 'Recorded by',
-        value: evidenceLabel(s.evidenceKind),
-      ),
-      _Detail(
-        icon: Icons.park_outlined,
-        label: 'Wild or captive',
-        value: s.isWild ? 'Wild' : 'Captive or cultivated',
-      ),
-      if (s.notes case final notes?)
-        _Detail(icon: Icons.notes_rounded, label: 'Notes', value: notes),
+      _Detail(label: 'How many', value: count == null ? 'Not recorded' : Format.count(count)),
+      _Detail(label: 'Recorded by', value: evidenceLabel(s.evidenceKind)),
+      _Detail(label: 'Wild or captive', value: s.isWild ? 'Wild' : 'Captive or cultivated'),
+      if (s.notes case final notes?) _Detail(label: 'Notes', value: notes),
       if (_recordedAs(s, taxon) case final name?)
         _Detail(
-          icon: Icons.history_rounded,
           label: 'Recorded as',
           value: name,
           note: 'The name has changed since you logged this.',
         ),
     ];
 
-    return SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, row) in rows.indexed) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: colors.divider),
-            row,
-          ],
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final row in rows) ...[row, const Divider()],
+      ],
     );
   }
 
@@ -418,9 +385,11 @@ class _Details extends StatelessWidget {
 }
 
 class _Detail extends StatelessWidget {
-  const new({required this.icon, required this.label, required this.value, this.note, this.action});
+  const new({required this.label, required this.value, this.note, this.action});
 
-  final IconData icon;
+  /// Wide enough for "Wild or captive" on one line at the default size.
+  static const double _labelWidth = 116;
+
   final String label;
   final String value;
 
@@ -433,32 +402,39 @@ class _Detail extends StatelessWidget {
     final text = context.textStyles;
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Insets.sm),
-      child: Row(
+      padding: EdgeInsets.only(top: Insets.sm, bottom: action == null ? Insets.sm : 0),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: colors.ink3),
-          ),
-          const SizedBox(width: Insets.sm),
-          Expanded(
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: text.labelMedium?.copyWith(color: colors.ink3)),
-                  const SizedBox(height: 2),
-                  Text(value, style: text.bodyLarge),
-                  if (note case final note?) ...[
-                    const SizedBox(height: 2),
-                    Text(note, style: text.bodySmall?.copyWith(color: colors.ink2)),
-                  ],
-                ],
-              ),
+          MergeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                SizedBox(
+                  width: _labelWidth,
+                  child: Text(label, style: text.bodyMedium?.copyWith(color: colors.muted)),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(value, style: text.bodyLarge),
+                      if (note case final note?) ...[
+                        const SizedBox(height: 2),
+                        Text(note, style: text.bodySmall?.copyWith(color: colors.muted)),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          if (action case final action?) ...[const SizedBox(width: Insets.xs), action],
+          if (action case final action?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: _labelWidth),
+              child: action,
+            ),
         ],
       ),
     );

@@ -27,8 +27,8 @@ void main() {
   testApp('lists every species, newest lifer first', location: Routes.list(), seed: _seed, (
     app,
   ) async {
-    expect(find.text('Life list · 3'), findsOneWidget);
-    expect(find.textContaining('· 2 sightings'), findsOneWidget);
+    expect(find.text('3 species, newest lifers first'), findsOneWidget);
+    expect(find.textContaining(', 2 sightings'), findsOneWidget);
     final mint = app.tester.getTopLeft(find.text('Water Mint'));
     final blackbird = app.tester.getTopLeft(find.text('Eurasian Blackbird'));
     expect(mint.dy, lessThan(blackbird.dy));
@@ -43,10 +43,10 @@ void main() {
     await app.type('thrush');
     expect(find.text('Song Thrush'), findsOneWidget);
     expect(find.text('Eurasian Blackbird'), findsNothing);
-    expect(find.text('Showing 1 of 3'), findsOneWidget);
+    expect(find.text('Showing 1 of 3, newest lifers first'), findsOneWidget);
 
     await app.type('');
-    await app.tester.tap(find.text('Plants · 1'));
+    await app.tester.tap(find.text('Plants 1', findRichText: true));
     await app.tester.pumpAndSettle();
     expect(find.text('Water Mint'), findsOneWidget);
     expect(find.text('Song Thrush'), findsNothing);

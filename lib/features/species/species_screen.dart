@@ -48,7 +48,7 @@ class SpeciesScreen extends ConsumerWidget {
                   child: Center(
                     child: failed
                         ? MessageView(
-                            icon: Icons.cloud_off_rounded,
+                            icon: Icons.cloud_off,
                             title: "Couldn't load this species",
                             message: 'Check your connection and try again.',
                             actionLabel: 'Try again',
@@ -77,36 +77,24 @@ class _SpeciesPage extends ConsumerWidget {
     final id = taxon.id;
     final photos = ref.watch(taxonPhotosProvider(id)).value ?? const [];
     final sightings = ref.watch(taxonSightingsProvider(id)).value ?? const [];
-    final heroHeight = 280 + MediaQuery.paddingOf(context).top * 0.5;
+    final heroHeight = 300 + MediaQuery.paddingOf(context).top * 0.5;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          // One sliver, so that the title sheet can overlap the photo and
-          // paint over it: a scroll view paints earlier slivers on top.
           SliverToBoxAdapter(
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                _Hero(taxon: taxon, photos: photos, height: heroHeight),
-                Padding(
-                  padding: EdgeInsets.only(top: heroHeight - Radii.sheet),
-                  child: _TitleSheet(taxon: taxon, sightingCount: sightings.length),
-                ),
-              ],
-            ),
+            child: _Hero(taxon: taxon, photos: photos, height: heroHeight),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.xl),
+            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, Insets.xxl),
             sliver: SliverList.list(
               children: [
+                _TitleBlock(taxon: taxon, sightingCount: sightings.length),
                 if (!taxon.isActive) ...[
+                  const SizedBox(height: Insets.lg),
                   _InactiveNotice(taxon: taxon),
-                  const SizedBox(height: Insets.sm),
                 ],
                 _YourSightings(taxon: taxon, sightings: sightings),
-                const SizedBox(height: Insets.sm),
                 _Classification(taxon: taxon),
-                const SizedBox(height: Insets.sm),
                 _About(taxon: taxon),
                 _Sources(taxon: taxon),
               ],
@@ -118,13 +106,54 @@ class _SpeciesPage extends ConsumerWidget {
   }
 }
 
+/// A part of the page: a rule, a title, then what it holds.
+class _Section extends StatelessWidget {
+  const new({required this.title, required this.children, this.subtitle, this.action});
+
+  final String title;
+  final String? subtitle;
+
+  /// Set at the end of the title line, such as "Log sighting".
+  final Widget? action;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.textStyles;
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(),
+          const SizedBox(height: Insets.lg),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(header: true, child: Text(title, style: text.titleLarge)),
+              ),
+              ?action,
+            ],
+          ),
+          if (subtitle case final subtitle?) ...[
+            const SizedBox(height: Insets.xxs),
+            Text(subtitle, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+          ],
+          const SizedBox(height: Insets.sm),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// The photos, full width, with the credit for the one showing set under
+/// them as a caption.
 class _Hero extends StatefulWidget {
   const new({required this.taxon, required this.photos, required this.height});
 
   final TaxonRow taxon;
   final List<TaxonPhotoRow> photos;
-
-  /// Including the strip at the bottom that the title sheet covers.
   final double height;
 
   @override
@@ -137,95 +166,92 @@ class _HeroState extends State<_Hero> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final text = context.textStyles;
     final photos = widget.photos;
+    final group = widget.taxon.group;
     final topInset = MediaQuery.paddingOf(context).top;
     final current = photos.isEmpty ? null : photos[_page.clamp(0, photos.length - 1)];
-    return SizedBox(
-      height: widget.height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (photos.isEmpty)
-            ColoredBox(
-              color: groupTint(context, widget.taxon.group),
-              child: Center(child: GroupIcon(widget.taxon.group, size: 72)),
-            )
-          else
-            Semantics(
-              label: 'Photo ${_page + 1} of ${photos.length} of ${widget.taxon.displayName}',
-              image: true,
-              child: PageView.builder(
-                itemCount: photos.length,
-                onPageChanged: (page) => setState(() => _page = page),
-                itemBuilder: (context, i) => RemotePhoto(
-                  url: photos[i].urlMedium ?? photos[i].urlSquare ?? '',
-                  fadeIn: const Duration(milliseconds: 300),
-                  placeholder: ColoredBox(color: groupTint(context, widget.taxon.group)),
-                  error: ColoredBox(
-                    color: groupTint(context, widget.taxon.group),
-                    child: Center(child: GroupIcon(widget.taxon.group, size: 56)),
+    final credit = current == null
+        ? null
+        : Credits.photo(attribution: current.attribution, license: current.license);
+    Widget blank({double? icon}) => ColoredBox(
+      color: colors.paper2,
+      child: icon == null ? null : Center(child: GroupIcon(group, size: icon)),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: widget.height,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (photos.isEmpty)
+                blank(icon: 72)
+              else
+                Semantics(
+                  label: 'Photo ${_page + 1} of ${photos.length} of ${widget.taxon.displayName}',
+                  image: true,
+                  child: PageView.builder(
+                    itemCount: photos.length,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    itemBuilder: (context, i) => RemotePhoto(
+                      url: photos[i].urlMedium ?? photos[i].urlSquare ?? '',
+                      fadeIn: Motion.long,
+                      placeholder: blank(),
+                      error: blank(icon: 56),
+                    ),
+                  ),
+                ),
+              PositionedDirectional(
+                top: topInset + Insets.xs,
+                start: Insets.sm,
+                child: HeaderIconButton(
+                  icon: Icons.arrow_back,
+                  label: 'Back',
+                  overPhoto: true,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+              PositionedDirectional(
+                top: topInset + Insets.xs,
+                end: Insets.sm,
+                child: Builder(
+                  builder: (buttonContext) => HeaderIconButton(
+                    icon: Icons.ios_share,
+                    label: 'Share',
+                    overPhoto: true,
+                    onPressed: () => unawaited(_share(buttonContext)),
                   ),
                 ),
               ),
-            ),
-          Positioned(
-            top: topInset + Insets.xs,
-            left: Insets.md,
-            child: CircleIconButton(
-              icon: Icons.arrow_back_rounded,
-              label: 'Back',
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
+            ],
           ),
-          Positioned(
-            top: topInset + Insets.xs,
-            right: Insets.md,
-            child: Builder(
-              builder: (buttonContext) => CircleIconButton(
-                icon: Icons.ios_share_rounded,
-                label: 'Share',
-                onPressed: () => unawaited(_share(buttonContext)),
-              ),
-            ),
-          ),
-          if (current != null)
-            Positioned(
-              right: Insets.sm,
-              // The pill sits in a 48 px touch target, centred.
-              bottom: Radii.sheet - Insets.xxs,
-              left: Insets.sm,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Semantics(
-                  container: true,
-                  link: current.sourceUrl != null,
-                  label:
-                      'Photo credit: ${Credits.photo(attribution: current.attribution, license: current.license)}',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: current.sourceUrl == null
-                        ? null
-                        : () => unawaited(openLink(context, current.sourceUrl!)),
-                    child: ExcludeSemantics(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: Insets.touch),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: Insets.xs, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0x9E000000),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
+        ),
+        if (current != null && credit != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    link: current.sourceUrl != null,
+                    label: 'Photo credit: $credit',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: current.sourceUrl == null
+                          ? null
+                          : () => unawaited(openLink(context, current.sourceUrl!)),
+                      child: ExcludeSemantics(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: Insets.touch),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
                             child: Text(
-                              Credits.photo(
-                                attribution: current.attribution,
-                                license: current.license,
-                              ),
-                              style: context.textStyles.labelSmall?.copyWith(
-                                color: const Color(0xFFFFFFFF),
-                                fontSize: 11,
-                              ),
+                              credit,
+                              style: text.bodySmall?.copyWith(color: colors.muted),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -235,35 +261,20 @@ class _HeroState extends State<_Hero> {
                     ),
                   ),
                 ),
-              ),
+                if (photos.length > 1) ...[
+                  const SizedBox(width: Insets.sm),
+                  // The photo itself says which one it is.
+                  ExcludeSemantics(
+                    child: Text(
+                      '${_page + 1} of ${photos.length}',
+                      style: text.labelMedium?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          if (photos.length > 1)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: Radii.sheet + 40,
-              child: ExcludeSemantics(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < photos.length; i++)
-                      Container(
-                        width: 6,
-                        height: 6,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i == _page
-                              ? colors.surface
-                              : colors.surface.withValues(alpha: 0.5),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -284,7 +295,8 @@ class _HeroState extends State<_Hero> {
   }
 }
 
-class _TitleSheet extends ConsumerWidget {
+/// The names, whether you have seen it, and a few facts in two columns.
+class _TitleBlock extends ConsumerWidget {
   const new({required this.taxon, required this.sightingCount});
 
   final TaxonRow taxon;
@@ -312,81 +324,85 @@ class _TitleSheet extends ConsumerWidget {
     final iucn = Credits.iucnLabel(taxon.iucnStatus);
     final establishment = Credits.establishment(taxon.establishmentMeans, regionName);
 
-    final chips = <Widget>[
-      if (taxon.isSpeciesOrBelow && sightingCount > 0)
-        _Chip(
-          icon: Icons.check_rounded,
-          label: sightingCount == 1 ? 'Seen once' : 'Seen $sightingCount times',
-          highlighted: true,
-        )
-      else if (taxon.isSpeciesOrBelow)
-        const _Chip(label: 'Not seen yet')
-      else
-        _Chip(
-          icon: seenBeneath > 0 ? Icons.check_rounded : null,
-          label: taxon.speciesTotal == null
-              ? '$seenBeneath species seen'
-              : '$seenBeneath of ${Format.count(taxon.speciesTotal!)} species seen',
-          highlighted: seenBeneath > 0,
-        ),
-      if (iucn != null) _Chip(label: 'IUCN: $iucn'),
-      if (establishment != null) _Chip(label: establishment),
-      if (taxon.extinct) const _Chip(label: 'Extinct'),
-    ];
-    final extra = [
-      if (alsoCalled.isNotEmpty) 'Also called ${alsoCalled.join(', ')}',
-      if (infraspecific > 0) '$infraspecific ${_infraLabel(children)}',
-      if (!taxon.isSpeciesOrBelow) rankLabel(taxon.rank),
+    final seen = taxon.isSpeciesOrBelow ? sightingCount > 0 : seenBeneath > 0;
+    final status = switch (taxon.isSpeciesOrBelow) {
+      true when sightingCount == 1 => 'Seen once',
+      true when sightingCount > 1 => 'Seen $sightingCount times',
+      true => 'Not seen yet',
+      false when taxon.speciesTotal == null => '$seenBeneath species seen',
+      false => '$seenBeneath of ${Format.count(taxon.speciesTotal!)} species seen',
+    };
+    final facts = [
+      if (!taxon.isSpeciesOrBelow) ('Rank', rankLabel(taxon.rank)),
+      if (iucn != null) ('IUCN status', iucn),
+      if (establishment != null) ('Origin', establishment),
+      if (alsoCalled.isNotEmpty) ('Also called', alsoCalled.join(', ')),
+      if (infraspecific > 0) ('Includes', '$infraspecific ${_infraLabel(children)}'),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
-      ),
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              names.primary,
-              style: text.headlineMedium?.copyWith(
-                fontStyle: names.primaryItalic ? FontStyle.italic : null,
-              ),
+    final secondary = names.secondary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            names.primary,
+            style: text.headlineLarge?.copyWith(
+              fontStyle: names.primaryItalic ? FontStyle.italic : null,
             ),
           ),
-          if (names.secondary != null || taxon.authority != null) ...[
-            const SizedBox(height: Insets.xxs),
-            Text.rich(
-              TextSpan(
-                children: [
-                  if (names.secondary != null)
-                    TextSpan(
-                      text: names.secondary,
-                      style: TextStyle(fontStyle: names.secondaryItalic ? FontStyle.italic : null),
-                    ),
-                  if (taxon.authority != null)
-                    TextSpan(
-                      text: '${names.secondary == null ? '' : ' '}${taxon.authority}',
-                      style: text.bodyMedium?.copyWith(color: colors.ink3),
-                    ),
-                ],
-              ),
-              style: text.bodyLarge,
+        ),
+        if (secondary != null || taxon.authority != null) ...[
+          const SizedBox(height: Insets.xxs),
+          Text.rich(
+            TextSpan(
+              children: [
+                if (secondary != null)
+                  TextSpan(
+                    text: secondary,
+                    style: names.secondaryScientific
+                        ? text.scientific.copyWith(
+                            fontSize: 18,
+                            height: 24 / 18,
+                            fontStyle: names.secondaryItalic ? FontStyle.italic : FontStyle.normal,
+                          )
+                        : text.bodyLarge,
+                  ),
+                if (taxon.authority case final authority?)
+                  TextSpan(
+                    text: '${secondary == null ? '' : '  '}$authority',
+                    style: text.bodySmall?.copyWith(color: colors.muted),
+                  ),
+              ],
             ),
-          ],
-          if (chips.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(spacing: 6, runSpacing: 6, children: chips),
-          ],
-          if (extra.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(extra.join(' · '), style: text.bodySmall?.copyWith(color: colors.ink2)),
-          ],
+            style: text.bodyLarge?.copyWith(color: colors.ink2),
+          ),
         ],
-      ),
+        const SizedBox(height: Insets.md),
+        Row(
+          children: [
+            if (seen) ...[
+              Icon(Icons.check, size: 20, color: colors.accent),
+              const SizedBox(width: Insets.xxs),
+            ],
+            Flexible(
+              child: Text(
+                status,
+                style: text.labelLarge?.copyWith(
+                  color: seen ? colors.accent : colors.muted,
+                  fontWeight: seen ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+            if (taxon.extinct) ...[const SizedBox(width: Insets.sm), const Tag('Extinct')],
+          ],
+        ),
+        if (facts.isNotEmpty) ...[
+          const SizedBox(height: Insets.sm),
+          for (final (label, value) in facts) _Fact(label: label, value: value),
+        ],
+      ],
     );
   }
 
@@ -404,36 +420,32 @@ class _TitleSheet extends ConsumerWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const new({required this.label, this.icon, this.highlighted = false});
+/// A label and its value, in the same two columns as a sighting's record.
+class _Fact extends StatelessWidget {
+  const new({required this.label, required this.value});
+
+  static const double labelWidth = 116;
 
   final String label;
-  final IconData? icon;
-  final bool highlighted;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final foreground = highlighted ? colors.accent : colors.ink;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: highlighted ? colors.accentSoft : colors.ground,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: foreground), const SizedBox(width: 5)],
-          Flexible(
-            child: Text(
-              label,
-              style: (highlighted ? context.textStyles.labelMedium : context.textStyles.bodySmall)
-                  ?.copyWith(color: foreground),
+    final text = context.textStyles;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            SizedBox(
+              width: labelWidth,
+              child: Text(label, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
             ),
-          ),
-        ],
+            Expanded(child: Text(value, style: text.bodyMedium)),
+          ],
+        ),
       ),
     );
   }
@@ -448,7 +460,8 @@ class _InactiveNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final successors = taxon.successors;
-    return SurfaceCard(
+    return Well(
+      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -464,12 +477,13 @@ class _InactiveNotice extends ConsumerWidget {
             Consumer(
               builder: (context, ref, _) {
                 final successor = ref.watch(taxonProvider(id)).value;
-                return TextButton(
+                return InlineLink(
+                  label: successor?.displayName ?? id,
                   onPressed: () => context.push(Routes.taxon(id)),
-                  child: Text(successor?.displayName ?? id),
                 );
               },
             ),
+          if (successors.isEmpty) const SizedBox(height: Insets.xs),
         ],
       ),
     );
@@ -504,70 +518,69 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
     String day(SightingRow s) =>
         Format.shortDate(s.observedLocal, precision: s.precision, now: today);
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return _Section(
+      title: 'Your sightings',
+      action: FilledButton.icon(
+        onPressed: () => context.push(Routes.log(taxonId: widget.taxon.id)),
+        icon: const Icon(Icons.add, size: 18),
+        label: const Text('Log sighting'),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(Insets.touch, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+      ),
+      children: [
+        if (sightings.isEmpty)
+          Text(
+            widget.taxon.isSpeciesOrBelow
+                ? "You haven't logged this yet."
+                : "You haven't logged anything in this group yet.",
+            style: text.bodyMedium?.copyWith(color: colors.ink2),
+          )
+        else ...[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text('Your sightings', style: text.titleLarge),
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: () => context.push(Routes.log(taxonId: widget.taxon.id)),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Log sighting'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(Insets.touch, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  textStyle: text.titleSmall,
-                ),
-              ),
+              _Stat(label: 'First seen', value: day(oldest!)),
+              _Stat(label: 'Last seen', value: day(newest!)),
+              _Stat(label: 'Places', value: Format.count(places.length)),
             ],
           ),
-          const SizedBox(height: Insets.sm),
-          if (sightings.isEmpty)
-            Text(
-              widget.taxon.isSpeciesOrBelow
-                  ? "You haven't logged this yet."
-                  : "You haven't logged anything in this group yet.",
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
-            )
-          else ...[
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Stat(label: 'First seen', value: day(oldest!)),
-                  const SizedBox(width: Insets.xs),
-                  _Stat(label: 'Last seen', value: day(newest!)),
-                  const SizedBox(width: Insets.xs),
-                  _Stat(label: 'Places', value: '${places.length}'),
-                ],
+          if (latestNote != null) ...[
+            const SizedBox(height: Insets.md),
+            Well(
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Latest note', style: text.labelMedium?.copyWith(color: colors.muted)),
+                    const SizedBox(height: Insets.xxs),
+                    Text(latestNote, style: text.bodyMedium),
+                  ],
+                ),
               ),
             ),
-            if (latestNote != null) ...[
-              const SizedBox(height: Insets.sm),
-              Text('Latest note: $latestNote', style: text.bodySmall?.copyWith(color: colors.ink2)),
-            ],
-            const SizedBox(height: Insets.xs),
-            for (final item in shown)
-              _SightingLine(
-                item: item,
-                date: day(item.sighting),
-                showName: !widget.taxon.isSpeciesOrBelow,
-              ),
-            if (sightings.length > _collapsed)
-              TextButton(
-                onPressed: () => setState(() => _showAll = !_showAll),
-                child: Text(_showAll ? 'Show fewer' : 'Show all ${sightings.length}'),
-              ),
           ],
+          const SizedBox(height: Insets.md),
+          const Divider(),
+          for (final item in shown) ...[
+            _SightingLine(
+              item: item,
+              date: day(item.sighting),
+              showName: !widget.taxon.isSpeciesOrBelow,
+            ),
+            const Divider(),
+          ],
+          if (sightings.length > _collapsed)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InlineLink(
+                label: _showAll ? 'Show fewer' : 'Show all ${sightings.length}',
+                onPressed: () => setState(() => _showAll = !_showAll),
+              ),
+            ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -580,29 +593,23 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
+    final text = context.textStyles;
     return Expanded(
       child: MergeSemantics(
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: colors.ground,
-            borderRadius: BorderRadius.circular(Radii.thumb),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: context.textStyles.labelSmall?.copyWith(color: colors.ink3)),
-              const SizedBox(height: 2),
-              Text(value, style: context.textStyles.titleSmall),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: text.labelMedium?.copyWith(color: context.colors.muted)),
+            const SizedBox(height: 2),
+            Text(value, style: text.titleMedium),
+          ],
         ),
       ),
     );
   }
 }
 
+/// One sighting as a line: the date in the first column, then where and how.
 class _SightingLine extends StatelessWidget {
   const new({required this.item, required this.date, required this.showName});
 
@@ -612,37 +619,37 @@ class _SightingLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.textStyles;
     final s = item.sighting;
-    final details = [
-      if (showName) item.taxon?.displayName ?? s.recordedName,
-      ?s.placeLabel,
-      if (s.individualCount case final count? when count > 1) '× $count',
-      if (s.evidenceKind == Evidence.heard) 'Heard',
-      if (!s.isWild) 'Captive',
-    ].join(' · ');
+    final details = capitaliseFirst(
+      [
+        if (showName) item.taxon?.displayName ?? s.recordedName,
+        ?s.placeLabel,
+        if (s.individualCount case final count? when count > 1) '×$count',
+        if (s.evidenceKind == Evidence.heard) 'heard',
+        if (!s.isWild) 'captive',
+      ].join(', '),
+    );
     return PressableSurface(
       onTap: () => context.push(Routes.sighting(s.id)),
-      radius: Radii.chip,
+      radius: Radii.box,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: Insets.touch),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(date, style: context.textStyles.titleSmall),
-                  if (details.isNotEmpty)
-                    Text(
-                      details,
-                      style: context.textStyles.bodySmall?.copyWith(color: context.colors.ink2),
-                    ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(
+                width: _Fact.labelWidth,
+                child: Text(date, style: text.titleSmall),
               ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
-          ],
+              Expanded(
+                child: Text(details, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -672,61 +679,62 @@ class _ClassificationState extends ConsumerState<_Classification> {
         if (a.id != TaxonIds.life && (_allLevels || mainRanks.contains(a.rank))) a,
     ];
     final hidden = ancestors.where((a) => a.id != TaxonIds.life).length - visible.length;
+    final count = text.labelMedium?.copyWith(color: colors.muted);
 
-    return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(header: true, child: Text('Where it sits in the tree', style: text.titleLarge)),
-          const SizedBox(height: Insets.xxs),
-          Text(
-            "How many species you've seen at each level",
-            style: text.bodySmall?.copyWith(color: colors.ink2),
+    return _Section(
+      title: 'Where it sits in the tree',
+      subtitle: "How many species you've seen at each level",
+      children: [
+        if (ancestors.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.xs),
+            child: Text(
+              'The classification appears once Lifer has been online.',
+              style: text.bodySmall?.copyWith(color: colors.muted),
+            ),
           ),
-          const SizedBox(height: Insets.xs),
-          if (ancestors.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-              child: Text(
-                'The classification appears once Lifer has been online.',
-                style: text.bodySmall?.copyWith(color: colors.ink3),
-              ),
-            ),
-          for (final ancestor in visible)
-            _LevelRow(
-              taxon: ancestor,
-              trailing: Text(
-                '${seen[ancestor.id] ?? 0}',
-                style: text.bodySmall?.copyWith(color: colors.ink2),
-              ),
-              onTap: () => context.push(Routes.taxon(ancestor.id)),
-            ),
+        const Divider(),
+        for (final ancestor in visible) ...[
           _LevelRow(
-            taxon: widget.taxon,
-            current: true,
-            trailing: Text(
-              'This one',
-              style: text.labelMedium?.copyWith(color: colors.accent, fontSize: 12),
+            taxon: ancestor,
+            trailing: Text('${seen[ancestor.id] ?? 0}', style: count),
+            onTap: () => context.push(Routes.taxon(ancestor.id)),
+          ),
+          const Divider(),
+        ],
+        _LevelRow(
+          taxon: widget.taxon,
+          current: true,
+          trailing: Text(
+            'This one',
+            style: text.labelMedium?.copyWith(color: colors.accent, fontWeight: FontWeight.w600),
+          ),
+        ),
+        const Divider(),
+        if (hidden > 0 || _allLevels)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InlineLink(
+              label: _allLevels ? 'Show main levels only' : 'Show all levels',
+              onPressed: () => setState(() => _allLevels = !_allLevels),
             ),
           ),
-          if (hidden > 0 || _allLevels)
-            TextButton(
-              onPressed: () => setState(() => _allLevels = !_allLevels),
-              child: Text(_allLevels ? 'Show main levels only' : 'Show all levels'),
-            ),
-          if (!widget.taxon.isSpeciesOrBelow)
-            TextButton.icon(
+        if (!widget.taxon.isSpeciesOrBelow)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InlineLink(
+              label: 'Browse this group in the tree',
+              icon: const Icon(Icons.account_tree_outlined, size: 18),
               onPressed: () => context.go(Routes.treeAt(widget.taxon.id)),
-              icon: const Icon(Icons.account_tree_rounded, size: 18),
-              label: const Text('Browse this group in the tree'),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
+/// One level of the classification: its rank in the first column, then its
+/// names, then how many species you have seen in it.
 class _LevelRow extends StatelessWidget {
   const new({required this.taxon, required this.trailing, this.onTap, this.current = false});
 
@@ -739,57 +747,65 @@ class _LevelRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final colors = context.colors;
-    final row = Row(
-      children: [
-        SizedBox(
-          width: 86,
-          child: Text(
-            rankLabel(taxon.rank).toUpperCase(),
-            style: text.overline.copyWith(color: current ? colors.accent : colors.ink3),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                if (taxon.hasCommonName) ...[
-                  TextSpan(text: taxon.displayName),
-                  const TextSpan(text: ' '),
-                  TextSpan(
-                    text: taxon.scientificName,
-                    style: text.bodySmall?.copyWith(
-                      color: colors.ink2,
-                      fontStyle: taxon.isItalic ? FontStyle.italic : null,
-                    ),
-                  ),
-                ] else
-                  TextSpan(
-                    text: taxon.scientificName,
-                    style: TextStyle(fontStyle: taxon.isItalic ? FontStyle.italic : null),
-                  ),
-              ],
-            ),
-            style: text.titleMedium,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: Insets.xs),
-        trailing,
-      ],
-    );
-    return Container(
+    final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: Insets.touch),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: current
-          ? BoxDecoration(color: colors.accentSoft, borderRadius: BorderRadius.circular(Radii.chip))
-          : null,
-      alignment: Alignment.centerLeft,
-      child: MergeSemantics(
-        child: onTap == null ? row : InkWell(onTap: onTap, child: row),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            SizedBox(
+              width: _Fact.labelWidth,
+              child: Text(
+                rankLabel(taxon.rank),
+                style: text.bodyMedium?.copyWith(
+                  color: current ? colors.accent : colors.muted,
+                  fontWeight: current ? FontWeight.w600 : null,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    if (taxon.hasCommonName) ...[
+                      TextSpan(text: taxon.displayName),
+                      const TextSpan(text: ' '),
+                      TextSpan(
+                        text: taxon.scientificName,
+                        style: text.scientific.copyWith(
+                          fontSize: 14,
+                          color: colors.muted,
+                          fontStyle: taxon.isItalic ? FontStyle.italic : FontStyle.normal,
+                        ),
+                      ),
+                    ] else
+                      TextSpan(
+                        text: taxon.scientificName,
+                        style: TextStyle(
+                          fontStyle: taxon.isItalic ? FontStyle.italic : FontStyle.normal,
+                        ),
+                      ),
+                  ],
+                ),
+                style: text.titleMedium,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: Insets.xs),
+            trailing,
+          ],
+        ),
       ),
+    );
+    return MergeSemantics(
+      child: onTap == null
+          ? row
+          : InkWell(onTap: onTap, borderRadius: BorderRadius.circular(Radii.box), child: row),
     );
   }
 }
@@ -806,33 +822,24 @@ class _About extends ConsumerWidget {
     final text = context.textStyles;
     final colors = context.colors;
     final link = summary.sourceUrl ?? taxon.wikipediaUrl;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
-      child: SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return _Section(
+      title: 'About',
+      children: [
+        RichSummary(summary.body, style: text.bodyLarge),
+        const SizedBox(height: Insets.xs),
+        Wrap(
+          spacing: Insets.md,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Semantics(header: true, child: Text('About', style: text.titleLarge)),
-            const SizedBox(height: Insets.xs),
-            RichSummary(summary.body, style: text.bodyMedium?.copyWith(height: 21 / 14)),
-            const SizedBox(height: Insets.xs),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  'From Wikipedia, ${summary.license}',
-                  style: text.labelSmall?.copyWith(color: colors.ink3),
-                ),
-                if (link != null)
-                  TextButton(
-                    onPressed: () => unawaited(openLink(context, link)),
-                    child: const Text('Read more'),
-                  ),
-              ],
+            Text(
+              'From Wikipedia, ${summary.license}',
+              style: text.bodySmall?.copyWith(color: colors.muted),
             ),
+            if (link != null)
+              InlineLink(label: 'Read more', onPressed: () => unawaited(openLink(context, link))),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -859,37 +866,32 @@ class _Sources extends ConsumerWidget {
         : col.acceptedName != null
         ? 'The Catalogue of Life uses ${col.acceptedName}.'
         : 'The Catalogue of Life agrees on ${taxon.scientificName}.';
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(header: true, child: Text('Names & sources', style: text.titleLarge)),
-          const SizedBox(height: Insets.xs),
-          Text(
-            ['Reference taxonomy: iNaturalist, checked $checked.', ?colNote].join(' '),
-            style: text.bodySmall?.copyWith(color: colors.ink2, height: 19 / 13),
-          ),
-          const SizedBox(height: Insets.xs),
-          Wrap(
-            spacing: Insets.xs,
-            children: [
-              if (taxon.inatId case final inatId?)
-                TextButton(
-                  onPressed: () =>
-                      unawaited(openLink(context, 'https://www.inaturalist.org/taxa/$inatId')),
-                  child: Text('iNaturalist $inatId'),
+    return _Section(
+      title: 'Names and sources',
+      children: [
+        Text(
+          ['Reference taxonomy: iNaturalist, checked $checked.', ?colNote].join(' '),
+          style: text.bodyMedium?.copyWith(color: colors.ink2),
+        ),
+        Wrap(
+          spacing: Insets.lg,
+          children: [
+            if (taxon.inatId case final inatId?)
+              InlineLink(
+                label: 'iNaturalist $inatId',
+                onPressed: () =>
+                    unawaited(openLink(context, 'https://www.inaturalist.org/taxa/$inatId')),
+              ),
+            if (col != null && col.value.isNotEmpty)
+              InlineLink(
+                label: 'Catalogue of Life ${col.value}',
+                onPressed: () => unawaited(
+                  openLink(context, 'https://www.catalogueoflife.org/data/taxon/${col.value}'),
                 ),
-              if (col != null && col.value.isNotEmpty)
-                TextButton(
-                  onPressed: () => unawaited(
-                    openLink(context, 'https://www.catalogueoflife.org/data/taxon/${col.value}'),
-                  ),
-                  child: Text('Catalogue of Life ${col.value}'),
-                ),
-            ],
-          ),
-        ],
-      ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

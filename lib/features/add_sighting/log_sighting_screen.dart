@@ -279,153 +279,146 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
           padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
           children: [
             ScreenHeader(title: _editing ? 'Edit sighting' : 'New sighting'),
-            const SizedBox(height: Insets.sm),
-            _SpeciesCard(
+            const SizedBox(height: Insets.xs),
+            _SpeciesBlock(
               taxon: taxon,
               photo: photo,
               unidentifiedName: _unidentifiedName,
               onChange: _changeSpecies,
               status: _statusFor(taxon, check, rules),
             ),
-            const SizedBox(height: Insets.sm),
-            SurfaceCard(
-              padding: const EdgeInsets.fromLTRB(Insets.md, 14, Insets.md, Insets.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            const SizedBox(height: Insets.md),
+            const Divider(),
+            const SizedBox(height: Insets.lg),
+            _Field(
+              label: 'When',
+              child: Row(
                 children: [
-                  const _FieldLabel('When'),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: _PickerButton(
-                          icon: Icons.calendar_today_rounded,
-                          label: _dateLabel(),
-                          semanticLabel:
-                              'Date: ${Format.longDate(_observedAt, DatePrecision.day)}. Change date',
-                          onPressed: _pickDate,
-                        ),
-                      ),
-                      const SizedBox(width: Insets.xs),
-                      Expanded(
-                        flex: 2,
-                        child: _PickerButton(
-                          icon: Icons.schedule_rounded,
-                          label: _precision == DatePrecision.minute
-                              ? Format.time(_observedAt)
-                              : 'Any time',
-                          semanticLabel: _precision == DatePrecision.minute
-                              ? 'Time: ${Format.time(_observedAt)}. Change time'
-                              : 'No time set. Add a time',
-                          onPressed: _pickTime,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_precision == DatePrecision.minute)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () => setState(() => _precision = DatePrecision.day),
-                        child: const Text("I don't know the time"),
-                      ),
-                    ),
-                  const SizedBox(height: Insets.sm),
-                  const _FieldLabel('Where'),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _place,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(hintText: 'A place name, such as Garden'),
-                  ),
-                  if (places.isNotEmpty) ...[
-                    const SizedBox(height: Insets.xs),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final place in places)
-                          ActionChip(
-                            label: Text(place),
-                            onPressed: () => setState(() => _place.text = place),
-                          ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: Insets.xs),
-                  if (_location case final location?)
-                    _LocationRow(
-                      accuracy: location.accuracy,
-                      onRemove: () => setState(() => _location = null),
-                    )
-                  else
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: _locating ? null : _useLocation,
-                        icon: _locating
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.my_location_rounded, size: 20),
-                        label: Text(_locating ? 'Finding you…' : 'Use my location'),
-                      ),
-                    ),
-                  const SizedBox(height: Insets.sm),
-                  _CountStepper(
-                    count: _count,
-                    onChanged: (count) => setState(() => _count = count),
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  const _FieldLabel('Recorded by'),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final evidence in Evidence.values)
-                        ChoiceChip(
-                          label: Text(evidenceLabel(evidence)),
-                          selected: _evidence == evidence,
-                          showCheckmark: false,
-                          onSelected: (_) => setState(() => _evidence = evidence),
-                          materialTapTargetSize: MaterialTapTargetSize.padded,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: Insets.xs),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _isWild,
-                    onChanged: (value) => setState(() => _isWild = value),
-                    title: const Text('Wild'),
-                    subtitle: const Text(
-                      'Turn off for pets, zoo animals and planted or cultivated plants.',
+                  Expanded(
+                    flex: 3,
+                    child: _PickerButton(
+                      icon: Icons.calendar_today_outlined,
+                      label: _dateLabel(),
+                      semanticLabel:
+                          'Date: ${Format.longDate(_observedAt, DatePrecision.day)}. Change date',
+                      onPressed: _pickDate,
                     ),
                   ),
-                  const SizedBox(height: Insets.xs),
-                  const _FieldLabel('Notes'),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _notes,
-                    minLines: 2,
-                    maxLines: 6,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      hintText: 'Behaviour, habitat, who you were with…',
+                  const SizedBox(width: Insets.xs),
+                  Expanded(
+                    flex: 2,
+                    child: _PickerButton(
+                      icon: Icons.schedule,
+                      label: _precision == DatePrecision.minute
+                          ? Format.time(_observedAt)
+                          : 'Any time',
+                      semanticLabel: _precision == DatePrecision.minute
+                          ? 'Time: ${Format.time(_observedAt)}. Change time'
+                          : 'No time set. Add a time',
+                      onPressed: _pickTime,
                     ),
                   ),
                 ],
               ),
             ),
+            if (_precision == DatePrecision.minute)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: InlineLink(
+                  label: "I don't know the time",
+                  onPressed: () => setState(() => _precision = DatePrecision.day),
+                ),
+              ),
+            const SizedBox(height: Insets.lg),
+            _Field(
+              label: 'Where',
+              child: TextField(
+                controller: _place,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(hintText: 'A place name, such as Garden'),
+              ),
+            ),
+            if (places.isNotEmpty) ...[
+              const SizedBox(height: Insets.xs),
+              Wrap(
+                spacing: Insets.xs,
+                children: [
+                  for (final place in places)
+                    ActionChip(
+                      label: Text(place),
+                      onPressed: () => setState(() => _place.text = place),
+                    ),
+                ],
+              ),
+            ],
+            if (_location case final location?)
+              _LocationRow(
+                accuracy: location.accuracy,
+                onRemove: () => setState(() => _location = null),
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: InlineLink(
+                  label: _locating ? 'Finding you…' : 'Use my location',
+                  onPressed: _locating ? null : _useLocation,
+                  icon: _locating
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location, size: 18),
+                ),
+              ),
             const SizedBox(height: Insets.md),
+            _Field(
+              label: 'Recorded by',
+              child: Wrap(
+                spacing: Insets.xs,
+                children: [
+                  for (final evidence in Evidence.values)
+                    ChoiceChip(
+                      label: Text(evidenceLabel(evidence)),
+                      selected: _evidence == evidence,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _evidence = evidence),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Insets.lg),
+            const Divider(),
+            _CountStepper(count: _count, onChanged: (count) => setState(() => _count = count)),
+            const Divider(),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _isWild,
+              onChanged: (value) => setState(() => _isWild = value),
+              title: const Text('Wild'),
+              subtitle: const Text(
+                'Turn off for pets, zoo animals and planted or cultivated plants.',
+              ),
+            ),
+            const Divider(),
+            const SizedBox(height: Insets.lg),
+            _Field(
+              label: 'Notes',
+              child: TextField(
+                controller: _notes,
+                minLines: 3,
+                maxLines: 8,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  hintText: 'Behaviour, habitat, who you were with',
+                ),
+              ),
+            ),
+            const SizedBox(height: Insets.lg),
             Text(
               "Saved on this phone first. Names and photos refresh when you're online.",
-              style: text.labelSmall?.copyWith(color: colors.ink3),
-              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: colors.muted),
             ),
           ],
         ),
@@ -451,7 +444,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
   _Status? _statusFor(TaxonRow? taxon, LiferCheck? check, CountingRules rules) {
     if (_reason(taxon, rules) case final reason?) return _Status(reason, lifer: false);
     if (check != null && check.isLifer) {
-      return _Status('New lifer — this will be species #${check.number}', lifer: true);
+      return _Status('New lifer: species #${check.number} on your list', lifer: true);
     }
     return null;
   }
@@ -470,7 +463,8 @@ class _Status {
   final bool lifer;
 }
 
-class _SpeciesCard extends StatelessWidget {
+/// What you saw, at the head of the record, with a link to change it.
+class _SpeciesBlock extends StatelessWidget {
   const new({
     required this.taxon,
     required this.photo,
@@ -489,49 +483,57 @@ class _SpeciesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final taxon = this.taxon;
-    return SurfaceCard(
-      padding: const EdgeInsets.all(Insets.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              TaxonThumb(photo: photo, group: taxon?.group ?? LifeGroup.other, size: 60),
-              const SizedBox(width: Insets.sm),
-              Expanded(
-                child: taxon == null
-                    ? Text(unidentifiedName ?? '', style: text.titleMedium?.copyWith(fontSize: 17))
-                    : TaxonNameText(
-                        taxon: taxon,
-                        showRank: !taxon.isSpeciesOrBelow,
-                        maxLines: 2,
-                        primaryStyle: text.titleMedium?.copyWith(fontSize: 17, height: 22 / 17),
-                      ),
-              ),
-              TextButton(onPressed: onChange, child: Text(taxon == null ? 'Identify' : 'Change')),
-            ],
-          ),
-          if (status case final status?) ...[
-            const SizedBox(height: 10),
-            Semantics(liveRegion: true, child: StatusNote(status.message, lifer: status.lifer)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            TaxonThumb(photo: photo, group: taxon?.group ?? LifeGroup.other, size: 64),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: taxon == null
+                  ? Text(unidentifiedName ?? '', style: text.titleLarge)
+                  : TaxonNameText(
+                      taxon: taxon,
+                      showRank: !taxon.isSpeciesOrBelow,
+                      maxLines: 2,
+                      primaryStyle: text.titleLarge,
+                    ),
+            ),
+            const SizedBox(width: Insets.sm),
+            InlineLink(label: taxon == null ? 'Identify' : 'Change', onPressed: onChange),
           ],
+        ),
+        if (status case final status?) ...[
+          const SizedBox(height: Insets.sm),
+          Semantics(liveRegion: true, child: StatusNote(status.message, lifer: status.lifer)),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _FieldLabel extends StatelessWidget {
-  const new(this.text);
+/// A form field with its label set above it.
+class _Field extends StatelessWidget {
+  const new({required this.label, required this.child});
 
-  final String text;
+  final String label;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: context.textStyles.labelMedium?.copyWith(color: context.colors.ink2));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: context.textStyles.labelMedium?.copyWith(color: context.colors.ink2)),
+        const SizedBox(height: Insets.xs),
+        child,
+      ],
+    );
   }
 }
 
+/// A date or time, drawn like the text fields beside it.
 class _PickerButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -550,7 +552,7 @@ class _PickerButton extends StatelessWidget {
     final colors = context.colors;
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon, size: 18, color: colors.ink2),
+      icon: Icon(icon, size: 20, color: colors.muted),
       // Relabels the text only: the button keeps its own tap action.
       label: Semantics(
         label: semanticLabel,
@@ -558,9 +560,9 @@ class _PickerButton extends StatelessWidget {
         child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       style: OutlinedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.thumb)),
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+        minimumSize: const Size(0, 52),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         textStyle: context.textStyles.bodyLarge,
       ),
     );
@@ -578,22 +580,23 @@ class _LocationRow extends StatelessWidget {
     final colors = context.colors;
     final label = accuracy == null
         ? 'Location saved'
-        : 'Location saved · accurate to ${accuracy!.round()} m';
+        : 'Location saved, accurate to ${accuracy!.round()} m';
     return Row(
       children: [
-        Icon(Icons.place_rounded, size: 20, color: colors.accent),
+        Icon(Icons.place_outlined, size: 20, color: colors.muted),
         const SizedBox(width: Insets.xs),
         Expanded(child: Text(label, style: context.textStyles.bodyMedium)),
         IconButton(
           tooltip: 'Remove location',
           onPressed: onRemove,
-          icon: Icon(Icons.close_rounded, color: colors.ink2),
+          icon: const Icon(Icons.close, size: 20),
         ),
       ],
     );
   }
 }
 
+/// "How many", with a three-part box: fewer, the count, more.
 class _CountStepper extends StatelessWidget {
   const new({required this.count, required this.onChanged});
 
@@ -604,35 +607,57 @@ class _CountStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
+    final colors = context.colors;
     final current = count;
-    return Row(
-      children: [
-        const Expanded(child: _FieldLabel('How many')),
-        IconButton.outlined(
-          tooltip: 'One fewer',
-          onPressed: current == null ? null : () => onChanged(current <= 1 ? null : current - 1),
-          icon: const Icon(Icons.remove_rounded),
-        ),
-        Semantics(
-          container: true,
-          liveRegion: true,
-          label: current == null ? 'How many: not counted' : 'How many: $current',
-          excludeSemantics: true,
-          child: SizedBox(
-            width: 64,
-            child: Text(
-              current == null ? '–' : '$current',
-              textAlign: TextAlign.center,
-              style: text.titleMedium?.copyWith(fontSize: 17),
+    final rule = Container(width: 1, height: Insets.touch, color: colors.rule2);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text('How many', style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: colors.rule2),
+              borderRadius: BorderRadius.circular(Radii.box),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'One fewer',
+                  onPressed: current == null
+                      ? null
+                      : () => onChanged(current <= 1 ? null : current - 1),
+                  icon: const Icon(Icons.remove, size: 20),
+                ),
+                rule,
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  label: current == null ? 'How many: not counted' : 'How many: $current',
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    width: 56,
+                    child: Text(
+                      current == null ? '–' : '$current',
+                      textAlign: TextAlign.center,
+                      style: text.number,
+                    ),
+                  ),
+                ),
+                rule,
+                IconButton(
+                  tooltip: 'One more',
+                  onPressed: () => onChanged((current ?? 0) + 1),
+                  icon: const Icon(Icons.add, size: 20),
+                ),
+              ],
             ),
           ),
-        ),
-        IconButton.outlined(
-          tooltip: 'One more',
-          onPressed: () => onChanged((current ?? 0) + 1),
-          icon: const Icon(Icons.add_rounded),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

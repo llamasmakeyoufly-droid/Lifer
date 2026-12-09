@@ -27,84 +27,92 @@ class HomeScreen extends ConsumerWidget {
     final reviews = ref.watch(openReviewCountProvider).value ?? 0;
     final unidentified = ref.watch(unidentifiedSightingsProvider).value?.length ?? 0;
     final text = context.textStyles;
-    final colors = context.colors;
+    const margin = EdgeInsets.symmetric(horizontal: Insets.screen);
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
+          padding: const EdgeInsets.only(top: Insets.xxs, bottom: Insets.xxl),
           children: [
-            const _Header(),
-            const SizedBox(height: Insets.md),
-            Semantics(header: true, child: Text('Your life list', style: text.headlineMedium)),
-            const SizedBox(height: Insets.xxs),
-            Text(
-              "Everything you've seen, across the tree of life.",
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
+            const Padding(padding: margin, child: _Header()),
+            const SizedBox(height: Insets.sm),
+            Padding(
+              padding: margin,
+              child: Semantics(
+                header: true,
+                child: Text('Your life list', style: text.headlineLarge),
+              ),
             ),
             const SizedBox(height: Insets.md),
+            Padding(
+              padding: margin,
+              child: _Tally(summary: summary, year: ref.watch(clockProvider)().year),
+            ),
             if (reviews > 0) ...[
-              _Notice(
-                icon: Icons.call_split_rounded,
-                text: reviews == 1
-                    ? 'A taxonomy change needs your choice'
-                    : '$reviews taxonomy changes need your choice',
-                onTap: () => context.push(Routes.updates),
-              ),
-              const SizedBox(height: Insets.sm),
-            ],
-            _SummaryCard(summary: summary, year: ref.watch(clockProvider)().year),
-            if (summary.total == 0 && recent.isEmpty) ...[
-              const SizedBox(height: Insets.md),
-              SurfaceCard(
-                child: MessageView(
-                  icon: Icons.travel_explore_rounded,
-                  title: 'Start your list',
-                  message: 'Log the first thing you see: a bird, a tree, a mushroom. It saves straight away, even offline.',
-                  actionLabel: 'Log a sighting',
-                  onAction: () => context.push(Routes.add),
+              const SizedBox(height: Insets.lg),
+              Padding(
+                padding: margin,
+                child: _Notice(
+                  icon: Icons.call_split,
+                  text: reviews == 1
+                      ? 'A taxonomy change needs your choice'
+                      : '$reviews taxonomy changes need your choice',
+                  onTap: () => context.push(Routes.updates),
                 ),
+              ),
+            ],
+            if (summary.total == 0 && recent.isEmpty) ...[
+              const SizedBox(height: Insets.xl),
+              Padding(
+                padding: margin,
+                child: _StartList(onLog: () => context.push(Routes.add)),
               ),
             ],
             if (summary.topGroups.isNotEmpty) ...[
-              const SizedBox(height: Insets.md),
-              SectionHeader(
-                'Top groups',
-                action: 'Browse the tree',
-                onAction: () => context.go(Routes.tree),
+              const SizedBox(height: Insets.xl),
+              Padding(
+                padding: margin,
+                child: SectionHeader(
+                  'Top groups',
+                  action: 'Browse the tree',
+                  onAction: () => context.go(Routes.tree),
+                ),
               ),
-              const SizedBox(height: Insets.xs),
+              const SizedBox(height: Insets.xxs),
               _TopGroups(groups: summary.topGroups.take(4).toList()),
             ],
             if (recent.isNotEmpty) ...[
-              const SizedBox(height: Insets.md),
-              SectionHeader(
-                'Recent sightings',
-                action: 'See all',
-                onAction: () => context.push(Routes.list()),
-              ),
-              const SizedBox(height: Insets.xs),
-              SurfaceCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (var i = 0; i < recent.length; i++) ...[
-                      if (i > 0) const Divider(indent: 76),
-                      SightingTile(item: recent[i], ordinal: ordinals[recent[i].sighting.id]),
-                    ],
-                  ],
+              const SizedBox(height: Insets.xl),
+              Padding(
+                padding: margin,
+                child: SectionHeader(
+                  'Recent sightings',
+                  action: 'See all',
+                  onAction: () => context.push(Routes.list()),
                 ),
+              ),
+              const SizedBox(height: Insets.xxs),
+              RuledList(
+                top: true,
+                bottom: true,
+                children: [
+                  for (final item in recent)
+                    SightingTile(item: item, ordinal: ordinals[item.sighting.id]),
+                ],
               ),
             ],
             if (unidentified > 0) ...[
-              const SizedBox(height: Insets.sm),
-              _Notice(
-                icon: Icons.help_outline_rounded,
-                text: unidentified == 1
-                    ? '1 sighting is waiting for a name'
-                    : '$unidentified sightings are waiting for a name',
-                onTap: () => context.push(Routes.list(group: 'unidentified')),
+              const SizedBox(height: Insets.lg),
+              Padding(
+                padding: margin,
+                child: _Notice(
+                  icon: Icons.help_outline,
+                  text: unidentified == 1
+                      ? '1 sighting is waiting for a name'
+                      : '$unidentified sightings are waiting for a name',
+                  onTap: () => context.push(Routes.list(group: 'unidentified')),
+                ),
               ),
             ],
           ],
@@ -114,6 +122,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// The wordmark and search.
 class _Header extends StatelessWidget {
   const new();
 
@@ -122,34 +131,36 @@ class _Header extends StatelessWidget {
     final colors = context.colors;
     return Row(
       children: [
-        Icon(Icons.eco_rounded, color: colors.accent, size: 24),
-        const SizedBox(width: Insets.xs),
+        Icon(Icons.eco, color: colors.accent, size: 22),
+        const SizedBox(width: 6),
         Semantics(
           header: true,
           label: 'Lifer',
           excludeSemantics: true,
           child: Text(
             'lifer',
-            style: context.textStyles.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              fontSize: 23,
-              letterSpacing: -0.46,
-              color: colors.accent,
-            ),
+            style: context.textStyles.headlineSmall?.copyWith(fontSize: 26, height: 1),
           ),
         ),
         const Spacer(),
-        CircleIconButton(
-          icon: Icons.search_rounded,
-          label: 'Search species',
-          onPressed: () => context.push(Routes.search),
+        Transform.translate(
+          // Lines the glyph up with the screen margin; the touch target
+          // reaches in from there.
+          offset: Offset(Directionality.of(context) == TextDirection.rtl ? -12 : 12, 0),
+          child: HeaderIconButton(
+            icon: Icons.search,
+            label: 'Search species',
+            onPressed: () => context.push(Routes.search),
+          ),
         ),
       ],
     );
   }
 }
 
-class _SummaryCard extends StatelessWidget {
+/// The count of species, in old-style figures, and how it splits across the
+/// kingdoms of the tree.
+class _Tally extends StatelessWidget {
   const new({required this.summary, required this.year});
 
   final LifeListSummary summary;
@@ -165,94 +176,81 @@ class _SummaryCard extends StatelessWidget {
       for (final kingdom in Kingdom.values)
         if ((summary.kingdoms[kingdom] ?? 0) > 0) kingdom,
     ];
-    return SurfaceCard(
-      radius: Radii.summary,
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            runSpacing: Insets.xs,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(Format.count(summary.total), style: text.displayLarge),
-                    const SizedBox(height: Insets.xxs),
-                    Text('species seen', style: text.bodyMedium?.copyWith(color: colors.ink2)),
-                  ],
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(Format.count(summary.total), style: text.displayLarge),
                 ),
               ),
-              if (summary.total > 0)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (summary.thisYear > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: colors.amberSoft,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '+${Format.count(summary.thisYear)} ${summary.thisYear == 1 ? 'lifer' : 'lifers'} in $year',
-                          style: text.labelMedium?.copyWith(color: colors.amber),
-                        ),
-                      ),
-                    const SizedBox(height: Insets.xs),
+              const SizedBox(width: Insets.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('species seen', style: text.bodyLarge?.copyWith(color: colors.ink2)),
+                  if (summary.thisYear > 0)
                     Text(
-                      '${_plural(summary.orders, 'order')} · ${_plural(summary.families, 'family', 'families')}',
-                      style: text.labelSmall?.copyWith(color: colors.ink3),
+                      '${Format.count(summary.thisYear)} '
+                      '${summary.thisYear == 1 ? 'lifer' : 'lifers'} in $year',
+                      style: text.labelMedium?.copyWith(
+                        color: colors.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ],
-                ),
+                ],
+              ),
             ],
           ),
-          if (kingdoms.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            KingdomBar(counts: summary.kingdoms),
-            const SizedBox(height: 14),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columnWidth = (constraints.maxWidth - Insets.md) / 2;
-                return Wrap(
-                  spacing: Insets.md,
-                  runSpacing: 6,
-                  children: [
-                    for (final kingdom in kingdoms)
-                      SizedBox(
-                        width: columnWidth,
-                        child: MergeSemantics(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  color: colors.kingdom(kingdom),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                              const SizedBox(width: Insets.xs),
-                              Expanded(child: Text(kingdom.label, style: text.bodySmall)),
-                              Text(
-                                Format.count(summary.kingdoms[kingdom]!),
-                                style: text.labelMedium,
-                              ),
-                            ],
-                          ),
+        ),
+        if (kingdoms.isNotEmpty) ...[
+          const SizedBox(height: Insets.md),
+          KingdomBar(counts: summary.kingdoms),
+          const SizedBox(height: Insets.sm),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columnWidth = (constraints.maxWidth - Insets.xl) / 2;
+              return Wrap(
+                spacing: Insets.xl,
+                runSpacing: Insets.xs,
+                children: [
+                  for (final kingdom in kingdoms)
+                    SizedBox(
+                      width: columnWidth,
+                      child: MergeSemantics(
+                        child: Row(
+                          children: [
+                            SizedBox.square(
+                              dimension: 8,
+                              child: ColoredBox(color: colors.kingdom(kingdom)),
+                            ),
+                            const SizedBox(width: Insets.xs),
+                            Expanded(child: Text(kingdom.label, style: text.bodyMedium)),
+                            Text(Format.count(summary.kingdoms[kingdom]!), style: text.labelMedium),
+                          ],
                         ),
                       ),
-                  ],
-                );
-              },
-            ),
-          ],
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: Insets.sm),
+          Text(
+            '${_plural(summary.orders, 'order')} and '
+            '${_plural(summary.families, 'family', 'families')}',
+            style: text.bodyMedium?.copyWith(color: colors.muted),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -260,6 +258,33 @@ class _SummaryCard extends StatelessWidget {
       '${Format.count(n)} ${n == 1 ? one : (many ?? '${one}s')}';
 }
 
+/// What an empty list says: where to start.
+class _StartList extends StatelessWidget {
+  const new({required this.onLog});
+
+  final VoidCallback onLog;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.textStyles;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text('Start your list', style: text.titleLarge)),
+        const SizedBox(height: Insets.xs),
+        Text(
+          'Log the first thing you see: a bird, a tree, a mushroom. '
+          'It saves straight away, even offline.',
+          style: text.bodyLarge?.copyWith(color: context.colors.ink2),
+        ),
+        const SizedBox(height: Insets.md),
+        FilledButton(onPressed: onLog, child: const Text('Log a sighting')),
+      ],
+    );
+  }
+}
+
+/// Your biggest everyday groups, as rows that open the list at that group.
 class _TopGroups extends StatelessWidget {
   const new({required this.groups});
 
@@ -268,56 +293,32 @@ class _TopGroups extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
-    final colors = context.colors;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const SizedBox(width: Insets.xs),
-            Expanded(
-              child: i >= groups.length
-                  ? const SizedBox.shrink()
-                  : PressableSurface(
-                      color: colors.surface,
-                      radius: Radii.tile,
-                      onTap: () => context.push(Routes.list(group: groups[i].group)),
-                      label: '${LifeGroup.of(groups[i].group).label}: ${groups[i].count} species',
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 60),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  GroupIcon(LifeGroup.of(groups[i].group), size: 18),
-                                  const Spacer(),
-                                  Text(Format.count(groups[i].count), style: text.number),
-                                ],
-                              ),
-                              const SizedBox(height: Insets.xxs),
-                              Text(
-                                LifeGroup.of(groups[i].group).label,
-                                style: text.labelSmall?.copyWith(color: colors.ink2),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+    return RuledList(
+      top: true,
+      bottom: true,
+      children: [
+        for (final entry in groups)
+          PressableSurface(
+            onTap: () => context.push(Routes.list(group: entry.group)),
+            label: '${LifeGroup.of(entry.group).label}: ${entry.count} species',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.sm),
+              child: Row(
+                children: [
+                  GroupIcon(LifeGroup.of(entry.group), size: 22),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: Text(LifeGroup.of(entry.group).label, style: text.bodyLarge)),
+                  Text(Format.count(entry.count), style: text.number),
+                ],
+              ),
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
+/// Something waiting for you, in a well that opens it.
 class _Notice extends StatelessWidget {
   const new({required this.icon, required this.text, required this.onTap});
 
@@ -329,11 +330,11 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return PressableSurface(
-      color: colors.accentSoft,
-      radius: Radii.tile,
+      color: colors.paper2,
+      radius: Radii.box,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: 14),
         child: Row(
           children: [
             Icon(icon, color: colors.accent, size: 20),
@@ -341,10 +342,13 @@ class _Notice extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: context.textStyles.titleSmall?.copyWith(color: colors.accent),
+                style: context.textStyles.bodyLarge?.copyWith(
+                  color: colors.ink,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: colors.accent),
+            Icon(Icons.chevron_right, color: colors.muted),
           ],
         ),
       ),

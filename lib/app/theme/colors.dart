@@ -3,59 +3,59 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lifer's colour roles (see docs/06-design.md), available from any widget as
 /// `context.colors`.
+///
+/// The interface is paper, ink and hairline rules; colour belongs to the
+/// photographs, to one leaf-green signal and to the kingdoms of the tree.
+/// Every neutral leans a little green, as ink and paper do outdoors.
 @immutable
 class LiferColors extends ThemeExtension<LiferColors> {
   const new({
-    required this.ground,
-    required this.surface,
+    required this.paper,
+    required this.paper2,
+    required this.paper3,
     required this.ink,
     required this.ink2,
-    required this.ink3,
-    required this.line,
-    required this.divider,
+    required this.muted,
+    required this.rule,
+    required this.rule2,
     required this.accent,
     required this.onAccent,
     required this.accentSoft,
-    required this.amber,
-    required this.amberSoft,
     required this.kingdomColors,
   });
 
-  /// App background.
-  final Color ground;
+  /// The page.
+  final Color paper;
 
-  /// Cards, sheets and the tab bar.
-  final Color surface;
+  /// The second neutral: the tab bar, wells, notes and empty photo slots.
+  final Color paper2;
 
-  /// Primary text.
+  /// Pressed rows, and anything that sits on [paper2].
+  final Color paper3;
+
+  /// Headings, species names and the main text.
   final Color ink;
 
-  /// Secondary text and scientific names.
+  /// Running text and values.
   final Color ink2;
 
-  /// Captions and metadata.
-  final Color ink3;
+  /// Labels, dates, places and scientific names under a common name.
+  final Color muted;
 
-  /// Borders and the tab bar's top edge.
-  final Color line;
+  /// Hairlines between rows and sections.
+  final Color rule;
 
-  /// Dividers between rows inside a card.
-  final Color divider;
+  /// The edges of controls: text fields, chips and outlined buttons.
+  final Color rule2;
 
-  /// Lifer green: actions and selection.
+  /// Leaf green, kept for the main action, selection, focus and lifers.
   final Color accent;
 
   /// Text and icons on [accent].
   final Color onAccent;
 
-  /// Selected chips and "you are here" rows.
+  /// Behind a selected chip or the row you are on.
   final Color accentSoft;
-
-  /// Lifer moments only.
-  final Color amber;
-
-  /// Lifer badges and banners.
-  final Color amberSoft;
 
   /// One colour per [Kingdom], in [Kingdom.values] order.
   final List<Color> kingdomColors;
@@ -64,84 +64,81 @@ class LiferColors extends ThemeExtension<LiferColors> {
   Color kingdom(Kingdom kingdom) => kingdomColors[kingdom.index];
 
   static const light = LiferColors(
-    ground: Color(0xFFF2F5F1),
-    surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF13241D),
-    ink2: Color(0xFF4A5C54),
-    ink3: Color(0xFF5F6F68),
-    line: Color(0xFFD9E2DC),
-    divider: Color(0xFFE6ECE8),
-    accent: Color(0xFF17643F),
-    onAccent: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFE2F0E6),
-    amber: Color(0xFF8A4300),
-    amberSoft: Color(0xFFFBE9D4),
+    paper: Color(0xFFFAFAF7),
+    paper2: Color(0xFFF1F2EC),
+    paper3: Color(0xFFE6E7DF),
+    ink: Color(0xFF072311),
+    ink2: Color(0xFF223C28),
+    muted: Color(0xFF4D5D4C),
+    rule: Color(0xFFD7D9CE),
+    rule2: Color(0xFF7D8B78),
+    accent: Color(0xFF1F6A19),
+    onAccent: Color(0xFFFAFAF7),
+    accentSoft: Color(0xFFDBEFD1),
+    // Pigments from a field-guide plate, all at about the same weight.
     kingdomColors: [
-      Color(0xFF2D5F99), // animals
-      Color(0xFF2F7A43), // plants
-      Color(0xFF9A5418), // fungi
-      Color(0xFF7A4FA8), // chromista
-      Color(0xFFA8396A), // protozoa
-      Color(0xFF56636B), // bacteria
-      Color(0xFF7A6A12), // archaea
-      Color(0xFF5F6F68), // other
+      Color(0xFF386695), // animals: slate blue
+      Color(0xFF3F7932), // plants: sap green
+      Color(0xFF855831), // fungi: raw umber
+      Color(0xFF756A24), // chromista: kelp olive
+      Color(0xFF9D486C), // protozoa: rose madder
+      Color(0xFF457179), // bacteria: grey teal
+      Color(0xFF936D24), // archaea: yellow ochre
+      Color(0xFF72726C), // other: pencil grey
     ],
   );
 
   static const dark = LiferColors(
-    ground: Color(0xFF0E1814),
-    surface: Color(0xFF16231E),
-    ink: Color(0xFFE6EEE9),
-    ink2: Color(0xFFB4C3BB),
-    ink3: Color(0xFF93A39B),
-    line: Color(0xFF2A3832),
-    divider: Color(0xFF22302A),
-    accent: Color(0xFF7FD1A3),
-    onAccent: Color(0xFF0E1814),
-    accentSoft: Color(0xFF1D3A2B),
-    amber: Color(0xFFF2B36B),
-    amberSoft: Color(0xFF3A2A17),
+    paper: Color(0xFF0F1410),
+    paper2: Color(0xFF171E18),
+    paper3: Color(0xFF1F2821),
+    ink: Color(0xFFECEADE),
+    ink2: Color(0xFFC9CDBE),
+    muted: Color(0xFFA1AB9C),
+    rule: Color(0xFF303830),
+    rule2: Color(0xFF637060),
+    accent: Color(0xFF99D079),
+    onAccent: Color(0xFF0F1410),
+    accentSoft: Color(0xFF1C3517),
     kingdomColors: [
-      Color(0xFF7FA9DD),
-      Color(0xFF7CC48E),
-      Color(0xFFD9A06A),
-      Color(0xFFB597DB),
-      Color(0xFFE58BB3),
-      Color(0xFFA3B0B8),
-      Color(0xFFCDBB5E),
-      Color(0xFF93A39B),
+      Color(0xFF84AFDC),
+      Color(0xFF8BC27F),
+      Color(0xFFCEA07B),
+      Color(0xFFBDB372),
+      Color(0xFFDD90AE),
+      Color(0xFF8AB3BB),
+      Color(0xFFD7B16F),
+      Color(0xFFABABA4),
     ],
   );
 
   @override
   LiferColors copyWith({
-    Color? ground,
-    Color? surface,
+    Color? paper,
+    Color? paper2,
+    Color? paper3,
     Color? ink,
     Color? ink2,
-    Color? ink3,
-    Color? line,
-    Color? divider,
+    Color? muted,
+    Color? rule,
+    Color? rule2,
     Color? accent,
     Color? onAccent,
     Color? accentSoft,
-    Color? amber,
-    Color? amberSoft,
     List<Color>? kingdomColors,
   }) {
     return LiferColors(
-      ground: ground ?? this.ground,
-      surface: surface ?? this.surface,
+      paper: paper ?? this.paper,
+      paper2: paper2 ?? this.paper2,
+      paper3: paper3 ?? this.paper3,
       ink: ink ?? this.ink,
       ink2: ink2 ?? this.ink2,
-      ink3: ink3 ?? this.ink3,
-      line: line ?? this.line,
-      divider: divider ?? this.divider,
+      muted: muted ?? this.muted,
+      rule: rule ?? this.rule,
+      rule2: rule2 ?? this.rule2,
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
       accentSoft: accentSoft ?? this.accentSoft,
-      amber: amber ?? this.amber,
-      amberSoft: amberSoft ?? this.amberSoft,
       kingdomColors: kingdomColors ?? this.kingdomColors,
     );
   }
@@ -151,18 +148,17 @@ class LiferColors extends ThemeExtension<LiferColors> {
     if (other == null) return this;
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
     return LiferColors(
-      ground: mix(ground, other.ground),
-      surface: mix(surface, other.surface),
+      paper: mix(paper, other.paper),
+      paper2: mix(paper2, other.paper2),
+      paper3: mix(paper3, other.paper3),
       ink: mix(ink, other.ink),
       ink2: mix(ink2, other.ink2),
-      ink3: mix(ink3, other.ink3),
-      line: mix(line, other.line),
-      divider: mix(divider, other.divider),
+      muted: mix(muted, other.muted),
+      rule: mix(rule, other.rule),
+      rule2: mix(rule2, other.rule2),
       accent: mix(accent, other.accent),
       onAccent: mix(onAccent, other.onAccent),
       accentSoft: mix(accentSoft, other.accentSoft),
-      amber: mix(amber, other.amber),
-      amberSoft: mix(amberSoft, other.amberSoft),
       kingdomColors: [
         for (var i = 0; i < kingdomColors.length; i++)
           mix(kingdomColors[i], other.kingdomColors[i]),

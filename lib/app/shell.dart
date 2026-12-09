@@ -42,40 +42,41 @@ class LiferTabBar extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.line)),
+        color: colors.paper2,
+        border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
-          // The add button stays in the centre, with the tabs shared out on
-          // either side of it. Nearby joins the right-hand side later.
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          // Equal columns, so the gaps match. With Nearby as a fifth, the
+          // add button lands in the middle.
           child: Row(
             children: [
-              _half([
+              for (final item in [
                 _TabButton(
-                  icon: Icons.checklist_rounded,
+                  icon: Icons.checklist,
                   label: l10n.tabLifeList,
                   selected: currentIndex == 0,
                   onTap: () => onTab(0),
                 ),
                 _TabButton(
-                  icon: Icons.account_tree_rounded,
+                  icon: Icons.account_tree_outlined,
+                  selectedIcon: Icons.account_tree,
                   label: l10n.tabTree,
                   selected: currentIndex == 1,
                   onTap: () => onTab(1),
                 ),
-              ]),
-              _AddButton(label: l10n.addSighting, onTap: onAdd),
-              _half([
+                _AddButton(label: l10n.addSighting, onTap: onAdd),
                 _TabButton(
-                  icon: Icons.person_rounded,
+                  icon: Icons.person_outline,
+                  selectedIcon: Icons.person,
                   label: l10n.tabProfile,
                   selected: currentIndex == 2,
                   onTap: () => onTab(2),
                 ),
-              ]),
+              ])
+                Expanded(child: Center(heightFactor: 1, child: item)),
             ],
           ),
         ),
@@ -84,19 +85,19 @@ class LiferTabBar extends StatelessWidget {
   }
 }
 
-/// One side of the tab bar: its tabs spaced evenly, each narrowing if the
-/// screen is small.
-Widget _half(List<Widget> tabs) => Expanded(
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    children: [for (final tab in tabs) Flexible(child: tab)],
-  ),
-);
-
+/// A tab: the selected one in ink, with a short green mark along the top
+/// edge like an index tab; the others muted.
 class _TabButton extends StatelessWidget {
-  const new({required this.icon, required this.label, required this.selected, required this.onTap});
+  const new({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.selectedIcon,
+  });
 
   final IconData icon;
+  final IconData? selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -104,34 +105,38 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final color = selected ? colors.accent : colors.ink3;
+    final color = selected ? colors.ink : colors.muted;
     // The tap handler sits inside the screen-reader item, so it can be pressed.
     return Semantics(
       container: true,
       selected: selected,
       button: true,
       label: label,
-      child: InkResponse(
+      child: InkWell(
         onTap: onTap,
-        radius: 36,
         child: ExcludeSemantics(
           child: SizedBox(
-            width: 72,
-            height: 52,
+            width: 76,
+            height: 60,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: color, size: 24),
+                AnimatedContainer(
+                  duration: Motion.of(context, Motion.short),
+                  curve: Motion.easeOut,
+                  width: selected ? 28 : 0,
+                  height: 2,
+                  color: colors.accent,
+                ),
+                const SizedBox(height: 8),
+                Icon(selected ? (selectedIcon ?? icon) : icon, color: color, size: 24),
                 const SizedBox(height: 3),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 14 / 11,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  style: context.textStyles.labelSmall?.copyWith(
                     color: color,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ],
@@ -143,6 +148,7 @@ class _TabButton extends StatelessWidget {
   }
 }
 
+/// The add button: a green key in the bar, labelled like the tabs beside it.
 class _AddButton extends StatelessWidget {
   const new({required this.label, required this.onTap});
 
@@ -159,16 +165,38 @@ class _AddButton extends StatelessWidget {
         container: true,
         button: true,
         label: label,
-        child: Material(
-          color: colors.accent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: ExcludeSemantics(
-              child: SizedBox.square(
-                dimension: 56,
-                child: Icon(Icons.add_rounded, color: colors.onAccent, size: 30),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radii.box),
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 76,
+              height: 60,
+              // Laid out like a tab, so that the labels share a baseline and
+              // the green key ends level with the icons.
+              child: Column(
+                children: [
+                  const SizedBox(height: 2),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.accent,
+                      borderRadius: BorderRadius.circular(Radii.box),
+                    ),
+                    child: SizedBox(
+                      width: 48,
+                      height: 32,
+                      child: Icon(Icons.add, color: colors.onAccent, size: 24),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Add',
+                    style: context.textStyles.labelSmall?.copyWith(
+                      color: colors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

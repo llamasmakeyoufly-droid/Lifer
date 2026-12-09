@@ -2,15 +2,15 @@ import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/domain/kingdom.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A round button on a surface, as used over photos and in headers: a
-/// 44 px circle inside a 48 px touch target.
-class CircleIconButton extends StatelessWidget {
+/// An icon button for headers. Plain on the page; over a photograph it sits
+/// on a paper disc so it stays legible whatever the picture.
+class HeaderIconButton extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
     required this.onPressed,
     super.key,
-    this.size = 44,
+    this.overPhoto = false,
   });
 
   final IconData icon;
@@ -19,8 +19,8 @@ class CircleIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// The circle's diameter.
-  final double size;
+  /// Puts the icon on a disc, for buttons laid over a photograph.
+  final bool overPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -28,13 +28,14 @@ class CircleIconButton extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: label,
-      icon: Icon(icon, size: 22),
+      icon: Icon(icon, size: 24),
       style: IconButton.styleFrom(
-        backgroundColor: colors.surface,
+        backgroundColor: overPhoto ? colors.paper.withValues(alpha: 0.92) : null,
         foregroundColor: colors.ink,
-        fixedSize: Size.square(size),
-        minimumSize: Size.square(size),
-        padding: EdgeInsets.zero,
+        fixedSize: overPhoto ? const Size.square(40) : null,
+        minimumSize: overPhoto ? const Size.square(40) : null,
+        padding: overPhoto ? EdgeInsets.zero : null,
+        shape: overPhoto ? const CircleBorder() : null,
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
@@ -85,52 +86,49 @@ class PressableSurface extends StatelessWidget {
   }
 }
 
-/// A white card with the standard radius and padding.
-class SurfaceCard extends StatelessWidget {
-  const new({
-    required this.child,
-    super.key,
-    this.padding = const EdgeInsets.all(Insets.md),
-    this.radius = Radii.card,
-  });
+/// A recessed panel in the second neutral, for a note or a small group of
+/// facts that belong together. Never put one inside another.
+class Well extends StatelessWidget {
+  const new({required this.child, super.key, this.padding = const EdgeInsets.all(Insets.md)});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final double radius;
 
   @override
   Widget build(BuildContext context) {
-    // A Material, not a coloured box, so taps on rows inside ripple visibly.
+    // A Material, not a coloured box, so taps on rows inside show.
     return Material(
-      color: context.colors.surface,
-      borderRadius: BorderRadius.circular(radius),
+      color: context.colors.paper2,
+      borderRadius: BorderRadius.circular(Radii.box),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
     );
   }
 }
 
-/// Rows in a card, with dividers between them.
-class CardList extends StatelessWidget {
-  const new({required this.children, super.key});
+/// Rows on the page with a hairline between each, like a ruled register.
+///
+/// Lay it edge to edge: rows bring their own screen margin, and the rules
+/// line up with it.
+class RuledList extends StatelessWidget {
+  const new({required this.children, super.key, this.top = false, this.bottom = false});
 
   final List<Widget> children;
 
+  /// Whether to draw a rule above the first row and below the last.
+  final bool top;
+  final bool bottom;
+
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.colors.surface,
-      borderRadius: BorderRadius.circular(Radii.card),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: Insets.md, endIndent: Insets.md),
-            child,
-          ],
-        ],
-      ),
+    const rule = Divider(indent: Insets.screen, endIndent: Insets.screen);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (top && children.isNotEmpty) rule,
+        for (final (i, child) in children.indexed) ...[if (i > 0) rule, child],
+        if (bottom && children.isNotEmpty) rule,
+      ],
     );
   }
 }
@@ -146,23 +144,47 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
         Expanded(
           child: Semantics(header: true, child: Text(title, style: context.textStyles.titleLarge)),
         ),
-        if (action != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-            child: Text(action!),
-          ),
+        if (action case final action?) InlineLink(label: action, onPressed: onAction),
       ],
     );
   }
 }
 
-/// Small capitals above a group of controls: "NEAR YOU", "RECORDED BY".
-class Overline extends StatelessWidget {
+/// A text link set flush with the column it sits in: no side padding, so its
+/// first letter lines up with the text above, and a full-height touch target.
+class InlineLink extends StatelessWidget {
+  const new({required this.label, required this.onPressed, super.key, this.icon});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// Drawn before the label, such as a location pin or a spinner.
+  final Widget? icon;
+
+  static final ButtonStyle _flush = TextButton.styleFrom(
+    padding: EdgeInsets.zero,
+    minimumSize: const Size(0, Insets.touch),
+    tapTargetSize: MaterialTapTargetSize.padded,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    return icon == null
+        ? TextButton(style: _flush, onPressed: onPressed, child: Text(label))
+        : TextButton.icon(style: _flush, onPressed: onPressed, icon: icon, label: Text(label));
+  }
+}
+
+/// A label over a group of controls, such as "Near you" or "Recorded by":
+/// the body face a step smaller, in sentence case.
+class GroupLabel extends StatelessWidget {
   const new(this.text, {super.key});
 
   final String text;
@@ -172,20 +194,16 @@ class Overline extends StatelessWidget {
     return Semantics(
       header: true,
       child: Text(
-        text.toUpperCase(),
-        style: context.textStyles.overline.copyWith(
-          color: context.colors.ink2,
-          fontSize: 13,
-          height: 18 / 13,
-        ),
+        text,
+        style: context.textStyles.labelMedium?.copyWith(color: context.colors.muted),
       ),
     );
   }
 }
 
-/// The share of species in each kingdom, as one rounded bar.
+/// The share of species in each kingdom, as one flat bar of plate colours.
 class KingdomBar extends StatelessWidget {
-  const new({required this.counts, super.key, this.height = 10});
+  const new({required this.counts, super.key, this.height = 6});
 
   final Map<Kingdom, int> counts;
   final double height;
@@ -198,26 +216,23 @@ class KingdomBar extends StatelessWidget {
         if ((counts[kingdom] ?? 0) > 0) (kingdom, counts[kingdom]!),
     ];
     return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(height / 2),
-        child: SizedBox(
-          height: height,
-          child: segments.isEmpty
-              ? ColoredBox(color: colors.divider)
-              : Row(
-                  // Childless boxes are as small as they're allowed to be.
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < segments.length; i++) ...[
-                      if (i > 0) SizedBox(width: 2, child: ColoredBox(color: colors.surface)),
-                      Expanded(
-                        flex: segments[i].$2,
-                        child: ColoredBox(color: colors.kingdom(segments[i].$1)),
-                      ),
-                    ],
+      child: SizedBox(
+        height: height,
+        child: segments.isEmpty
+            ? ColoredBox(color: colors.rule)
+            : Row(
+                // Childless boxes are as small as they're allowed to be.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < segments.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    Expanded(
+                      flex: segments[i].$2,
+                      child: ColoredBox(color: colors.kingdom(segments[i].$1)),
+                    ),
                   ],
-                ),
-        ),
+                ],
+              ),
       ),
     );
   }
@@ -226,10 +241,10 @@ class KingdomBar extends StatelessWidget {
 /// A thin bar for how much of a whole you have, such as species seen out of
 /// a group's total. Decorative: say the numbers in text as well.
 ///
-/// Any share above nothing shows at least a dot, so that one species out of
-/// a million still registers.
+/// Any share above nothing shows at least a sliver, so that one species out
+/// of a million still registers.
 class ProgressTrack extends StatelessWidget {
-  const new({required this.value, super.key, this.height = 4});
+  const new({required this.value, super.key, this.height = 3});
 
   /// From 0 to 1.
   final double value;
@@ -239,26 +254,23 @@ class ProgressTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(height / 2),
-        child: SizedBox(
-          height: height,
-          width: double.infinity,
-          child: ColoredBox(
-            color: colors.divider,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final share = value.clamp(0.0, 1.0) * constraints.maxWidth;
-                return Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SizedBox(
-                    width: value > 0 ? share.clamp(height, constraints.maxWidth) : 0,
-                    height: height,
-                    child: ColoredBox(color: colors.accent),
-                  ),
-                );
-              },
-            ),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: ColoredBox(
+          color: colors.rule,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final share = value.clamp(0.0, 1.0) * constraints.maxWidth;
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: value > 0 ? share.clamp(height, constraints.maxWidth) : 0,
+                  height: height,
+                  child: ColoredBox(color: colors.accent),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -266,7 +278,7 @@ class ProgressTrack extends StatelessWidget {
   }
 }
 
-/// A friendly message for an empty or failed screen, with an optional action.
+/// A message for an empty or failed screen, with an optional action.
 class MessageView extends StatelessWidget {
   const new({
     required this.title,
@@ -293,20 +305,23 @@ class MessageView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 40, color: colors.ink3),
+            Icon(icon, size: 28, color: colors.muted),
             const SizedBox(height: Insets.sm),
           ],
           Text(title, style: text.titleLarge, textAlign: TextAlign.center),
           if (message != null) ...[
             const SizedBox(height: Insets.xs),
-            Text(
-              message!,
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
-              textAlign: TextAlign.center,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: Text(
+                message!,
+                style: text.bodyMedium?.copyWith(color: colors.muted),
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
           if (actionLabel != null) ...[
-            const SizedBox(height: Insets.md),
+            const SizedBox(height: Insets.lg),
             FilledButton(onPressed: onAction, child: Text(actionLabel!)),
           ],
         ],
@@ -315,7 +330,7 @@ class MessageView extends StatelessWidget {
   }
 }
 
-/// A screen header: back (or close) button and title, as in the mockups.
+/// A screen header: back (or close) button and title.
 class ScreenHeader extends StatelessWidget {
   const new({
     required this.title,
@@ -335,15 +350,15 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: Insets.touch,
+      height: 56,
       child: Row(
         children: [
-          CircleIconButton(
-            icon: close ? Icons.close_rounded : Icons.arrow_back_rounded,
+          _BackButton(
+            icon: close ? Icons.close : Icons.arrow_back,
             label: close ? 'Close' : 'Back',
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: Insets.xs),
           Expanded(
             child: Semantics(
               header: true,
@@ -362,6 +377,39 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
+/// Back or close, with its glyph on the screen margin and the touch target
+/// reaching in from there.
+class _BackButton extends StatelessWidget {
+  const new({required this.icon, required this.label, required this.onPressed});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(Radii.box),
+          child: SizedBox.square(
+            dimension: Insets.touch,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Icon(icon, size: 24, color: context.colors.ink),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A screen's main action, pinned above the system bar so it stays in reach
 /// however far the page scrolls. Use it as a [Scaffold.bottomNavigationBar].
 class BottomActionBar extends StatelessWidget {
@@ -374,8 +422,8 @@ class BottomActionBar extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.line)),
+        color: colors.paper,
+        border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: SafeArea(
         top: false,

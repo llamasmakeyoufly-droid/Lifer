@@ -8,36 +8,39 @@ import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rounded square photo of a taxon, or its group's icon when there is none.
+/// A taxon's photo in a square slot with a hairline edge, or its group's
+/// glyph on the second neutral when there is no photo.
 ///
 /// Decorative: the row it sits in carries the name for screen readers.
 class TaxonThumb extends StatelessWidget {
-  const new({
-    required this.photo,
-    required this.group,
-    super.key,
-    this.size = 52,
-    this.radius = Radii.thumb,
-  });
+  const new({required this.photo, required this.group, super.key, this.size = 52});
 
   final TaxonPhotoRow? photo;
   final LifeGroup group;
   final double size;
-  final double radius;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final placeholder = ColoredBox(
-      color: groupTint(context, group),
-      child: Center(child: GroupIcon(group, size: size * 0.46)),
+      color: colors.paper2,
+      child: Center(child: GroupIcon(group, size: size * 0.5)),
     );
     final url = _urlFor(photo, size * MediaQuery.devicePixelRatioOf(context));
+    const radius = BorderRadius.all(Radius.circular(Radii.box));
     return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: SizedBox.square(
-          dimension: size,
-          child: url == null ? placeholder : RemotePhoto(url: url, placeholder: placeholder),
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: colors.rule),
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: url == null ? placeholder : RemotePhoto(url: url, placeholder: placeholder),
+          ),
         ),
       ),
     );
@@ -56,8 +59,9 @@ class TaxonThumb extends StatelessWidget {
   }
 }
 
-/// A taxon's names: the common name first (or the scientific name, if you
-/// prefer that in Settings), then the other with its rank.
+/// A taxon's names, set as a field guide sets them: the common name first
+/// (or the scientific name, if you prefer that in Settings), then the other
+/// beneath it, after the rank when the taxon is not a species.
 class TaxonNameText extends ConsumerWidget {
   const new({
     required this.taxon,
@@ -71,7 +75,7 @@ class TaxonNameText extends ConsumerWidget {
   final TaxonRow taxon;
   final bool showRank;
 
-  /// Shown after the primary name, such as a "LIFER" badge.
+  /// Shown after the primary name, such as a "Lifer" tag.
   final Widget? trailing;
   final TextStyle? primaryStyle;
   final int maxLines;
@@ -87,10 +91,11 @@ class TaxonNameText extends ConsumerWidget {
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: (primaryStyle ?? text.titleMedium)?.copyWith(
-        fontStyle: names.primaryItalic ? FontStyle.italic : null,
+        fontStyle: names.primaryItalic ? FontStyle.italic : FontStyle.normal,
       ),
     );
-    final secondaryStyle = text.bodySmall?.copyWith(color: colors.ink2);
+    final rank = showRank && taxon.rank != 'species' ? rankLabel(taxon.rank) : null;
+    final secondary = names.secondary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -98,43 +103,51 @@ class TaxonNameText extends ConsumerWidget {
         if (trailing == null)
           primary
         else
-          // The badge follows the name, or goes under it when there's no room,
+          // The tag follows the name, or goes under it when there's no room,
           // so that it never cuts the name short.
           Wrap(
-            spacing: 6,
+            spacing: Insets.xs,
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [primary, trailing!],
           ),
-        if (names.secondary != null || showRank)
+        if (secondary != null || rank != null)
           Text.rich(
             TextSpan(
               children: [
-                if (names.secondary != null)
+                if (rank != null)
                   TextSpan(
-                    text: names.secondary,
-                    style: TextStyle(fontStyle: names.secondaryItalic ? FontStyle.italic : null),
+                    text: secondary == null ? rank : '$rank ',
+                    style: text.labelMedium?.copyWith(color: colors.muted),
                   ),
-                if (names.secondary != null && showRank) const TextSpan(text: ' · '),
-                if (showRank) TextSpan(text: rankLabel(taxon.rank)),
+                if (secondary != null)
+                  TextSpan(
+                    text: secondary,
+                    style: names.secondaryScientific
+                        ? text.scientific.copyWith(
+                            color: colors.muted,
+                            fontStyle: names.secondaryItalic ? FontStyle.italic : FontStyle.normal,
+                          )
+                        : text.bodyMedium?.copyWith(color: colors.muted),
+                  ),
               ],
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: secondaryStyle,
           ),
       ],
     );
   }
 }
 
-/// Which name goes first, and which are italic.
+/// Which name goes first, which is the scientific one, and which are italic.
 class NamesForDisplay {
   const new({
     required this.primary,
     required this.primaryItalic,
     this.secondary,
     this.secondaryItalic = false,
+    this.secondaryScientific = false,
   });
 
   factory of(TaxonRow taxon, {bool scientificFirst = false}) {
@@ -150,6 +163,7 @@ class NamesForDisplay {
             primaryItalic: false,
             secondary: taxon.scientificName,
             secondaryItalic: italic,
+            secondaryScientific: true,
           );
   }
 
@@ -157,29 +171,35 @@ class NamesForDisplay {
   final bool primaryItalic;
   final String? secondary;
   final bool secondaryItalic;
+
+  /// Whether [secondary] is the scientific name, set in the serif.
+  final bool secondaryScientific;
 }
 
-/// A small amber pill: "LIFER", "NEW FOR YOU".
-class LiferBadge extends StatelessWidget {
-  const new(this.label, {super.key});
+/// A word of status beside a name, such as "Lifer" or "To identify": the
+/// body face a step smaller, in sentence case, green only for good news.
+class Tag extends StatelessWidget {
+  const new(this.label, {super.key, this.good = false});
 
   final String label;
+
+  /// A lifer, rather than something to sort out.
+  final bool good;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-      decoration: BoxDecoration(color: colors.amberSoft, borderRadius: BorderRadius.circular(999)),
-      child: Text(
-        label,
-        style: context.textStyles.overline.copyWith(color: colors.amber, height: 16 / 11),
+    return Text(
+      label,
+      style: context.textStyles.labelMedium?.copyWith(
+        color: good ? colors.accent : colors.muted,
+        fontWeight: good ? FontWeight.w600 : FontWeight.w500,
       ),
     );
   }
 }
 
-/// A green tick for species you have seen.
+/// A tick for species you have seen, as on a checklist.
 class SeenMark extends StatelessWidget {
   const new({super.key});
 
@@ -187,7 +207,7 @@ class SeenMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'On your list',
-      child: Icon(Icons.check_circle, size: 18, color: context.colors.accent),
+      child: Icon(Icons.check, size: 20, color: context.colors.accent),
     );
   }
 }

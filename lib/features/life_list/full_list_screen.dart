@@ -15,14 +15,18 @@ import 'package:lifer/features/sighting/sighting_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Sort {
-  newest('Newest lifers first'),
-  oldest('Oldest lifers first'),
-  name('A to Z'),
-  mostSeen('Most seen');
+  newest('Newest lifers first', 'newest lifers first'),
+  oldest('Oldest lifers first', 'oldest lifers first'),
+  name('A to Z', 'A to Z'),
+  mostSeen('Most seen', 'most seen first');
 
-  new(this.label);
+  new(this.label, this.summary);
 
+  /// In the sort menu.
   final String label;
+
+  /// After the count over the list: "12 species, newest lifers first".
+  final String summary;
 }
 
 /// Every species on your list, filtered by group or name, as a list or a
@@ -69,6 +73,15 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
     ]..sort(_comparator(scientificFirst));
     final showingUnidentified = _group == _unidentified;
 
+    final summary = showingUnidentified
+        ? (unidentified.length == 1
+              ? '1 sighting to identify'
+              : '${Format.count(unidentified.length)} sightings to identify')
+        : shown.length == entries.length
+        ? '${Format.count(entries.length)} species, ${_sort.summary}'
+        : 'Showing ${Format.count(shown.length)} of ${Format.count(entries.length)}, '
+              '${_sort.summary}';
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -77,16 +90,16 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.xs, 0),
               child: ScreenHeader(
-                title: 'Life list · ${Format.count(entries.length)}',
+                title: 'Life list',
                 actions: [
                   IconButton(
                     tooltip: _grid ? 'Show as a list' : 'Show as a grid',
                     onPressed: () => setState(() => _grid = !_grid),
-                    icon: Icon(_grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
+                    icon: Icon(_grid ? Icons.view_list_outlined : Icons.grid_view_outlined),
                   ),
                   PopupMenuButton<_Sort>(
                     tooltip: 'Sort',
-                    icon: const Icon(Icons.sort_rounded),
+                    icon: const Icon(Icons.sort),
                     initialValue: _sort,
                     onSelected: (sort) => setState(() => _sort = sort),
                     itemBuilder: (context) => [
@@ -98,12 +111,12 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.sm, Insets.screen, 0),
+              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
               child: TextField(
                 onChanged: (value) => setState(() => _filter = value),
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'Filter your list',
-                  prefixIcon: Icon(Icons.search_rounded, color: colors.ink2),
+                  prefixIcon: Icon(Icons.search),
                 ),
               ),
             ),
@@ -121,39 +134,44 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
                   ),
                   for (final MapEntry(key: group, value: count) in orderedGroups)
                     _FilterChip(
-                      label: '${LifeGroup.of(group).label} · $count',
+                      label: LifeGroup.of(group).label,
+                      count: count,
                       selected: _group == group,
                       onSelected: () => setState(() => _group = group),
                     ),
                   if (unidentified.isNotEmpty)
                     _FilterChip(
-                      label: 'To identify · ${unidentified.length}',
+                      label: 'To identify',
+                      count: unidentified.length,
                       selected: showingUnidentified,
                       onSelected: () => setState(() => _group = _unidentified),
                     ),
                 ],
               ),
             ),
+            if (entries.isNotEmpty || showingUnidentified) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Insets.screen,
+                  Insets.sm,
+                  Insets.screen,
+                  Insets.xs,
+                ),
+                child: Text(summary, style: text.bodyMedium?.copyWith(color: colors.muted)),
+              ),
+              const Divider(indent: Insets.screen, endIndent: Insets.screen),
+            ],
             Expanded(
               child: showingUnidentified
                   ? ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        Insets.screen,
-                        Insets.xs,
-                        Insets.screen,
-                        Insets.xl,
-                      ),
+                      padding: const EdgeInsets.only(bottom: Insets.xl),
                       children: [
-                        SurfaceCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < unidentified.length; i++) ...[
-                                if (i > 0) const Divider(indent: 76),
-                                SightingTile(item: unidentified[i], ordinal: null),
-                              ],
-                            ],
-                          ),
+                        RuledList(
+                          bottom: true,
+                          children: [
+                            for (final item in unidentified)
+                              SightingTile(item: item, ordinal: null),
+                          ],
                         ),
                       ],
                     )
@@ -170,40 +188,28 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
                   ? GridView.builder(
                       padding: const EdgeInsets.fromLTRB(
                         Insets.screen,
-                        Insets.xs,
+                        Insets.md,
                         Insets.screen,
                         Insets.xl,
                       ),
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                         maxCrossAxisExtent: 140,
-                        mainAxisSpacing: Insets.sm,
+                        mainAxisSpacing: Insets.md,
                         crossAxisSpacing: Insets.sm,
-                        childAspectRatio: 0.72,
+                        // A square photo, then two lines of name.
+                        childAspectRatio: 0.66,
                       ),
                       itemCount: shown.length,
                       itemBuilder: (context, i) => _GridTile(entry: shown[i]),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        Insets.screen,
-                        Insets.xs,
-                        Insets.screen,
-                        Insets.xl,
-                      ),
+                      padding: const EdgeInsets.only(bottom: Insets.xl),
                       itemCount: shown.length,
-                      separatorBuilder: (context, i) => const SizedBox(height: 6),
-                      itemBuilder: (context, i) => _ListTile(entry: shown[i]),
+                      separatorBuilder: (context, i) =>
+                          const Divider(indent: Insets.screen, endIndent: Insets.screen),
+                      itemBuilder: (context, i) => _Row(entry: shown[i]),
                     ),
             ),
-            if (!showingUnidentified && shown.isNotEmpty && shown.length != entries.length)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Insets.xs),
-                child: Text(
-                  'Showing ${shown.length} of ${entries.length}',
-                  textAlign: TextAlign.center,
-                  style: text.labelSmall?.copyWith(color: colors.ink3),
-                ),
-              ),
           ],
         ),
       ),
@@ -228,34 +234,45 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
   };
 }
 
+/// A group to filter by, with how many species it holds set a shade lighter.
 class _FilterChip extends StatelessWidget {
-  const new({required this.label, required this.selected, required this.onSelected});
+  const new({required this.label, required this.selected, required this.onSelected, this.count});
 
   final String label;
+  final int? count;
   final bool selected;
   final VoidCallback onSelected;
 
   @override
   Widget build(BuildContext context) {
+    final count = this.count;
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsetsDirectional.only(end: Insets.xs),
       child: Center(
         child: ChoiceChip(
-          label: Text(label),
+          label: Text.rich(
+            TextSpan(
+              text: label,
+              children: [
+                if (count != null)
+                  TextSpan(
+                    text: ' ${Format.count(count)}',
+                    style: TextStyle(color: context.colors.muted),
+                  ),
+              ],
+            ),
+          ),
           selected: selected,
           showCheckmark: false,
           onSelected: (_) => onSelected(),
-          side: selected ? BorderSide.none : null,
-          labelStyle: context.textStyles.labelMedium?.copyWith(
-            color: selected ? context.colors.accent : context.colors.ink,
-          ),
         ),
       ),
     );
   }
 }
 
-class _ListTile extends StatelessWidget {
+/// One species in the register: photo, names, and when you first saw it.
+class _Row extends StatelessWidget {
   const new({required this.entry});
 
   final LifeListEntry entry;
@@ -263,13 +280,13 @@ class _ListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final seen = entry.sightingCount == 1 ? '1 sighting' : '${entry.sightingCount} sightings';
+    final seen = entry.sightingCount == 1
+        ? '1 sighting'
+        : '${Format.count(entry.sightingCount)} sightings';
     return PressableSurface(
-      color: colors.surface,
-      radius: Radii.tile,
       onTap: () => context.push(Routes.taxon(entry.species.id)),
       child: Padding(
-        padding: const EdgeInsets.all(Insets.xs),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.sm),
         child: Row(
           children: [
             TaxonThumb(photo: entry.photo, group: entry.species.group, size: 48),
@@ -279,16 +296,16 @@ class _ListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TaxonNameText(taxon: entry.species, showRank: false),
+                  const SizedBox(height: 2),
                   Text(
-                    'First seen ${Format.date(entry.firstSeen)} · $seen',
-                    style: context.textStyles.labelSmall?.copyWith(color: colors.ink3),
+                    'First seen ${Format.date(entry.firstSeen)}, $seen',
+                    style: context.textStyles.bodySmall?.copyWith(color: colors.muted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: colors.ink3),
           ],
         ),
       ),
@@ -306,7 +323,7 @@ class _GridTile extends StatelessWidget {
     final species = entry.species;
     return PressableSurface(
       onTap: () => context.push(Routes.taxon(species.id)),
-      radius: Radii.tile,
+      radius: Radii.box,
       label: species.hasCommonName
           ? '${species.displayName}, ${species.scientificName}'
           : species.scientificName,
@@ -316,22 +333,23 @@ class _GridTile extends StatelessWidget {
           AspectRatio(
             aspectRatio: 1,
             child: LayoutBuilder(
-              builder: (context, constraints) => TaxonThumb(
-                photo: entry.photo,
-                group: species.group,
-                size: constraints.maxWidth,
-                radius: Radii.tile,
-              ),
+              builder: (context, constraints) =>
+                  TaxonThumb(photo: entry.photo, group: species.group, size: constraints.maxWidth),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            species.displayName,
-            style: context.textStyles.labelMedium?.copyWith(
-              fontStyle: species.hasCommonName || !species.isItalic ? null : FontStyle.italic,
+          const SizedBox(height: Insets.xs),
+          // Takes what is left, so that large text is cut short, not spilled.
+          Expanded(
+            child: Text(
+              species.displayName,
+              style: context.textStyles.titleMedium?.copyWith(
+                fontSize: 15,
+                height: 20 / 15,
+                fontStyle: species.hasCommonName || !species.isItalic ? null : FontStyle.italic,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

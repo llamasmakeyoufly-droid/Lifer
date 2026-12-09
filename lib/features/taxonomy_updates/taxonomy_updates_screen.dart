@@ -40,37 +40,51 @@ class TaxonomyUpdatesScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
+          padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.xl),
           children: [
-            const ScreenHeader(title: 'Taxonomy updates'),
-            const SizedBox(height: Insets.sm),
-            Text(
-              'Scientists rename, split and merge species as they learn more. Lifer follows '
-              'iNaturalist, and always keeps the name you recorded.',
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const ScreenHeader(title: 'Taxonomy updates'),
+                  const SizedBox(height: Insets.xs),
+                  Text(
+                    'Scientists rename, split and merge species as they learn more. Lifer '
+                    'follows iNaturalist, and always keeps the name you recorded.',
+                    style: text.bodyMedium?.copyWith(color: colors.ink2),
+                  ),
+                  const SizedBox(height: Insets.lg),
+                  const Divider(),
+                  const _CheckRow(),
+                  const Divider(),
+                  if (waiting.isNotEmpty) ...[
+                    const SizedBox(height: Insets.xl),
+                    const SectionHeader('Waiting for you'),
+                    for (final change in waiting) ...[
+                      const SizedBox(height: Insets.xs),
+                      const Divider(),
+                      const SizedBox(height: Insets.md),
+                      _Review(key: ValueKey(change.id), change: change),
+                    ],
+                  ],
+                  const SizedBox(height: Insets.xl),
+                  const SectionHeader('Recent changes'),
+                  const SizedBox(height: Insets.xs),
+                  if (past.isEmpty)
+                    Text(
+                      'Nothing has changed on your list yet.',
+                      style: text.bodyMedium?.copyWith(color: colors.ink2),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: Insets.md),
-            const _CheckCard(),
-            if (waiting.isNotEmpty) ...[
-              const SizedBox(height: Insets.lg),
-              const SectionHeader('Waiting for you'),
-              const SizedBox(height: Insets.xs),
-              for (final change in waiting)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Insets.sm),
-                  child: _ReviewCard(key: ValueKey(change.id), change: change),
-                ),
-            ],
-            const SizedBox(height: Insets.lg),
-            const SectionHeader('Recent changes'),
-            const SizedBox(height: Insets.xs),
-            if (past.isEmpty)
-              Text(
-                'Nothing has changed on your list yet.',
-                style: text.bodyMedium?.copyWith(color: colors.ink2),
-              )
-            else
-              CardList(children: [for (final change in past) _ChangeRow(change: change)]),
+            if (past.isNotEmpty)
+              RuledList(
+                top: true,
+                bottom: true,
+                children: [for (final change in past) _ChangeRow(change: change)],
+              ),
           ],
         ),
       ),
@@ -79,7 +93,7 @@ class TaxonomyUpdatesScreen extends ConsumerWidget {
 }
 
 /// When the list was last checked, and a button to check now.
-class _CheckCard extends ConsumerWidget {
+class _CheckRow extends ConsumerWidget {
   const new();
 
   Future<void> _check(BuildContext context, WidgetRef ref) async {
@@ -116,8 +130,8 @@ class _CheckCard extends ConsumerWidget {
         ? 'Not checked yet'
         : 'Checked ${Format.relativeDay(last, now: now)}';
 
-    return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.sm, Insets.sm),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Insets.sm),
       child: Row(
         children: [
           Expanded(
@@ -129,7 +143,7 @@ class _CheckCard extends ConsumerWidget {
                   Text(title, style: text.titleMedium),
                   Text(
                     'Lifer checks your list once a week.',
-                    style: text.bodySmall?.copyWith(color: colors.ink2),
+                    style: text.bodySmall?.copyWith(color: colors.muted),
                   ),
                 ],
               ),
@@ -141,7 +155,7 @@ class _CheckCard extends ConsumerWidget {
               padding: EdgeInsets.all(Insets.sm),
               child: SizedBox.square(
                 dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 3),
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
             )
           else
@@ -156,16 +170,16 @@ class _CheckCard extends ConsumerWidget {
 }
 
 /// A split or a retired name, with your sightings of it.
-class _ReviewCard extends ConsumerStatefulWidget {
+class _Review extends ConsumerStatefulWidget {
   const new({required this.change, super.key});
 
   final TaxonomyChangeRow change;
 
   @override
-  ConsumerState<_ReviewCard> createState() => _ReviewCardState();
+  ConsumerState<_Review> createState() => _ReviewState();
 }
 
-class _ReviewCardState extends ConsumerState<_ReviewCard> {
+class _ReviewState extends ConsumerState<_Review> {
   /// Sighting ID → the taxon you chose for it.
   final _choices = <String, String>{};
   bool _saving = false;
@@ -227,98 +241,96 @@ class _ReviewCardState extends ConsumerState<_ReviewCard> {
     final today = ref.watch(clockProvider)();
     final name = old?.displayName ?? _change.oldTaxonId;
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              TaxonThumb(photo: photo, group: old?.group ?? LifeGroup.other, size: 52),
-              const SizedBox(width: Insets.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      split ? '$name has been split' : '$name is no longer used',
-                      style: text.titleMedium,
-                    ),
-                    if (old != null)
-                      Text(
-                        old.scientificName,
-                        style: text.bodyMedium?.copyWith(
-                          color: colors.ink2,
-                          fontStyle: old.isItalic ? FontStyle.italic : null,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Insets.sm),
-          Text(
-            split
-                ? 'iNaturalist now treats it as ${candidateIds.length} species. Choose which '
-                      'one each of your sightings was. Any you leave keep the old name and '
-                      'still count.'
-                : 'iNaturalist retired this name without a replacement. Your sightings keep '
-                      'it, and still count, until you identify them again from their pages.',
-            style: text.bodyMedium,
-          ),
-          if (split) ...[
-            const SizedBox(height: Insets.sm),
-            for (final candidate in candidates) _Candidate(taxon: candidate),
-            if (sightings.length > 1) ...[
-              const SizedBox(height: Insets.xs),
-              Wrap(
-                spacing: Insets.xs,
-                runSpacing: Insets.xs,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            TaxonThumb(photo: photo, group: old?.group ?? LifeGroup.other, size: 52),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final candidate in candidates)
-                    ActionChip(
-                      label: Text('All: ${candidate.displayName}'),
-                      onPressed: () => setState(() {
-                        for (final s in sightings) {
-                          _choices[s.id] = candidate.id;
-                        }
-                      }),
+                  Text(
+                    split ? '$name has been split' : '$name is no longer used',
+                    style: text.titleMedium,
+                  ),
+                  if (old != null)
+                    Text(
+                      old.scientificName,
+                      style: text.scientific.copyWith(
+                        color: colors.muted,
+                        fontStyle: old.isItalic ? FontStyle.italic : FontStyle.normal,
+                      ),
                     ),
                 ],
               ),
-            ],
+            ),
           ],
+        ),
+        const SizedBox(height: Insets.sm),
+        Text(
+          split
+              ? 'iNaturalist now treats it as ${candidateIds.length} species. Choose which '
+                    'one each of your sightings was. Any you leave keep the old name and '
+                    'still count.'
+              : 'iNaturalist retired this name without a replacement. Your sightings keep '
+                    'it, and still count, until you identify them again from their pages.',
+          style: text.bodyMedium?.copyWith(color: colors.ink2),
+        ),
+        if (split) ...[
           const SizedBox(height: Insets.sm),
-          const Divider(),
-          for (final sighting in sightings)
-            if (split)
-              _SightingChoice(
-                sighting: sighting,
-                today: today,
-                candidates: candidates,
-                choice: _choices[sighting.id],
-                onChanged: (id) => setState(() => _choices[sighting.id] = id),
-              )
-            else
-              _SightingLink(sighting: sighting, today: today),
-          const SizedBox(height: Insets.sm),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: Insets.xs,
-            children: [
-              TextButton(
-                onPressed: _saving ? null : () => unawaited(_keep()),
-                child: const Text('Keep the old name'),
-              ),
-              if (split)
-                FilledButton(
-                  onPressed: _saving || _choices.isEmpty ? null : () => unawaited(_save()),
-                  child: const Text('Save choices'),
-                ),
-            ],
-          ),
+          for (final candidate in candidates) _Candidate(taxon: candidate),
+          if (sightings.length > 1) ...[
+            const SizedBox(height: Insets.xs),
+            Wrap(
+              spacing: Insets.xs,
+              children: [
+                for (final candidate in candidates)
+                  ActionChip(
+                    label: Text('All: ${candidate.displayName}'),
+                    onPressed: () => setState(() {
+                      for (final s in sightings) {
+                        _choices[s.id] = candidate.id;
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ],
         ],
-      ),
+        const SizedBox(height: Insets.sm),
+        const Divider(),
+        for (final sighting in sightings)
+          if (split)
+            _SightingChoice(
+              sighting: sighting,
+              today: today,
+              candidates: candidates,
+              choice: _choices[sighting.id],
+              onChanged: (id) => setState(() => _choices[sighting.id] = id),
+            )
+          else
+            _SightingLink(sighting: sighting, today: today),
+        const SizedBox(height: Insets.sm),
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Insets.md,
+          children: [
+            InlineLink(
+              label: 'Keep the old name',
+              onPressed: _saving ? null : () => unawaited(_keep()),
+            ),
+            if (split)
+              FilledButton(
+                onPressed: _saving || _choices.isEmpty ? null : () => unawaited(_save()),
+                child: const Text('Save choices'),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -334,7 +346,7 @@ class _Candidate extends ConsumerWidget {
     final photo = ref.watch(defaultPhotoProvider(taxon.id)).value;
     return PressableSurface(
       onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
-      radius: Radii.thumb,
+      radius: Radii.box,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Insets.xxs),
         child: Row(
@@ -342,7 +354,7 @@ class _Candidate extends ConsumerWidget {
             TaxonThumb(photo: photo, group: taxon.group, size: 44),
             const SizedBox(width: Insets.sm),
             Expanded(child: TaxonNameText(taxon: taxon, maxLines: 2)),
-            Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+            Icon(Icons.chevron_right, color: context.colors.muted),
           ],
         ),
       ),
@@ -350,11 +362,11 @@ class _Candidate extends ConsumerWidget {
   }
 }
 
-/// "14 Mar 2026 · Garden".
+/// "14 Mar 2026, Garden".
 String _when(SightingRow s, DateTime today) => [
   Format.shortDate(s.observedLocal, precision: s.precision, now: today),
   ?s.placeLabel,
-].join(' · ');
+].join(', ');
 
 class _SightingChoice extends StatelessWidget {
   const new({
@@ -373,37 +385,51 @@ class _SightingChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.textStyles;
+    final colors = context.colors;
     final label = _when(sighting, today);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Insets.xxs),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(label, style: context.textStyles.titleSmall)),
+          Expanded(flex: 2, child: Text(label, style: text.titleSmall)),
           const SizedBox(width: Insets.xs),
           Expanded(
             flex: 3,
             child: Semantics(
               label: 'Species for your sighting on $label',
-              child: DropdownButton<String>(
-                value: choice,
-                isExpanded: true,
-                hint: const Text('Choose'),
-                items: [
-                  for (final c in candidates)
-                    DropdownMenuItem(
-                      value: c.id,
-                      child: Text(
-                        c.hasCommonName
-                            ? '${c.displayName} (${c.scientificName})'
-                            : c.scientificName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                ],
-                onChanged: (id) {
-                  if (id != null) onChanged(id);
-                },
+              // A menu drawn as a field: the same box as the text fields.
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 2),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: choice,
+                    isExpanded: true,
+                    hint: Text('Choose', style: text.bodyLarge?.copyWith(color: colors.muted)),
+                    style: text.bodyLarge,
+                    icon: Icon(Icons.arrow_drop_down, color: colors.muted),
+                    dropdownColor: colors.paper,
+                    borderRadius: BorderRadius.circular(Radii.box),
+                    items: [
+                      for (final c in candidates)
+                        DropdownMenuItem(
+                          value: c.id,
+                          child: Text(
+                            c.hasCommonName
+                                ? '${c.displayName} (${c.scientificName})'
+                                : c.scientificName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      if (id != null) onChanged(id);
+                    },
+                  ),
+                ),
               ),
             ),
           ),
@@ -423,13 +449,13 @@ class _SightingLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return PressableSurface(
       onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
-      radius: Radii.chip,
+      radius: Radii.box,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: Insets.touch),
         child: Row(
           children: [
             Expanded(child: Text(_when(sighting, today), style: context.textStyles.titleSmall)),
-            Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+            Icon(Icons.chevron_right, color: context.colors.muted),
           ],
         ),
       ),
@@ -478,22 +504,12 @@ class _ChangeRow extends ConsumerWidget {
       else
         '$affected ${affected == 1 ? 'sighting' : 'sightings'}',
       Format.shortDate(DateTime.fromMillisecondsSinceEpoch(change.detectedAt), now: today),
-    ].join(' · ');
+    ].join(', ');
     final target = successor ?? old;
 
     return ListTile(
-      leading: Icon(switch (kind) {
-        ChangeKind.swap => Icons.drive_file_rename_outline_rounded,
-        ChangeKind.merge => Icons.merge_rounded,
-        ChangeKind.split => Icons.call_split_rounded,
-        ChangeKind.reclassified => Icons.account_tree_outlined,
-        ChangeKind.deactivated => Icons.do_not_disturb_on_outlined,
-      }),
       title: Text.rich(TextSpan(children: title)),
       subtitle: Text(detail),
-      trailing: target == null
-          ? null
-          : Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
       onTap: target == null ? null : () => unawaited(context.push(Routes.taxon(target.id))),
     );
   }

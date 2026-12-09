@@ -128,19 +128,19 @@ void main() {
 
   testApp('delete a sighting, then undo', seed: _seed, (app) async {
     // From the latest sightings on the home screen.
-    await app.tap(find.text('Today · Garden · Heard'));
+    await app.tap(find.text('Garden, heard'));
     expect(find.text('Lifer: species #2 on your list'), findsOneWidget);
 
     await app.tester.tap(find.byTooltip('Delete sighting'));
     await app.tester.pumpAndSettle();
     expect(find.text('Deleted your sighting of Eurasian Blackbird'), findsOneWidget);
     expect(find.text('Your life list'), findsOneWidget);
-    expect(find.text('Today · Garden · Heard'), findsNothing);
+    expect(find.text('Garden, heard'), findsNothing);
     expect((await stored(app, 's2')).deletedAt, isNotNull);
 
     await app.tester.tap(find.text('Undo'));
     await app.tester.pumpAndSettle();
-    expect(find.text('Today · Garden · Heard'), findsOneWidget);
+    expect(find.text('Garden, heard'), findsOneWidget);
     expect((await stored(app, 's2')).deletedAt, isNull);
   });
 
@@ -150,7 +150,7 @@ void main() {
     seed: (db) => seedSightings(db).add(sightingOf(null)),
     (app) async {
       expect(find.text('wren sp.'), findsOneWidget);
-      expect(find.text('TO IDENTIFY'), findsOneWidget);
+      expect(find.text('To identify'), findsOneWidget);
       expect(
         find.text('Saved as unidentified. It joins your list once you choose a species.'),
         findsOneWidget,

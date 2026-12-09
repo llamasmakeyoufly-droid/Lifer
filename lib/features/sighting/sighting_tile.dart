@@ -11,9 +11,9 @@ import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One sighting in a list: photo, names, a LIFER badge for the first of its
-/// species, then when, where and how many times you have seen it. Opens the
-/// sighting, which links on to the species.
+/// One sighting as a line in the register: photo, names, "Lifer" for the
+/// first of its species, then where and how; the date sits in a column on
+/// the right. Opens the sighting, which links on to the species.
 class SightingTile extends ConsumerWidget {
   const new({required this.item, required this.ordinal, super.key, this.onTap});
 
@@ -29,25 +29,26 @@ class SightingTile extends ConsumerWidget {
     final taxon = item.taxon;
     final text = context.textStyles;
     final colors = context.colors;
-    final meta = [
-      Format.shortDate(
-        sighting.observedLocal,
-        precision: sighting.precision,
-        now: ref.watch(clockProvider)(),
-      ),
+    final date = Format.shortDate(
+      sighting.observedLocal,
+      precision: sighting.precision,
+      now: ref.watch(clockProvider)(),
+    );
+    final details = [
       ?sighting.placeLabel,
-      if (sighting.evidenceKind == Evidence.heard) 'Heard',
-      if (!sighting.isWild) 'Captive',
+      if (sighting.evidenceKind == Evidence.heard) 'heard',
+      if (!sighting.isWild) 'captive',
       if (ordinal != null && ordinal! > 1) '${Format.ordinal(ordinal!)} sighting',
-    ].join(' · ');
+    ];
 
     return PressableSurface(
       onTap: onTap ?? () => context.push(Routes.sighting(sighting.id)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.sm),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other),
+            TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other, size: 48),
             const SizedBox(width: Insets.sm),
             Expanded(
               child: Column(
@@ -55,7 +56,7 @@ class SightingTile extends ConsumerWidget {
                 children: [
                   if (taxon == null)
                     Wrap(
-                      spacing: 6,
+                      spacing: Insets.xs,
                       runSpacing: 2,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
@@ -65,25 +66,32 @@ class SightingTile extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const LiferBadge('TO IDENTIFY'),
+                        const Tag('To identify'),
                       ],
                     )
                   else
                     TaxonNameText(
                       taxon: taxon,
                       showRank: !taxon.isSpeciesOrBelow,
-                      trailing: ordinal == 1 ? const LiferBadge('LIFER') : null,
+                      trailing: ordinal == 1 ? const Tag('Lifer', good: true) : null,
                     ),
-                  Text(
-                    meta,
-                    style: text.labelSmall?.copyWith(color: colors.ink3),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (details.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      capitaliseFirst(details.join(', ')),
+                      style: text.bodyMedium?.copyWith(color: colors.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: colors.ink3),
+            const SizedBox(width: Insets.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(date, style: text.labelMedium?.copyWith(color: colors.muted)),
+            ),
           ],
         ),
       ),

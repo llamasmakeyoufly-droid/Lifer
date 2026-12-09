@@ -172,59 +172,55 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
       FindMode.pick => 'Choose a species',
     };
 
+    const margin = EdgeInsets.symmetric(horizontal: Insets.screen);
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
+              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xxs, Insets.screen, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ScreenHeader(title: title, close: widget.mode != FindMode.browse),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Insets.xs),
                   if (widget.mode != FindMode.browse) ...[
-                    Text('What did you see?', style: text.titleSmall?.copyWith(color: colors.ink2)),
-                    const SizedBox(height: 6),
+                    const GroupLabel('What did you see?'),
+                    const SizedBox(height: Insets.xs),
                   ],
                   _SearchField(controller: _controller, onChanged: _onChanged),
-                  const SizedBox(height: Insets.sm),
-                  SizedBox(
-                    height: 36,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _GroupChip(
-                          label: 'All life',
-                          selected: _group == null,
-                          onSelected: () => setState(() => _group = null),
-                        ),
-                        for (final group in _quickGroups)
-                          _GroupChip(
-                            label: group.label,
-                            selected: _group == group,
-                            onSelected: () =>
-                                setState(() => _group = _group == group ? null : group),
-                          ),
-                      ],
-                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Insets.sm),
+            SizedBox(
+              height: 48,
+              child: ListView(
+                padding: margin,
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _GroupChip(
+                    label: 'All life',
+                    selected: _group == null,
+                    onSelected: () => setState(() => _group = null),
                   ),
+                  for (final group in _quickGroups)
+                    _GroupChip(
+                      label: group.label,
+                      selected: _group == group,
+                      onSelected: () => setState(() => _group = _group == group ? null : group),
+                    ),
                 ],
               ),
             ),
             SizedBox(
-              height: 3,
-              child: _searching ? const LinearProgressIndicator(minHeight: 3) : null,
+              height: 2,
+              child: _searching ? const LinearProgressIndicator(minHeight: 2) : null,
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Insets.screen,
-                  Insets.xs,
-                  Insets.screen,
-                  Insets.xl,
-                ),
+                padding: const EdgeInsets.only(top: Insets.sm, bottom: Insets.xl),
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   if (_query.isEmpty)
@@ -232,69 +228,72 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
                   else ...[
                     if (_offline)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: Insets.sm),
+                        padding: const EdgeInsets.fromLTRB(
+                          Insets.screen,
+                          0,
+                          Insets.screen,
+                          Insets.sm,
+                        ),
                         child: Text(
                           "Can't reach iNaturalist right now, so these are the species saved on this phone.",
-                          style: text.bodySmall?.copyWith(color: colors.ink2),
+                          style: text.bodyMedium?.copyWith(color: colors.ink2),
                         ),
                       ),
                     if (results.isNotEmpty) ...[
-                      const Overline('Matches'),
+                      const Padding(padding: margin, child: GroupLabel('Matches')),
                       const SizedBox(height: Insets.xs),
-                      SurfaceCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < results.length; i++) ...[
-                              if (i > 0) const Divider(indent: 72),
-                              _ResultRow(
-                                result: results[i],
-                                newForYou:
-                                    hasList &&
-                                    !results[i].seen &&
-                                    results[i].taxon.isSpeciesOrBelow,
-                                onTap: () => _choose(results[i]),
-                              ),
-                            ],
-                          ],
-                        ),
+                      RuledList(
+                        top: true,
+                        bottom: true,
+                        children: [
+                          for (final result in results)
+                            _ResultRow(result: result, onTap: () => _choose(result)),
+                        ],
                       ),
                     ] else if (!_searching)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Insets.md),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Insets.screen,
+                          vertical: Insets.md,
+                        ),
                         child: Text(
                           _offline || _query.length < 2
                               ? 'No saved species match “$_query”.'
                               : 'Nothing matches “$_query”. Try a shorter or different name.',
-                          style: text.bodyMedium?.copyWith(color: colors.ink2),
-                          textAlign: TextAlign.center,
+                          style: text.bodyLarge?.copyWith(color: colors.ink2),
                         ),
                       ),
                     if (widget.mode != FindMode.browse) ...[
-                      const SizedBox(height: Insets.md),
-                      OutlinedButton(
-                        onPressed: _saveUnidentified,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: colors.ink2),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Insets.md,
-                            vertical: Insets.sm,
+                      const SizedBox(height: Insets.lg),
+                      Padding(
+                        padding: margin,
+                        child: OutlinedButton(
+                          onPressed: _saveUnidentified,
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Insets.md,
+                              vertical: Insets.sm,
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          'Not sure? Save “$_unidentifiedName” and identify later',
-                          textAlign: TextAlign.center,
-                          style: text.titleSmall,
+                          child: Text(
+                            'Not sure? Save “$_unidentifiedName” and identify later',
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
                     ],
                   ],
-                  const SizedBox(height: Insets.sm),
-                  Text(
-                    'Species you have seen are listed first. Names you have searched before work offline.',
-                    style: text.labelSmall?.copyWith(color: colors.ink3),
-                    textAlign: TextAlign.center,
-                  ),
+                  if (hasList || _query.isNotEmpty) ...[
+                    const SizedBox(height: Insets.md),
+                    Padding(
+                      padding: margin,
+                      child: Text(
+                        'Species you have seen come first, with a tick. '
+                        'Names you have searched before work offline.',
+                        style: text.bodySmall?.copyWith(color: colors.muted),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -315,22 +314,21 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
     ];
     if (taxa.isEmpty) return const [];
     return [
-      const Overline('Seen recently'),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: Insets.screen),
+        child: GroupLabel('Seen recently'),
+      ),
       const SizedBox(height: Insets.xs),
-      SurfaceCard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            for (var i = 0; i < taxa.length; i++) ...[
-              if (i > 0) const Divider(indent: 72),
-              _ResultRow(
-                result: SearchResult(taxon: taxa[i].$1, photo: taxa[i].$2, seen: true),
-                newForYou: false,
-                onTap: () => _choose(SearchResult(taxon: taxa[i].$1)),
-              ),
-            ],
-          ],
-        ),
+      RuledList(
+        top: true,
+        bottom: true,
+        children: [
+          for (final (taxon, photo) in taxa)
+            _ResultRow(
+              result: SearchResult(taxon: taxon, photo: photo, seen: true),
+              onTap: () => _choose(SearchResult(taxon: taxon)),
+            ),
+        ],
       ),
     ];
   }
@@ -344,11 +342,6 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final pill = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(24),
-      borderSide: BorderSide(color: colors.line),
-    );
     return TextField(
       controller: controller,
       autofocus: true,
@@ -358,23 +351,20 @@ class _SearchField extends StatelessWidget {
       style: context.textStyles.bodyLarge,
       decoration: InputDecoration(
         hintText: 'Common or scientific name',
-        prefixIcon: Icon(Icons.search_rounded, color: colors.ink2),
+        prefixIcon: const Icon(Icons.search),
         suffixIcon: ListenableBuilder(
           listenable: controller,
           builder: (context, _) => controller.text.isEmpty
               ? const SizedBox.shrink()
               : IconButton(
                   tooltip: 'Clear search',
-                  icon: Icon(Icons.close_rounded, color: colors.ink2),
+                  icon: const Icon(Icons.close),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
                   },
                 ),
         ),
-        border: pill,
-        enabledBorder: pill,
-        focusedBorder: pill.copyWith(borderSide: BorderSide(color: colors.accent, width: 2)),
       ),
     );
   }
@@ -390,27 +380,23 @@ class _GroupChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsetsDirectional.only(end: Insets.xs),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
         showCheckmark: false,
         onSelected: (_) => onSelected(),
-        labelStyle: context.textStyles.labelMedium?.copyWith(
-          color: selected ? context.colors.accent : context.colors.ink,
-        ),
-        side: selected ? BorderSide.none : null,
         materialTapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }
 }
 
+/// A species in the results: ticked if it is already on your list.
 class _ResultRow extends StatelessWidget {
-  const new({required this.result, required this.newForYou, required this.onTap});
+  const new({required this.result, required this.onTap});
 
   final SearchResult result;
-  final bool newForYou;
   final VoidCallback onTap;
 
   @override
@@ -425,7 +411,7 @@ class _ResultRow extends StatelessWidget {
     return PressableSurface(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.sm),
         child: Row(
           children: [
             TaxonThumb(photo: result.photo, group: taxon.group, size: 48),
@@ -434,25 +420,18 @@ class _ResultRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TaxonNameText(
-                    taxon: taxon,
-                    trailing: result.seen
-                        ? const SeenMark()
-                        : newForYou
-                        ? const LiferBadge('NEW FOR YOU')
-                        : null,
-                  ),
+                  TaxonNameText(taxon: taxon),
                   if (note != null)
                     Text(
                       note,
-                      style: context.textStyles.labelSmall?.copyWith(color: colors.ink3),
+                      style: context.textStyles.bodySmall?.copyWith(color: colors.muted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: colors.ink3),
+            if (result.seen) ...[const SizedBox(width: Insets.sm), const SeenMark()],
           ],
         ),
       ),

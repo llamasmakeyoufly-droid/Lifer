@@ -59,11 +59,8 @@ class TreeScreen extends ConsumerWidget {
               sliver: SliverList.list(
                 children: [
                   if (isRoot) ...[
-                    const SizedBox(height: Insets.xs),
-                    Semantics(
-                      header: true,
-                      child: Text('Tree of life', style: text.headlineMedium),
-                    ),
+                    const SizedBox(height: Insets.md),
+                    Semantics(header: true, child: Text('Tree of life', style: text.headlineLarge)),
                     const SizedBox(height: Insets.xxs),
                     Text(
                       "Every group of living things, and how much of each you've seen.",
@@ -74,8 +71,8 @@ class TreeScreen extends ConsumerWidget {
                       title: node == null ? 'Group' : _title(node, scientificFirst),
                       actions: [
                         if (node != null)
-                          CircleIconButton(
-                            icon: Icons.info_outline_rounded,
+                          HeaderIconButton(
+                            icon: Icons.info_outline,
                             label: 'About ${node.displayName}',
                             onPressed: () => context.push(Routes.taxon(node.id)),
                           ),
@@ -84,10 +81,10 @@ class TreeScreen extends ConsumerWidget {
                     if (node != null) _RankLine(node: node, scientificFirst: scientificFirst),
                     if (ancestors.isNotEmpty) _Breadcrumbs(ancestors: ancestors),
                   ],
-                  const SizedBox(height: Insets.sm),
+                  SizedBox(height: isRoot ? Insets.lg : Insets.sm),
                   _LevelSummary(node: node, seen: seen[id] ?? 0, isRoot: isRoot),
                   if (members.isNotEmpty) ...[
-                    const SizedBox(height: Insets.sm),
+                    const SizedBox(height: Insets.md),
                     _Controls(options: options),
                   ],
                   if (refresh.hasError && members.isNotEmpty)
@@ -103,10 +100,10 @@ class TreeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(top: Insets.xs),
                       child: Text(
                         'Hiding ${Format.count(hidden)} $groupWord with nothing on your list.',
-                        style: text.labelSmall?.copyWith(color: colors.ink3),
+                        style: text.bodySmall?.copyWith(color: colors.muted),
                       ),
                     ),
-                  const SizedBox(height: Insets.sm),
+                  const SizedBox(height: Insets.xs),
                 ],
               ),
             ),
@@ -119,14 +116,12 @@ class TreeScreen extends ConsumerWidget {
                       padding: EdgeInsets.all(Insets.xl),
                       child: Center(child: CircularProgressIndicator()),
                     ),
-                    (AsyncError(), true) => SurfaceCard(
-                      child: MessageView(
-                        icon: Icons.cloud_off_rounded,
-                        title: "Can't load this group",
-                        message: 'Its members appear once Lifer can reach iNaturalist.',
-                        actionLabel: 'Try again',
-                        onAction: retry,
-                      ),
+                    (AsyncError(), true) => MessageView(
+                      icon: Icons.cloud_off,
+                      title: "Can't load this group",
+                      message: 'Its members appear once Lifer can reach iNaturalist.',
+                      actionLabel: 'Try again',
+                      onAction: retry,
                     ),
                     (_, true) => Text(
                       'Nothing is listed below this level.',
@@ -141,12 +136,15 @@ class TreeScreen extends ConsumerWidget {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(Insets.screen, 0, Insets.screen, Insets.xl),
+                padding: const EdgeInsets.only(bottom: Insets.xl),
+                // Ruled rows, with a rule above the first and below the last.
                 sliver: SliverList.separated(
-                  itemCount: shown.length,
-                  itemBuilder: (context, i) =>
-                      _MemberTile(member: shown[i], seen: seen[shown[i].id] ?? 0),
-                  separatorBuilder: (context, i) => const SizedBox(height: Insets.xs),
+                  itemCount: shown.length + 2,
+                  itemBuilder: (context, i) => i == 0 || i == shown.length + 1
+                      ? const SizedBox.shrink()
+                      : _MemberTile(member: shown[i - 1], seen: seen[shown[i - 1].id] ?? 0),
+                  separatorBuilder: (context, i) =>
+                      const Divider(indent: Insets.screen, endIndent: Insets.screen),
                 ),
               ),
           ],
@@ -159,7 +157,7 @@ class TreeScreen extends ConsumerWidget {
       scientificFirst ? node.scientificName : node.displayName;
 }
 
-/// "CLASS · Aves" under the title.
+/// "Class  Aves" under the title.
 class _RankLine extends StatelessWidget {
   const new({required this.node, required this.scientificFirst});
 
@@ -177,26 +175,29 @@ class _RankLine extends StatelessWidget {
         ? node.displayName
         : node.scientificName;
     return Padding(
-      padding: const EdgeInsets.only(left: Insets.touch + 10),
+      padding: const EdgeInsetsDirectional.only(start: Insets.touch + Insets.xs),
       child: Text.rich(
         TextSpan(
           children: [
             TextSpan(
-              text: rankLabel(node.rank).toUpperCase(),
-              style: text.overline.copyWith(color: colors.ink3),
+              text: rankLabel(node.rank),
+              style: text.labelMedium?.copyWith(color: colors.muted),
             ),
             if (other != null) ...[
-              const TextSpan(text: '  '),
+              const TextSpan(text: ' '),
               TextSpan(
                 text: other,
-                style: TextStyle(
-                  fontStyle: !scientificFirst && node.isItalic ? FontStyle.italic : null,
-                ),
+                style: !scientificFirst
+                    ? text.scientific.copyWith(
+                        color: colors.ink2,
+                        fontStyle: node.isItalic ? FontStyle.italic : FontStyle.normal,
+                      )
+                    : null,
               ),
             ],
           ],
         ),
-        style: text.bodySmall?.copyWith(color: colors.ink2),
+        style: text.bodyMedium?.copyWith(color: colors.ink2),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -217,15 +218,18 @@ class _Breadcrumbs extends StatelessWidget {
     final crumbs = [
       for (final (i, ancestor) in ancestors.indexed) ...[
         if (i > 0)
-          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: 16, color: colors.ink3)),
-        TextButton(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.xxs),
+            child: ExcludeSemantics(
+              child: Icon(Icons.chevron_right, size: 16, color: colors.muted),
+            ),
+          ),
+        // Flush links: "All life" is wider than a touch target, so the
+        // trail starts on the margin.
+        InlineLink(
+          label: ancestor.id == TaxonIds.life ? 'All life' : ancestor.displayName,
           onPressed: () =>
               context.go(ancestor.id == TaxonIds.life ? Routes.tree : Routes.treeAt(ancestor.id)),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
-            minimumSize: const Size(Insets.touch, Insets.touch),
-          ),
-          child: Text(ancestor.id == TaxonIds.life ? 'Life' : ancestor.displayName),
         ),
       ],
     ];
@@ -257,40 +261,38 @@ class _LevelSummary extends StatelessWidget {
     final text = context.textStyles;
     final colors = context.colors;
     final total = node?.speciesTotal;
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(Format.count(seen), style: text.displayMedium),
-                const SizedBox(width: Insets.xs),
-                Expanded(
-                  child: Text(
-                    total == null ? 'species seen' : 'of ${Format.count(total)} species seen',
-                    style: text.bodyMedium?.copyWith(color: colors.ink2),
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(Format.count(seen), style: text.displayMedium),
+              const SizedBox(width: Insets.xs),
+              Expanded(
+                child: Text(
+                  total == null ? 'species seen' : 'of ${Format.count(total)} species seen',
+                  style: text.bodyMedium?.copyWith(color: colors.ink2),
                 ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        if (total != null && total > 0) ...[
+          const SizedBox(height: Insets.xs),
+          ProgressTrack(value: seen / total, height: 4),
+        ],
+        if (isRoot)
+          Padding(
+            padding: const EdgeInsets.only(top: Insets.sm),
+            child: Text(
+              'Totals are the species iNaturalist lists, so they grow as new ones are described.',
+              style: text.bodySmall?.copyWith(color: colors.muted),
             ),
           ),
-          if (total != null && total > 0) ...[
-            const SizedBox(height: Insets.sm),
-            ProgressTrack(value: seen / total, height: 8),
-          ],
-          if (isRoot)
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.sm),
-              child: Text(
-                'Totals are the species iNaturalist lists, so they grow as new ones are described.',
-                style: text.labelSmall?.copyWith(color: colors.ink3),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -327,7 +329,7 @@ class _Controls extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.sort_rounded, size: 20, color: colors.ink2),
+                Icon(Icons.sort, size: 20, color: colors.ink2),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -336,7 +338,7 @@ class _Controls extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(Icons.arrow_drop_down_rounded, color: colors.ink2),
+                Icon(Icons.arrow_drop_down, color: colors.ink2),
               ],
             ),
           ),
@@ -346,10 +348,6 @@ class _Controls extends ConsumerWidget {
           selected: options.seenOnly,
           showCheckmark: false,
           onSelected: (value) => notifier.showSeenOnly(seenOnly: value),
-          side: options.seenOnly ? BorderSide.none : null,
-          labelStyle: text.labelMedium?.copyWith(
-            color: options.seenOnly ? colors.accent : colors.ink,
-          ),
           materialTapTargetSize: MaterialTapTargetSize.padded,
         ),
       ],
@@ -387,13 +385,11 @@ class _MemberTile extends ConsumerWidget {
         : '$names, $rank. ${total == null ? (seen == 0 ? 'None seen yet' : '$seen species seen') : '$seen of $total species seen'}';
 
     return PressableSurface(
-      color: colors.surface,
-      radius: Radii.tile,
       label: label,
       onTap: () =>
           unawaited(context.push(isSpecies ? Routes.taxon(member.id) : Routes.treeAt(member.id))),
       child: Padding(
-        padding: const EdgeInsets.all(Insets.xs),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.sm),
         child: Row(
           children: [
             TaxonThumb(photo: photo, group: member.group, size: 48),
@@ -416,20 +412,25 @@ class _MemberTile extends ConsumerWidget {
                         const SizedBox(width: Insets.xs),
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Text(count, style: text.labelSmall?.copyWith(color: colors.ink2)),
+                          child: Text(
+                            count,
+                            style: text.labelMedium?.copyWith(color: colors.muted),
+                          ),
                         ),
                       ],
                     ],
                   ),
                   if (total != null && total > 0) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Insets.xs),
                     ProgressTrack(value: seen / total),
                   ],
                 ],
               ),
             ),
-            const SizedBox(width: Insets.xxs),
-            Icon(Icons.chevron_right_rounded, color: colors.ink3),
+            if (!isSpecies) ...[
+              const SizedBox(width: Insets.xxs),
+              Icon(Icons.chevron_right, color: colors.muted),
+            ],
           ],
         ),
       ),

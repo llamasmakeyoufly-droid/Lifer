@@ -97,7 +97,7 @@ void main() {
     seed: _seed,
     (app) async {
       await app.tap(find.text('Animals'));
-      expect(find.textContaining('KINGDOM', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Kingdom', findRichText: true), findsOneWidget);
       // Chordata's total comes with the list; the rest are fetched one by one.
       expect(find.text('2 of 79,672'), findsOneWidget);
       expect(find.text('Arthropods'), findsOneWidget);

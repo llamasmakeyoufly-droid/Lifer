@@ -13,12 +13,12 @@ void main() {
     await app.tester.tap(find.bySemanticsLabel('Add a sighting'));
     await app.tester.pumpAndSettle();
     await app.type('blackbird');
-    expect(find.text('MATCHES'), findsOneWidget);
+    expect(find.text('Matches'), findsOneWidget);
     expect(find.text('Red-winged Blackbird'), findsOneWidget);
 
     await app.tap(find.text('Eurasian Blackbird'));
     expect(find.text('New sighting'), findsOneWidget);
-    expect(find.text('New lifer — this will be species #1'), findsOneWidget);
+    expect(find.text('New lifer: species #1 on your list'), findsOneWidget);
 
     await app.tap(find.text('Heard only'));
     await app.tap(find.text('Save sighting'));
@@ -37,16 +37,16 @@ void main() {
     location: Routes.log(taxonId: 'inat:${blackbird.$1}'),
     seed: (db) => seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird'}),
     (app) async {
-      expect(find.text('New lifer — this will be species #1'), findsOneWidget);
+      expect(find.text('New lifer: species #1 on your list'), findsOneWidget);
       await app.tap(find.text('Wild'));
-      expect(find.text('New lifer — this will be species #1'), findsNothing);
+      expect(find.text('New lifer: species #1 on your list'), findsNothing);
 
       await app.tap(find.text('Save sighting'));
       expect(find.text('Saved Eurasian Blackbird'), findsOneWidget);
       // Listed among your sightings, but not as a lifer.
       expect(find.text('Recent sightings'), findsOneWidget);
       expect(find.textContaining('Captive'), findsOneWidget);
-      expect(find.text('LIFER'), findsNothing);
+      expect(find.text('Lifer'), findsNothing);
     },
   );
 

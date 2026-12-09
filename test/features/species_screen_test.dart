@@ -20,7 +20,7 @@ void main() {
       expect(find.text('Eurasian Blackbird'), findsWidgets);
       expect(find.text('Seen once'), findsOneWidget);
       // From the full record: conservation status, native range, subspecies.
-      expect(find.text('IUCN: Least Concern'), findsOneWidget);
+      expect(find.text('Least Concern'), findsOneWidget);
       expect(find.text('Native to the United Kingdom'), findsOneWidget);
       expect(find.textContaining('7 subspecies'), findsOneWidget);
       expect(app.adapter.requests.map((r) => r.uri.path), contains('/v1/taxa/12716'));
@@ -42,7 +42,7 @@ void main() {
       expect(find.text('Not seen yet'), findsOneWidget);
       await app.tap(find.text('Log sighting'));
       expect(find.text('New sighting'), findsOneWidget);
-      expect(find.text('New lifer — this will be species #1'), findsOneWidget);
+      expect(find.text('New lifer: species #1 on your list'), findsOneWidget);
     },
   );
 

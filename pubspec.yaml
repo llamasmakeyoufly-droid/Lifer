@@ -41,30 +41,29 @@ flutter:
   generate: true
 
   assets:
-    - assets/fonts/OFL-Inter.txt
-    - assets/fonts/OFL-InterTight.txt
+    - assets/fonts/OFL-Vollkorn.txt
+    - assets/fonts/OFL-HankenGrotesk.txt
 
   # Bundled rather than fetched at runtime: works offline and keeps requests private.
+  # Static instances of the Google Fonts releases, so every weight renders the same
+  # everywhere (see docs/06-design.md).
   fonts:
-    - family: Inter
+    # Headings, species names and the life-list figure; italic for scientific names.
+    - family: Vollkorn
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Italic.ttf
+        - asset: assets/fonts/Vollkorn-Regular.ttf
+        - asset: assets/fonts/Vollkorn-Italic.ttf
           style: italic
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/Vollkorn-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Vollkorn-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+    # Everything else: labels, controls, body text and figures in columns.
+    - family: HankenGrotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk-Regular.ttf
+        - asset: assets/fonts/HankenGrotesk-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/HankenGrotesk-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-SemiBoldItalic.ttf
-          weight: 600
-          style: italic
-        - asset: assets/fonts/Inter-Bold.ttf
-          weight: 700
-    - family: InterTight
-      fonts:
-        - asset: assets/fonts/InterTight-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/InterTight-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/InterTight-ExtraBold.ttf
-          weight: 800

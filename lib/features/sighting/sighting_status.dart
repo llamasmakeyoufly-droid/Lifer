@@ -40,7 +40,8 @@ String evidenceLabel(Evidence evidence) => switch (evidence) {
   Evidence.other => 'Other',
 };
 
-/// A note under the species: amber for a lifer, plain for anything else.
+/// A line under the species. A lifer is said in green and nothing else; a
+/// sighting that will not count gets a muted mark and the reason.
 class StatusNote extends StatelessWidget {
   const new(this.message, {required this.lifer, super.key});
 
@@ -51,18 +52,19 @@ class StatusNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
-      decoration: BoxDecoration(
-        color: lifer ? colors.amberSoft : colors.ground,
-        borderRadius: BorderRadius.circular(Radii.thumb),
-      ),
-      child: Text(
-        message,
-        style: (lifer ? text.titleSmall : text.bodySmall)?.copyWith(
-          color: lifer ? colors.amber : colors.ink2,
+    if (lifer) return Text(message, style: text.titleSmall?.copyWith(color: colors.accent));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(Icons.info_outline, size: 18, color: colors.muted),
         ),
-      ),
+        const SizedBox(width: Insets.xs),
+        Expanded(
+          child: Text(message, style: text.bodyMedium?.copyWith(color: colors.ink2)),
+        ),
+      ],
     );
   }
 }

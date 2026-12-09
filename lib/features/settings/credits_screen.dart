@@ -65,23 +65,25 @@ class CreditsScreen extends StatelessWidget {
             const _Credit(
               title: 'Fonts',
               body:
-                  'Inter and Inter Tight, by The Inter Project Authors, under the SIL Open '
-                  'Font License 1.1.',
+                  'Vollkorn, by The Vollkorn Project Authors, and Hanken Grotesk, by The '
+                  'Hanken Grotesk Project Authors, both under the SIL Open Font License 1.1.',
+              links: [('The licence', 'https://openfontlicense.org')],
             ),
             _Credit(
               title: 'Open-source software',
               body: 'Lifer is made with Flutter and many open-source packages.',
               actions: [
-                TextButton(
+                InlineLink(
+                  label: 'Their licences',
                   onPressed: () => showLicensePage(
                     context: context,
                     applicationName: 'Lifer',
                     applicationVersion: AppConfig.version,
                   ),
-                  child: const Text('Their licences'),
                 ),
               ],
             ),
+            const Divider(),
           ],
         ),
       ),
@@ -109,28 +111,23 @@ class _Credit extends StatelessWidget {
     final text = context.textStyles;
     final buttons = [
       for (final (label, url) in links)
-        TextButton(onPressed: () => unawaited(openLink(context, url)), child: Text(label)),
+        InlineLink(label: label, onPressed: () => unawaited(openLink(context, url))),
       ...actions,
     ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
-      child: SurfaceCard(
-        padding: EdgeInsets.fromLTRB(
-          Insets.md,
-          Insets.md,
-          Insets.md,
-          buttons.isEmpty ? Insets.md : Insets.xxs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(header: true, child: Text(title, style: text.titleMedium)),
-            const SizedBox(height: Insets.xxs),
-            Text(body, style: text.bodyMedium),
-            if (buttons.isNotEmpty) Wrap(children: buttons),
-          ],
-        ),
-      ),
+    // Each credit opens with a rule, like an entry in a printed index.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(),
+        const SizedBox(height: Insets.md),
+        Semantics(header: true, child: Text(title, style: text.titleMedium)),
+        const SizedBox(height: Insets.xxs),
+        Text(body, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
+        if (buttons.isNotEmpty)
+          Wrap(spacing: Insets.lg, children: buttons)
+        else
+          const SizedBox(height: Insets.md),
+      ],
     );
   }
 }

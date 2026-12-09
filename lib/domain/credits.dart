@@ -2,7 +2,7 @@ import 'package:lifer/domain/licences.dart';
 
 /// Credits and labels for content shown from open sources.
 abstract final class Credits {
-  /// "© Luiz Lapa · CC BY · iNaturalist" from an iNaturalist attribution
+  /// "© Luiz Lapa, CC BY, iNaturalist" from an iNaturalist attribution
   /// such as "(c) Luiz Lapa, some rights reserved (CC BY)".
   static String photo({
     required String attribution,
@@ -10,7 +10,7 @@ abstract final class Credits {
     String source = 'iNaturalist',
   }) {
     final author = photographer(attribution);
-    return [if (author != null) '© $author', PhotoLicences.label(license), source].join(' · ');
+    return [if (author != null) '© $author', PhotoLicences.label(license), source].join(', ');
   }
 
   /// The photographer's name inside an iNaturalist attribution, if any.

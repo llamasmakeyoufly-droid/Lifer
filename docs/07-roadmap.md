@@ -6,7 +6,7 @@ The species catalogue comes first, as agreed. Each milestone ends with something
 
 **Scope**
 - Flutter project scaffold; pinned Flutter version; strict lints; formatting.
-- Theme generated from the design tokens (light and dark), with Inter and Inter Tight bundled.
+- Theme generated from the design tokens (light and dark), with Vollkorn and Hanken Grotesk bundled.
 - Router with the tab shell and placeholder screens.
 - drift database at schema v1, with the migration-test harness.
 - HTTP client: User-Agent, per-host rate limiter, retry with back-off. iNaturalist client for `taxa/autocomplete` and `taxa/{ids}`, plus a fixture recorder.

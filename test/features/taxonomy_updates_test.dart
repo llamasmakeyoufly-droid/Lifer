@@ -60,12 +60,15 @@ void main() {
       await checkNow(app);
       await app.scrollTo(find.text('Save choices'));
 
-      // Vancouver Island: Pacific Wren. Ohio: Winter Wren.
-      await app.tester.tap(find.text('Choose').first);
+      // Vancouver Island: Pacific Wren. Ohio: Winter Wren. (The menus, not
+      // their "Choose" hints, which let taps through to the menu.)
+      final menus = find.byType(DropdownButton<String>);
+      expect(find.text('Choose'), findsNWidgets(2));
+      await app.tester.tap(menus.first);
       await app.tester.pumpAndSettle();
       await app.tester.tap(find.text('Pacific Wren (Nannus pacificus)').last);
       await app.tester.pumpAndSettle();
-      await app.tester.tap(find.text('Choose'));
+      await app.tester.tap(menus.last);
       await app.tester.pumpAndSettle();
       await app.tester.tap(find.text('Winter Wren (Nannus hiemalis)').last);
       await app.tester.pumpAndSettle();

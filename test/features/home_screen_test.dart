@@ -32,7 +32,7 @@ void main() {
       expect(find.text('Recent sightings'), findsOneWidget);
       expect(find.text('Eurasian Blackbird'), findsNWidgets(2));
       // The first blackbird and the song thrush were new; the second blackbird was not.
-      expect(find.text('LIFER'), findsNWidgets(2));
+      expect(find.text('Lifer'), findsNWidgets(2));
       expect(find.textContaining('2nd sighting'), findsOneWidget);
       expect(find.textContaining('Garden'), findsOneWidget);
     },
