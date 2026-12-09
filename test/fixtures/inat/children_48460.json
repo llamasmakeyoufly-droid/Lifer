@@ -1,0 +1,360 @@
+{
+ "request": "https://api.inaturalist.org/v1/taxa?parent_id=48460&is_active=true&per_page=200&locale=en&preferred_place_id=6857",
+ "status": 200,
+ "body": {
+  "total_results": 8,
+  "page": 1,
+  "per_page": 200,
+  "results": [
+   {
+    "id": 1,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": 1,
+    "ancestor_ids": [
+     48460,
+     1
+    ],
+    "is_active": true,
+    "name": "Animalia",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 80678745,
+     "license_code": "cc0",
+     "attribution": "no rights reserved, uploaded by Abhas Misraraj",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/80678745/square.jpg",
+     "original_dimensions": {
+      "height": 2000,
+      "width": 2000
+     },
+     "flags": [],
+     "attribution_name": "Abhas Misraraj",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/80678745/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/80678745/medium.jpg"
+    },
+    "taxon_changes_count": 10,
+    "taxon_schemes_count": 2,
+    "observations_count": 207477457,
+    "flag_counts": {
+     "resolved": 16,
+     "unresolved": 1
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Animal",
+    "complete_rank": "order",
+    "iconic_taxon_name": "Animalia",
+    "preferred_common_name": "Animals"
+   },
+   {
+    "id": 47126,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": 47126,
+    "ancestor_ids": [
+     48460,
+     47126
+    ],
+    "is_active": true,
+    "name": "Plantae",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 221143410,
+     "license_code": null,
+     "attribution": "(c) Rocío Ramírez Barrios, all rights reserved, uploaded by Rocío Ramírez Barrios",
+     "url": "https://static.inaturalist.org/photos/221143410/square.jpeg",
+     "original_dimensions": {
+      "height": 2048,
+      "width": 1462
+     },
+     "flags": [],
+     "attribution_name": "Rocío Ramírez Barrios",
+     "square_url": "https://static.inaturalist.org/photos/221143410/square.jpeg",
+     "medium_url": "https://static.inaturalist.org/photos/221143410/medium.jpeg"
+    },
+    "taxon_changes_count": 10,
+    "taxon_schemes_count": 2,
+    "observations_count": 164807209,
+    "flag_counts": {
+     "resolved": 34,
+     "unresolved": 3
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Plant",
+    "complete_rank": "phylum",
+    "iconic_taxon_name": "Plantae",
+    "preferred_common_name": "Plants"
+   },
+   {
+    "id": 47170,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": 47170,
+    "ancestor_ids": [
+     48460,
+     47170
+    ],
+    "is_active": true,
+    "name": "Fungi",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 260296784,
+     "license_code": "cc-by-nc",
+     "attribution": "(c) Cho Fungi, some rights reserved (CC BY-NC), uploaded by Cho Fungi",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/260296784/square.jpg",
+     "original_dimensions": {
+      "height": 1984,
+      "width": 1587
+     },
+     "flags": [],
+     "attribution_name": "Cho Fungi",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/260296784/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/260296784/medium.jpg"
+    },
+    "taxon_changes_count": 6,
+    "taxon_schemes_count": 2,
+    "observations_count": 23774536,
+    "flag_counts": {
+     "resolved": 58,
+     "unresolved": 0
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Fungus",
+    "complete_rank": "phylum",
+    "iconic_taxon_name": "Fungi",
+    "preferred_common_name": "Fungi Including Lichens"
+   },
+   {
+    "id": 47686,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": 47686,
+    "ancestor_ids": [
+     48460,
+     47686
+    ],
+    "is_active": true,
+    "name": "Protozoa",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 28906584,
+     "license_code": "cc-by-nc",
+     "attribution": "(c) Иван Матершев, some rights reserved (CC BY-NC), uploaded by Иван Матершев",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28906584/square.jpg",
+     "original_dimensions": {
+      "height": 1500,
+      "width": 2000
+     },
+     "flags": [],
+     "attribution_name": "Иван Матершев",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28906584/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28906584/medium.jpg"
+    },
+    "taxon_changes_count": 7,
+    "taxon_schemes_count": 2,
+    "observations_count": 591276,
+    "flag_counts": {
+     "resolved": 7,
+     "unresolved": 0
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Protozoa",
+    "complete_rank": "phylum",
+    "iconic_taxon_name": "Protozoa",
+    "preferred_common_name": "protozoans"
+   },
+   {
+    "id": 48222,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": 48222,
+    "ancestor_ids": [
+     48460,
+     48222
+    ],
+    "is_active": true,
+    "name": "Chromista",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 131300,
+     "license_code": "cc-by-sa",
+     "attribution": "(c) NOAA's National Ocean Service, some rights reserved (CC BY-SA)",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/131300/square.jpg",
+     "original_dimensions": {
+      "height": 2048,
+      "width": 1362
+     },
+     "flags": [],
+     "attribution_name": "NOAA's National Ocean Service",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/131300/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/131300/medium.jpg"
+    },
+    "taxon_changes_count": 1,
+    "taxon_schemes_count": 2,
+    "observations_count": 547158,
+    "flag_counts": {
+     "resolved": 1,
+     "unresolved": 0
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Chromista",
+    "complete_rank": "phylum",
+    "iconic_taxon_name": "Chromista",
+    "preferred_common_name": "kelp, diatoms, and allies"
+   },
+   {
+    "id": 67333,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": null,
+    "ancestor_ids": [
+     48460,
+     67333
+    ],
+    "is_active": true,
+    "name": "Bacteria",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 47562898,
+     "license_code": "cc-by",
+     "attribution": "(c) NIAID, some rights reserved (CC BY)",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/47562898/square.jpg",
+     "original_dimensions": {
+      "height": 1481,
+      "width": 2048
+     },
+     "flags": [],
+     "attribution_name": "NIAID",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/47562898/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/47562898/medium.jpg"
+    },
+    "taxon_changes_count": 1,
+    "taxon_schemes_count": 1,
+    "observations_count": 113675,
+    "flag_counts": {
+     "resolved": 5,
+     "unresolved": 0
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Bacteria",
+    "complete_rank": "phylum",
+    "preferred_common_name": "Bacteria"
+   },
+   {
+    "id": 131236,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": null,
+    "ancestor_ids": [
+     48460,
+     131236
+    ],
+    "is_active": true,
+    "name": "Viruses",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 149309220,
+     "license_code": "cc-by-sa",
+     "attribution": "(c) Alexey Solodovnikov, some rights reserved (CC BY-SA)",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/149309220/square.png",
+     "original_dimensions": {
+      "height": 2048,
+      "width": 2048
+     },
+     "flags": [],
+     "attribution_name": "Alexey Solodovnikov",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/149309220/square.png",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/149309220/medium.png"
+    },
+    "taxon_changes_count": 3,
+    "taxon_schemes_count": 1,
+    "observations_count": 23250,
+    "flag_counts": {
+     "resolved": 21,
+     "unresolved": 1
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Virus",
+    "complete_rank": "phylum",
+    "preferred_common_name": "Viruses"
+   },
+   {
+    "id": 151817,
+    "rank": "kingdom",
+    "rank_level": 70,
+    "iconic_taxon_id": null,
+    "ancestor_ids": [
+     48460,
+     151817
+    ],
+    "is_active": true,
+    "name": "Archaea",
+    "parent_id": 48460,
+    "ancestry": "48460",
+    "extinct": false,
+    "provisional": false,
+    "default_photo": {
+     "id": 51000462,
+     "license_code": "cc-by-nc-nd",
+     "attribution": "(c) Simon, some rights reserved (CC BY-NC-ND)",
+     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/51000462/square.jpg",
+     "original_dimensions": {
+      "height": 1365,
+      "width": 2048
+     },
+     "flags": [],
+     "attribution_name": "Simon",
+     "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/51000462/square.jpg",
+     "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/51000462/medium.jpg"
+    },
+    "taxon_changes_count": 0,
+    "taxon_schemes_count": 1,
+    "observations_count": 815,
+    "flag_counts": {
+     "resolved": 2,
+     "unresolved": 0
+    },
+    "current_synonymous_taxon_ids": null,
+    "atlas_id": null,
+    "complete_species_count": null,
+    "wikipedia_url": "http://en.wikipedia.org/wiki/Archaea",
+    "complete_rank": "phylum",
+    "preferred_common_name": "archaea"
+   }
+  ]
+ }
+}

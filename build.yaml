@@ -1,0 +1,19 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          generate_manager: false
+          named_parameters: true
+          named_parameters_always_required: true
+          store_date_time_values_as_text: false
+          # Lets `dart run drift_dev make-migrations` snapshot each schema
+          # version and generate migration tests.
+          databases:
+            lifer: lib/data/db/database.dart
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.45"
+              modules:
+                - fts5
