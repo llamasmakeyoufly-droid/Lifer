@@ -12,7 +12,8 @@ import 'package:lifer/domain/taxonomy.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One sighting in a list: photo, names, a LIFER badge for the first of its
-/// species, then when, where and how many times you have seen it.
+/// species, then when, where and how many times you have seen it. Opens the
+/// sighting, which links on to the species.
 class SightingTile extends ConsumerWidget {
   const new({required this.item, required this.ordinal, super.key, this.onTap});
 
@@ -41,9 +42,7 @@ class SightingTile extends ConsumerWidget {
     ].join(' · ');
 
     return PressableSurface(
-      onTap:
-          onTap ??
-          () => context.push(taxon == null ? Routes.sighting(sighting.id) : Routes.taxon(taxon.id)),
+      onTap: onTap ?? () => context.push(Routes.sighting(sighting.id)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
         child: Row(

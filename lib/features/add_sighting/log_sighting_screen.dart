@@ -18,6 +18,7 @@ import 'package:lifer/domain/settings.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/add_sighting/find_species_screen.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
+import 'package:lifer/features/sighting/sighting_status.dart';
 import 'package:lifer/features/species/species_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -246,7 +247,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          check != null && check.isLifer && _counts(ref.read(countingRulesProvider))
+          check != null && check.isLifer && _reason(taxon, ref.read(countingRulesProvider)) == null
               ? 'Lifer! $name is species number ${check.number}.'
               : 'Saved $name',
         ),
@@ -255,9 +256,9 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
     );
   }
 
-  /// Whether this sighting counts under your rules.
-  bool _counts(CountingRules rules) =>
-      (_isWild || rules.countCaptive) && (_evidence != Evidence.heard || rules.countHeardOnly);
+  /// Why this sighting won't count under your rules, or null if it will.
+  String? _reason(TaxonRow? taxon, CountingRules rules) =>
+      notCountedReason(taxon: taxon, isWild: _isWild, evidence: _evidence, rules: rules);
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +388,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
                     children: [
                       for (final evidence in Evidence.values)
                         ChoiceChip(
-                          label: Text(_evidenceLabel(evidence)),
+                          label: Text(evidenceLabel(evidence)),
                           selected: _evidence == evidence,
                           showCheckmark: false,
                           onSelected: (_) => setState(() => _evidence = evidence),
@@ -430,22 +431,12 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
         ),
       ),
       // Always in reach: most sightings need nothing but the species.
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(top: BorderSide(color: colors.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.sm, Insets.screen, Insets.sm),
-            child: FilledButton(
-              onPressed: _saving || (taxon == null && _unidentifiedName == null)
-                  ? null
-                  : () => _save(taxon, check),
-              child: Text(_editing ? 'Save changes' : 'Save sighting'),
-            ),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          onPressed: _saving || (taxon == null && _unidentifiedName == null)
+              ? null
+              : () => _save(taxon, check),
+          child: Text(_editing ? 'Save changes' : 'Save sighting'),
         ),
       ),
     );
@@ -458,39 +449,12 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
 
   /// The line under the species: lifer, or why it will not count.
   _Status? _statusFor(TaxonRow? taxon, LiferCheck? check, CountingRules rules) {
-    if (taxon == null) {
-      return const _Status(
-        'Saved as unidentified. It joins your list once you choose a species.',
-        lifer: false,
-      );
-    }
-    if (!_isWild && !rules.countCaptive) {
-      return const _Status(
-        "Captive and planted sightings don't count towards your list.",
-        lifer: false,
-      );
-    }
-    if (_evidence == Evidence.heard && !rules.countHeardOnly) {
-      return const _Status("Heard-only sightings don't count, as set in Settings.", lifer: false);
-    }
-    if (!taxon.isSpeciesOrBelow) {
-      return _Status(
-        'Identified to ${rankLabel(taxon.rank).toLowerCase()}. It adds a species once you choose one.',
-        lifer: false,
-      );
-    }
+    if (_reason(taxon, rules) case final reason?) return _Status(reason, lifer: false);
     if (check != null && check.isLifer) {
       return _Status('New lifer — this will be species #${check.number}', lifer: true);
     }
     return null;
   }
-
-  static String _evidenceLabel(Evidence evidence) => switch (evidence) {
-    Evidence.seen => 'Seen',
-    Evidence.heard => 'Heard only',
-    Evidence.sign => 'Signs',
-    Evidence.other => 'Other',
-  };
 }
 
 class _LocationUnavailable implements Exception {
@@ -524,7 +488,6 @@ class _SpeciesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
-    final colors = context.colors;
     final taxon = this.taxon;
     return SurfaceCard(
       padding: const EdgeInsets.all(Insets.sm),
@@ -550,22 +513,7 @@ class _SpeciesCard extends StatelessWidget {
           ),
           if (status case final status?) ...[
             const SizedBox(height: 10),
-            Semantics(
-              liveRegion: true,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
-                decoration: BoxDecoration(
-                  color: status.lifer ? colors.amberSoft : colors.ground,
-                  borderRadius: BorderRadius.circular(Radii.thumb),
-                ),
-                child: Text(
-                  status.message,
-                  style: (status.lifer ? text.titleSmall : text.bodySmall)?.copyWith(
-                    color: status.lifer ? colors.amber : colors.ink2,
-                  ),
-                ),
-              ),
-            ),
+            Semantics(liveRegion: true, child: StatusNote(status.message, lifer: status.lifer)),
           ],
         ],
       ),

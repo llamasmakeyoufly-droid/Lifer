@@ -336,3 +336,29 @@ class ScreenHeader extends StatelessWidget {
     );
   }
 }
+
+/// A screen's main action, pinned above the system bar so it stays in reach
+/// however far the page scrolls. Use it as a [Scaffold.bottomNavigationBar].
+class BottomActionBar extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.sm, Insets.screen, Insets.sm),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

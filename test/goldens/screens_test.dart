@@ -43,8 +43,17 @@ Future<void> _seed(LiferDatabase db) async {
     songThrushLineage: 'Song Thrush',
     waterMintLineage: 'Water Mint',
   });
-  final sightings = SightingRepository(db);
-  await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3, 14, 8), place: 'Garden'));
+  final sightings = seedSightings(db);
+  await sightings.add(
+    sightingOf(
+      blackbird,
+      at: DateTime(2026, 3, 14, 8),
+      place: 'Garden',
+      count: 2,
+      notes: 'A pair feeding under the holly.',
+      location: (latitude: 52.62191, longitude: 1.23918, accuracy: 12),
+    ),
+  );
   await sightings.add(sightingOf(songThrush, at: DateTime(2026, 4, 2, 7), place: 'Earlham Park'));
   await sightings.add(
     sightingOf(blackbird, at: DateTime(2026, 5, 20, 18), place: 'Garden', evidence: Evidence.heard),
@@ -68,6 +77,7 @@ void main() {
     'full_list': (Routes.list(), _seed),
     'tree': (Routes.tree, _seed),
     'tree_birds': (Routes.treeAt('inat:${aves.$1}'), _seed),
+    'sighting': (Routes.sighting('s1'), _seed),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {

@@ -39,6 +39,14 @@ abstract final class Format {
   /// "09:41".
   static String time(DateTime local) => DateFormat('HH:mm', locale).format(local);
 
+  /// "52.6219° N, 1.2392° E". Four decimals is about 10 m, finer than most
+  /// phone fixes.
+  static String coordinates(double latitude, double longitude) {
+    String part(double value, String positive, String negative) =>
+        '${value.abs().toStringAsFixed(4)}° ${value < 0 ? negative : positive}';
+    return '${part(latitude, 'N', 'S')}, ${part(longitude, 'E', 'W')}';
+  }
+
   /// "1,234".
   static String count(int value) => NumberFormat.decimalPattern(locale).format(value);
 

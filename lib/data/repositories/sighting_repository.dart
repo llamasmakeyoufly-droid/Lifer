@@ -130,12 +130,15 @@ class SightingRepository {
   }
 
   /// Saves your edits. Changing the identification records the new name as
-  /// what you recorded; taxonomy updates never touch the recorded fields.
+  /// what you recorded. Keeping it keeps the name you first recorded, even
+  /// if the taxon has been renamed since: taxonomy updates never touch the
+  /// recorded fields.
   Future<void> update(String id, SightingDraft draft) async {
     final current = await sighting(id);
     if (current == null) return;
     final reidentified =
-        draft.taxonId != current.taxonId || draft.recordedName != current.recordedName;
+        draft.taxonId != current.taxonId ||
+        (draft.taxonId == null && draft.recordedName != current.recordedName);
     await (_db.update(_db.sightings)..where((s) => s.id.equals(id))).write(
       SightingsCompanion(
         taxonId: Value(draft.taxonId),
@@ -154,6 +157,27 @@ class SightingRepository {
         evidence: Value(draft.evidence.name),
         isWild: Value(draft.isWild),
         notes: Value(_clean(draft.notes)),
+        updatedAt: Value(_now().millisecondsSinceEpoch),
+      ),
+    );
+  }
+
+  /// Changes only what the sighting is identified as: a taxon, or the name
+  /// of an unidentified one.
+  Future<void> reidentify(
+    String id, {
+    required String? taxonId,
+    required String recordedName,
+    String? recordedCommonName,
+    String? recordedRank,
+  }) {
+    return (_db.update(_db.sightings)..where((s) => s.id.equals(id))).write(
+      SightingsCompanion(
+        taxonId: Value(taxonId),
+        recordedName: Value(recordedName),
+        recordedCommonName: Value(recordedCommonName),
+        recordedTaxonRef: Value(taxonId),
+        recordedRank: Value(recordedRank),
         updatedAt: Value(_now().millisecondsSinceEpoch),
       ),
     );

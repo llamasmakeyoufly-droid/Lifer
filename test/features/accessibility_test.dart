@@ -11,7 +11,7 @@ import '../helpers/tree.dart';
 
 Future<void> _seed(LiferDatabase db) async {
   await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird', waterMintLineage: 'Water Mint'});
-  final sightings = SightingRepository(db);
+  final sightings = seedSightings(db);
   await sightings.add(sightingOf(blackbird, place: 'Garden'));
   await sightings.add(sightingOf(waterMint, evidence: Evidence.sign));
   await sightings.add(sightingOf(null));
@@ -29,6 +29,8 @@ void main() {
     'full list': (Routes.list(), _seed),
     'tree': (Routes.tree, _seed),
     'tree, one class': (Routes.treeAt('inat:${aves.$1}'), _seed),
+    'sighting': (Routes.sighting('s1'), _seed),
+    'sighting, unidentified': (Routes.sighting('s3'), _seed),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {

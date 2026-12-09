@@ -119,6 +119,9 @@ SightingDraft sightingOf(
   Evidence evidence = Evidence.seen,
   bool isWild = true,
   String? place,
+  int? count,
+  String? notes,
+  ({double latitude, double longitude, double accuracy})? location,
 }) {
   return SightingDraft(
     taxonId: node == null ? null : 'inat:${node.$1}',
@@ -128,5 +131,23 @@ SightingDraft sightingOf(
     evidence: evidence,
     isWild: isWild,
     placeLabel: place,
+    individualCount: count,
+    notes: notes,
+    latitude: location?.latitude,
+    longitude: location?.longitude,
+    accuracyM: location?.accuracy,
   );
 }
+
+/// A sighting repository for seeding tests: sightings are logged at noon on
+/// 9 December 2026, the test clock's time, with IDs s1, s2… in the order
+/// they are added to [db].
+SightingRepository seedSightings(LiferDatabase db) {
+  return SightingRepository(
+    db,
+    now: () => DateTime(2026, 12, 9, 12),
+    newId: () => 's${_issued[db] = (_issued[db] ?? 0) + 1}',
+  );
+}
+
+final _issued = Expando<int>('sighting IDs issued');
