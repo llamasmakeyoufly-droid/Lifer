@@ -1,0 +1,68 @@
+import 'dart:convert';
+
+import 'package:lifer/data/db/database.dart';
+import 'package:lifer/domain/kingdom.dart';
+
+/// Lifer taxon IDs are namespaced by source: `inat:12716`.
+abstract final class TaxonIds {
+  static const inatPrefix = 'inat:';
+
+  /// The iNaturalist root, "Life".
+  static const life = 'inat:48460';
+
+  static String inat(int id) => '$inatPrefix$id';
+
+  /// The iNaturalist ID inside a Lifer taxon ID, or null for other sources.
+  static int? inatIdOf(String taxonId) =>
+      taxonId.startsWith(inatPrefix) ? int.tryParse(taxonId.substring(inatPrefix.length)) : null;
+}
+
+/// Rank levels on iNaturalist's scale.
+abstract final class RankLevels {
+  static const subspecies = 5.0;
+  static const species = 10.0;
+  static const genus = 20.0;
+  static const family = 30.0;
+  static const order = 40.0;
+  static const classLevel = 50.0;
+  static const phylum = 60.0;
+  static const kingdom = 70.0;
+}
+
+/// The ranks shown by default on the species page; the rest sit behind
+/// "Show all levels".
+const mainRanks = {'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'};
+
+extension TaxonRowX on TaxonRow {
+  /// Scientific names are italic from genus down; family and above stay upright.
+  bool get isItalic => rankLevel <= RankLevels.genus;
+
+  /// Species, subspecies and other ranks at or below species.
+  bool get isSpeciesOrBelow => rankLevel <= RankLevels.species;
+
+  int? get inatId => TaxonIds.inatIdOf(id);
+
+  /// Replacement taxa when this one is inactive.
+  List<String> get successors => decodeIdList(successorIds);
+
+  /// The name to show first: the common name when there is one.
+  String get displayName =>
+      commonName == null || commonName!.isEmpty ? scientificName : capitaliseFirst(commonName!);
+
+  bool get hasCommonName => commonName != null && commonName!.isNotEmpty;
+
+  Kingdom get kingdom => Kingdom.fromTaxonId(id);
+}
+
+/// Encodes taxon IDs for a JSON text column.
+String encodeIdList(Iterable<String> ids) => jsonEncode(ids.toList());
+
+List<String> decodeIdList(String? json) {
+  if (json == null || json.isEmpty) return const [];
+  final decoded = jsonDecode(json);
+  return decoded is List ? [for (final id in decoded) '$id'] : const [];
+}
+
+/// "protozoans" → "Protozoans". iNaturalist names are sometimes lower case.
+String capitaliseFirst(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
