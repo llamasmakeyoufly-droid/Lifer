@@ -25,6 +25,13 @@ abstract final class Format {
     }
   }
 
+  /// "today", "yesterday" or "on 6 Dec": the day after a verb such as
+  /// "checked".
+  static String relativeDay(DateTime local, {DateTime? now}) {
+    final day = shortDate(local, now: now);
+    return day == 'Today' || day == 'Yesterday' ? day.toLowerCase() : 'on $day';
+  }
+
   /// "3 Mar 2024".
   static String date(DateTime local) => DateFormat('d MMM y', locale).format(local);
 

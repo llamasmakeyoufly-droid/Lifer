@@ -110,6 +110,31 @@ class SurfaceCard extends StatelessWidget {
   }
 }
 
+/// Rows in a card, with dividers between them.
+class CardList extends StatelessWidget {
+  const new({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.colors.surface,
+      borderRadius: BorderRadius.circular(Radii.card),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0) const Divider(height: 1, indent: Insets.md, endIndent: Insets.md),
+            child,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// A section title with an optional link on the right.
 class SectionHeader extends StatelessWidget {
   const new(this.title, {super.key, this.action, this.onAction});

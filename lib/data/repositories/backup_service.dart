@@ -5,6 +5,15 @@ import 'package:lifer/core/config.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 
+/// What a backup holds, to show before restoring it.
+class BackupSummary {
+  const new({required this.sightings, required this.exportedAt});
+
+  /// Sightings in the backup, deleted ones aside.
+  final int sightings;
+  final DateTime? exportedAt;
+}
+
 /// What an import restored.
 class ImportResult {
   const new({required this.sightings, required this.taxa});
@@ -149,20 +158,33 @@ class BackupService {
     };
   }
 
-  /// Restores a backup made by [exportJson]. Records already on this phone
-  /// are kept unless the backup's copy is newer.
-  Future<ImportResult> importJson(Map<String, dynamic> json) async {
-    if (json['format'] != format) {
-      throw const BackupFormatException('This file is not a Lifer backup.');
+  /// Checks that [json] is a backup this version can restore, and says
+  /// what it holds.
+  static BackupSummary describe(Object? json) {
+    if (json is! Map<String, dynamic> || json['format'] != format) {
+      throw const BackupFormatException("This file isn't a Lifer backup.");
     }
     final version = json['formatVersion'];
     if (version is! int || version > formatVersion) {
       throw const BackupFormatException('This backup was made by a newer version of Lifer.');
     }
-    List<Map<String, dynamic>> list(String key) => [
-      for (final item in (json[key] as List<dynamic>? ?? const []))
-        if (item is Map<String, dynamic>) item,
-    ];
+    final exportedAt = json['exportedAt'];
+    return BackupSummary(
+      sightings: _list(json, 'sightings').where((s) => s['deleted_at'] == null).length,
+      exportedAt: exportedAt is String ? DateTime.tryParse(exportedAt)?.toLocal() : null,
+    );
+  }
+
+  static List<Map<String, dynamic>> _list(Map<String, dynamic> json, String key) => [
+    for (final item in (json[key] as List<dynamic>? ?? const []))
+      if (item is Map<String, dynamic>) item,
+  ];
+
+  /// Restores a backup made by [exportJson]. Records already on this phone
+  /// are kept unless the backup's copy is newer.
+  Future<ImportResult> importJson(Map<String, dynamic> json) async {
+    describe(json);
+    List<Map<String, dynamic>> list(String key) => _list(json, key);
 
     var sightingCount = 0;
     final taxa = list('taxa');

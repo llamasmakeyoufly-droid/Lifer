@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifer/core/clock.dart';
 import 'package:lifer/core/config.dart';
+import 'package:lifer/core/files.dart';
 import 'package:lifer/core/http/http_client.dart';
 import 'package:lifer/core/http/rate_limiter.dart';
 import 'package:lifer/data/db/database.dart';
@@ -29,6 +30,13 @@ final databaseProvider = Provider<LiferDatabase>((ref) {
   ref.onDispose(db.close);
   return db;
 });
+
+/// The share sheet and file picker. Tests swap in a fake.
+final filesProvider = Provider<FileGateway>((ref) => const PlatformFiles());
+
+/// Whether Lifer checks for taxonomy changes by itself when it starts.
+/// Widget tests turn this off, so it only runs when a test asks.
+final autoTaxonomyRefreshProvider = Provider<bool>((ref) => true);
 
 /// One limiter for the whole app, so every screen shares each API's budget.
 final rateLimiterProvider = Provider<RateLimiter>((ref) => RateLimiter());

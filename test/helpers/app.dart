@@ -34,7 +34,7 @@ void testApp(
 /// network answered from the recorded fixtures and the clock stopped at noon
 /// on 9 December 2026.
 class TestApp {
-  new _(this.tester, this.container, this.db, this.adapter, this.clock);
+  new _(this.tester, this.container, this.db, this.adapter, this.clock, this.files);
 
   final WidgetTester tester;
   final ProviderContainer container;
@@ -43,6 +43,9 @@ class TestApp {
 
   /// What the app thinks the time is. Move it with [FakeClock.now].
   final FakeClock clock;
+
+  /// What the app shared, and the file it gets when it asks for one.
+  final FakeFiles files;
 
   GoRouter get router => container.read(routerProvider);
 
@@ -64,12 +67,15 @@ class TestApp {
 
     final adapter = FakeAdapter.fixtures(fixtures);
     final clock = FakeClock(DateTime(2026, 12, 9, 12));
+    final files = FakeFiles();
     final container = ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(clock.call),
         databaseProvider.overrideWithValue(db),
         httpClientProvider.overrideWithValue(fakeDio(adapter)),
         networkPhotosProvider.overrideWithValue(false),
+        autoTaxonomyRefreshProvider.overrideWithValue(false),
+        filesProvider.overrideWithValue(files),
       ],
       retry: (retryCount, error) => null,
     );
@@ -79,7 +85,7 @@ class TestApp {
     );
     if (location != '/') container.read(routerProvider).go(location);
     await tester.pumpAndSettle();
-    return TestApp._(tester, container, db, adapter, clock);
+    return TestApp._(tester, container, db, adapter, clock, files);
   }
 
   /// Unmounts the app, disposes its providers and closes the database.

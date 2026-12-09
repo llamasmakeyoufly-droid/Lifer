@@ -26,6 +26,38 @@ const regions = <Region>[
   Region(null, 'Worldwide'),
 ];
 
+/// A language for common names.
+class NameLanguage {
+  const new(this.locale, this.name);
+
+  /// iNaturalist locale, such as `en` or `zh-CN`.
+  final String locale;
+
+  /// The language's name in that language.
+  final String name;
+}
+
+/// Languages offered in Settings. iNaturalist has common names in each
+/// (checked against the API on 9 December 2026); where a species has none in
+/// the chosen language, Lifer keeps the name it already has.
+const nameLanguages = <NameLanguage>[
+  NameLanguage('en', 'English'),
+  NameLanguage('cs', 'Čeština'),
+  NameLanguage('da', 'Dansk'),
+  NameLanguage('de', 'Deutsch'),
+  NameLanguage('es', 'Español'),
+  NameLanguage('fr', 'Français'),
+  NameLanguage('it', 'Italiano'),
+  NameLanguage('nl', 'Nederlands'),
+  NameLanguage('nb', 'Norsk bokmål'),
+  NameLanguage('pl', 'Polski'),
+  NameLanguage('pt', 'Português'),
+  NameLanguage('fi', 'Suomi'),
+  NameLanguage('sv', 'Svenska'),
+  NameLanguage('ja', '日本語'),
+  NameLanguage('zh-CN', '中文（简体）'),
+];
+
 /// What counts towards your life list.
 @immutable
 class CountingRules {
@@ -75,6 +107,11 @@ class AppSettings {
   Region get region => regions.firstWhere(
     (r) => r.placeId == regionPlaceId,
     orElse: () => Region(regionPlaceId, 'iNaturalist place $regionPlaceId'),
+  );
+
+  NameLanguage get language => nameLanguages.firstWhere(
+    (l) => l.locale == nameLocale,
+    orElse: () => NameLanguage(nameLocale, nameLocale),
   );
 
   AppSettings copyWith({

@@ -280,6 +280,12 @@ class TaxonRepository {
       fetchedAtMs != null &&
       _now().difference(DateTime.fromMillisecondsSinceEpoch(fetchedAtMs)) < staleAfter;
 
+  /// Marks every cached record out of date, so that each is fetched again,
+  /// with names in your new region and language, the next time it is shown.
+  Future<void> markNamesStale() => _db
+      .update(_db.taxa)
+      .write(const TaxaCompanion(detailsFetchedAt: Value(null), childrenFetchedAt: Value(null)));
+
   /// Fetches the full record (photos, ancestors, summary) unless fresh.
   Future<void> refreshDetails(
     String id, {

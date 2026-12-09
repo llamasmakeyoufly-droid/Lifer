@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/domain/settings.dart';
 
@@ -32,10 +33,14 @@ class SettingsRepository {
     });
   }
 
-  Future<DateTime?> lastTaxonomyRefresh() async {
-    final row = await (_db.select(
-      _db.settings,
-    )..where((s) => s.name.equals(_lastRefresh))).getSingleOrNull();
+  Future<DateTime?> lastTaxonomyRefresh() async => _time(await _lastRefreshRow().getSingleOrNull());
+
+  Stream<DateTime?> watchLastTaxonomyRefresh() => _lastRefreshRow().watchSingleOrNull().map(_time);
+
+  SimpleSelectStatement<Settings, SettingRow> _lastRefreshRow() =>
+      _db.select(_db.settings)..where((s) => s.name.equals(_lastRefresh));
+
+  static DateTime? _time(SettingRow? row) {
     final ms = int.tryParse(row?.value ?? '');
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }

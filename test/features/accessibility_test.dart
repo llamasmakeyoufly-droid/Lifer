@@ -31,6 +31,8 @@ void main() {
     'tree, one class': (Routes.treeAt('inat:${aves.$1}'), _seed),
     'sighting': (Routes.sighting('s1'), _seed),
     'sighting, unidentified': (Routes.sighting('s3'), _seed),
+    'profile': (Routes.profile, _seed),
+    'sources and credits': (Routes.credits, null),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {

@@ -1,11 +1,479 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifer/app/format.dart';
+import 'package:lifer/app/providers.dart';
+import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/theme/theme.dart';
+import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/core/config.dart';
+import 'package:lifer/data/repositories/backup_service.dart';
+import 'package:lifer/data/sources/inaturalist/inat_client.dart';
+import 'package:lifer/domain/settings.dart';
+import 'package:lifer/features/taxonomy_updates/taxonomy_updates_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Placeholder until the screen is built.
-class SettingsScreen extends StatelessWidget {
+/// The Profile tab: your settings and your data. There are no accounts yet,
+/// so everything here belongs to this phone.
+class SettingsScreen extends ConsumerWidget {
   const new({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = context.textStyles;
+    final colors = context.colors;
+    final settings = ref.watch(settingsProvider);
+    final rules = settings.rules;
+
+    void save(AppSettings next) => unawaited(ref.read(settingsRepositoryProvider).save(next));
+    void count(CountingRules next) => save(settings.copyWith(rules: next));
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, Insets.xl),
+          children: [
+            Semantics(header: true, child: Text('Profile', style: text.headlineMedium)),
+            const SizedBox(height: Insets.xxs),
+            Text(
+              'Your settings and your data, all kept on this phone.',
+              style: text.bodyMedium?.copyWith(color: colors.ink2),
+            ),
+            const SizedBox(height: Insets.lg),
+            _Section(
+              title: 'Names',
+              footer:
+                  'Common names follow your region and language. Names already on your '
+                  'list update in the background.',
+              children: [
+                _ChoiceTile(
+                  title: 'Region',
+                  value: settings.region.name,
+                  onTap: () => unawaited(_chooseRegion(context, ref, settings)),
+                ),
+                _ChoiceTile(
+                  title: 'Language of common names',
+                  value: settings.language.name,
+                  onTap: () => unawaited(_chooseLanguage(context, ref, settings)),
+                ),
+                SwitchListTile(
+                  title: const Text('Scientific names first'),
+                  subtitle: const _WithName('Turdus merula', after: ' above Blackbird'),
+                  value: settings.scientificNamesFirst,
+                  onChanged: (on) => save(settings.copyWith(scientificNamesFirst: on)),
+                ),
+              ],
+            ),
+            _Section(
+              title: 'What counts',
+              footer:
+                  'Every sighting is kept either way. These only change which ones add '
+                  'species to your list.',
+              children: [
+                SwitchListTile(
+                  title: const Text('Heard-only sightings'),
+                  subtitle: const Text("Species you heard but didn't see"),
+                  value: rules.countHeardOnly,
+                  onChanged: (on) => count(
+                    CountingRules(
+                      countHeardOnly: on,
+                      countCaptive: rules.countCaptive,
+                      countHybrids: rules.countHybrids,
+                    ),
+                  ),
+                ),
+                SwitchListTile(
+                  title: const Text('Captive and cultivated'),
+                  subtitle: const Text('Pets, zoo animals, and planted or garden plants'),
+                  value: rules.countCaptive,
+                  onChanged: (on) => count(
+                    CountingRules(
+                      countHeardOnly: rules.countHeardOnly,
+                      countCaptive: on,
+                      countHybrids: rules.countHybrids,
+                    ),
+                  ),
+                ),
+                SwitchListTile(
+                  title: const Text('Hybrids'),
+                  subtitle: const _WithName(
+                    'Mentha × piperita',
+                    before: 'A hybrid such as ',
+                    after: ' as a species',
+                  ),
+                  value: rules.countHybrids,
+                  onChanged: (on) => count(
+                    CountingRules(
+                      countHeardOnly: rules.countHeardOnly,
+                      countCaptive: rules.countCaptive,
+                      countHybrids: on,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            _Section(
+              title: 'Theme',
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(Insets.sm),
+                  child: SegmentedButton<ThemePreference>(
+                    segments: const [
+                      ButtonSegment(value: ThemePreference.system, label: Text('System')),
+                      ButtonSegment(value: ThemePreference.light, label: Text('Light')),
+                      ButtonSegment(value: ThemePreference.dark, label: Text('Dark')),
+                    ],
+                    selected: {settings.theme},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (choice) => save(settings.copyWith(theme: choice.single)),
+                  ),
+                ),
+              ],
+            ),
+            _Section(
+              title: 'Your data',
+              footer:
+                  'Lifer keeps everything on this phone. Back up now and then, and before '
+                  'you change phones.',
+              children: [
+                _ActionTile(
+                  icon: Icons.table_chart_outlined,
+                  title: 'Export a spreadsheet',
+                  subtitle: 'Every sighting as CSV, with Darwin Core columns',
+                  onTap: () => unawaited(_exportCsv(context, ref)),
+                ),
+                _ActionTile(
+                  icon: Icons.save_alt_rounded,
+                  title: 'Back up',
+                  subtitle: 'Everything in one file, to restore on any phone',
+                  onTap: () => unawaited(_backUp(context, ref)),
+                ),
+                _ActionTile(
+                  icon: Icons.settings_backup_restore_rounded,
+                  title: 'Restore a backup',
+                  subtitle: 'Adds the sightings from a Lifer backup',
+                  onTap: () => unawaited(_restore(context, ref)),
+                ),
+              ],
+            ),
+            const _Section(title: 'Taxonomy', children: [_TaxonomyTile()]),
+            _Section(
+              title: 'About',
+              children: [
+                _ActionTile(
+                  icon: Icons.menu_book_outlined,
+                  title: 'Sources and credits',
+                  onTap: () => unawaited(context.push(Routes.credits)),
+                ),
+                const ListTile(
+                  leading: Icon(Icons.info_outline_rounded),
+                  title: Text('Version'),
+                  trailing: Text(AppConfig.version),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------- names
+
+Future<void> _chooseRegion(BuildContext context, WidgetRef ref, AppSettings settings) async {
+  final region = await _choose(
+    context,
+    title: 'Region',
+    options: regions,
+    current: settings.region,
+    label: (r) => r.name,
+  );
+  if (region == null || region.placeId == settings.regionPlaceId || !context.mounted) return;
+  await _changeNames(ref, settings.copyWith(regionPlaceId: () => region.placeId));
+}
+
+Future<void> _chooseLanguage(BuildContext context, WidgetRef ref, AppSettings settings) async {
+  final language = await _choose(
+    context,
+    title: 'Language of common names',
+    options: nameLanguages,
+    current: settings.language,
+    label: (l) => l.name,
+  );
+  if (language == null || language.locale == settings.nameLocale || !context.mounted) return;
+  await _changeNames(ref, settings.copyWith(nameLocale: language.locale));
+}
+
+/// Saves new name settings, then refreshes the names of everything on your
+/// list; other species catch up as you next open them.
+Future<void> _changeNames(WidgetRef ref, AppSettings next) async {
+  final settings = ref.read(settingsRepositoryProvider);
+  final taxa = ref.read(taxonRepositoryProvider);
+  final sync = ref.read(taxonomySyncProvider.notifier);
+  await settings.save(next);
+  await taxa.markNamesStale();
+  unawaited(
+    sync.run(
+      names: NamePreferences(locale: next.nameLocale, placeId: next.regionPlaceId),
+    ),
+  );
+}
+
+/// One choice from [options] in a dialog, or null if you close it.
+Future<T?> _choose<T>(
+  BuildContext context, {
+  required String title,
+  required List<T> options,
+  required T current,
+  required String Function(T) label,
+}) {
+  return showDialog<T>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(title),
+      children: [
+        RadioGroup<T>(
+          groupValue: current,
+          onChanged: (choice) => Navigator.of(context).pop(choice),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in options)
+                RadioListTile<T>(value: option, title: Text(label(option))),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// -------------------------------------------------------------------- data
+
+String _today(WidgetRef ref) {
+  final now = ref.read(clockProvider)();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${now.year}-${two(now.month)}-${two(now.day)}';
+}
+
+Future<void> _exportCsv(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final backup = ref.read(backupServiceProvider);
+  final files = ref.read(filesProvider);
+  final name = 'lifer-sightings-${_today(ref)}.csv';
+  try {
+    await files.share(name: name, mimeType: 'text/csv', contents: await backup.exportCsv());
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text("Couldn't export your sightings: $error")));
+  }
+}
+
+Future<void> _backUp(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final backup = ref.read(backupServiceProvider);
+  final files = ref.read(filesProvider);
+  final name = 'lifer-backup-${_today(ref)}.json';
+  try {
+    final json = jsonEncode(await backup.exportJson());
+    await files.share(name: name, mimeType: 'application/json', contents: json);
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text("Couldn't make the backup: $error")));
+  }
+}
+
+Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final backup = ref.read(backupServiceProvider);
+  final files = ref.read(filesProvider);
+  void say(String message) => messenger.showSnackBar(SnackBar(content: Text(message)));
+
+  final List<int>? bytes;
+  try {
+    bytes = await files.pick(title: 'Choose a Lifer backup');
+  } on Object catch (error) {
+    say("Couldn't open the file: $error");
+    return;
+  }
+  if (bytes == null || !context.mounted) return;
+
+  final Map<String, dynamic> json;
+  final BackupSummary summary;
+  try {
+    final decoded = jsonDecode(utf8.decode(bytes));
+    summary = BackupService.describe(decoded);
+    json = decoded as Map<String, dynamic>;
+  } on BackupFormatException catch (problem) {
+    say(problem.message);
+    return;
+  } on Object {
+    say("This file isn't a Lifer backup.");
+    return;
+  }
+
+  final saved = summary.exportedAt;
+  final count = summary.sightings;
+  final holds = '${Format.count(count)} ${count == 1 ? 'sighting' : 'sightings'}';
+  final when = saved == null ? '' : ', saved on ${Format.date(saved)}';
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Restore this backup?'),
+      content: Text(
+        'It holds $holds$when. They join the sightings on this phone, keeping the newer '
+        'copy of any that are in both. Your settings are replaced by the ones in the backup.',
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Restore')),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+
+  try {
+    final result = await backup.importJson(json);
+    say(switch (result.sightings) {
+      0 => 'Nothing new to restore: this phone already has those sightings.',
+      1 => 'Restored 1 sighting.',
+      final n => 'Restored ${Format.count(n)} sightings.',
+    });
+  } on Object catch (error) {
+    say("Couldn't restore the backup: $error");
+  }
+}
+
+// ----------------------------------------------------------------- widgets
+
+class _Section extends StatelessWidget {
+  const new({required this.title, required this.children, this.footer});
+
+  final String title;
+  final List<Widget> children;
+  final String? footer;
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('SettingsScreen')));
+    final text = context.textStyles;
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: Insets.xxs, bottom: Insets.xs),
+            child: Semantics(header: true, child: Text(title, style: text.titleMedium)),
+          ),
+          CardList(children: children),
+          if (footer case final footer?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.xxs, Insets.xs, Insets.xxs, 0),
+              child: Text(footer, style: text.bodySmall?.copyWith(color: colors.ink2)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A line with a scientific name in it, set in italics as everywhere else.
+class _WithName extends StatelessWidget {
+  const new(this.name, {this.before = '', this.after = ''});
+
+  final String name;
+  final String before;
+  final String after;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: before),
+          TextSpan(
+            text: name,
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
+          TextSpan(text: after),
+        ],
+      ),
+    );
+  }
+}
+
+/// A setting with a current value that opens a choice.
+class _ChoiceTile extends StatelessWidget {
+  const new({required this.title, required this.value, required this.onTap});
+
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(title),
+      subtitle: Text(value),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+      onTap: onTap,
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const new({required this.icon, required this.title, required this.onTap, this.subtitle});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+      onTap: onTap,
+    );
+  }
+}
+
+/// When your list was last checked for renames and splits, and how many
+/// changes wait for you.
+class _TaxonomyTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(taxonomySyncProvider);
+    final last = ref.watch(lastTaxonomyCheckProvider).value;
+    final open = ref.watch(openReviewCountProvider).value ?? 0;
+    final now = ref.watch(clockProvider)();
+    final status = switch ((sync, last)) {
+      (TaxonomySyncState(running: true), _) => 'Checking now…',
+      (TaxonomySyncState(error: _?), _) => "Couldn't check just now",
+      (_, null) => 'Not checked yet',
+      (_, final at?) => 'Checked ${Format.relativeDay(at, now: now)}',
+    };
+    return ListTile(
+      leading: const Icon(Icons.account_tree_outlined),
+      title: const Text('Taxonomy updates'),
+      subtitle: Text([status, if (open > 0) '$open waiting for you'].join(' · ')),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The subtitle says it in words.
+          if (open > 0) ExcludeSemantics(child: Badge(label: Text('$open'))),
+          Icon(Icons.chevron_right_rounded, color: context.colors.ink3),
+        ],
+      ),
+      onTap: () => unawaited(context.push(Routes.updates)),
+    );
   }
 }

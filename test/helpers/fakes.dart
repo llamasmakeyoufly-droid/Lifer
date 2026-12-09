@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:lifer/core/files.dart';
 import 'package:lifer/core/http/http_client.dart';
 import 'package:lifer/core/http/rate_limiter.dart';
 import 'package:lifer/data/db/database.dart';
@@ -41,6 +42,26 @@ class FakeClock {
     sleeps.add(duration);
     now = now.add(duration);
   }
+}
+
+/// Remembers what the app shared, and answers its file picker with [picked].
+class FakeFiles implements FileGateway {
+  final shared = <({String name, String mimeType, String contents})>[];
+
+  /// The next file "chosen" in the picker; null is a cancel.
+  List<int>? picked;
+
+  @override
+  Future<void> share({
+    required String name,
+    required String mimeType,
+    required String contents,
+  }) async {
+    shared.add((name: name, mimeType: mimeType, contents: contents));
+  }
+
+  @override
+  Future<List<int>?> pick({required String title}) async => picked;
 }
 
 /// Answers HTTP requests from canned responses and remembers what was asked.

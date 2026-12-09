@@ -848,13 +848,10 @@ class _Sources extends ConsumerWidget {
     final colors = context.colors;
     final ids = ref.watch(taxonExternalIdsProvider(taxon.id)).value ?? const [];
     final col = ids.where((e) => e.system == 'col').firstOrNull;
-    final checkedOn = Format.shortDate(
+    final checked = Format.relativeDay(
       DateTime.fromMillisecondsSinceEpoch(taxon.detailsFetchedAt ?? taxon.fetchedAt),
       now: ref.watch(clockProvider)(),
     );
-    final checked = checkedOn == 'Today' || checkedOn == 'Yesterday'
-        ? checkedOn.toLowerCase()
-        : 'on $checkedOn';
     final colNote = col == null
         ? null
         : col.value.isEmpty
