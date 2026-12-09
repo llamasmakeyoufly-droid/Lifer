@@ -96,16 +96,19 @@ Repositories return typed results (`Ok` / `Err`). When offline, the UI shows cac
 | Level | What | Where |
 |---|---|---|
 | Unit | Search ranking, life-list rules, taxonomy-change resolution, parsers against recorded API fixtures | Linux CI |
-| Database | In-memory drift database, queries and views, migration tests from schema snapshots | Linux CI |
-| Widget and golden | Every screen, light and dark, at text scale 1.0 and 2.0, with real fonts loaded | Linux CI |
+| Database | In-memory drift database and its queries. Migration tests from schema snapshots start with the first schema change (it is still v1) | Linux CI |
+| Widget and golden | Every screen, with real fonts loaded: so far in light mode at text scale 1.0, with dark mode and 2.0 to come | Linux CI |
+| Accessibility | Flutter's tap-target, label and text-contrast guidelines, on every screen | Linux CI |
 | Integration | Log → list → species flows | Your device; macOS CI later |
 | Contract (live API) | Small smoke suite against the real APIs to catch schema changes, kept within rate limits | Manual or nightly |
 
 ## CI/CD
 
-GitHub Actions:
-- **On every push:** `dart format --set-exit-if-changed`, `flutter analyze`, then `flutter test` for unit, widget and golden tests.
-- **On `main`:** an Android build on Linux and an unsigned iOS build on macOS.
+GitHub Actions (`.github/workflows/ci.yml`):
+- **On every push and pull request:** `dart format --set-exit-if-changed`, `dart analyze --fatal-infos`, a check that generated code (drift and `gen-l10n`) is up to date, then `flutter test` for the unit, widget, accessibility and screenshot tests. When a screenshot differs, the run keeps the expected, actual and difference images as an artifact named `screenshot-differences`.
+- **On the default branch, or when run by hand:** a release APK built on Linux (kept as an artifact) and an unsigned iOS build on macOS.
+- **The API contact** comes from a repository secret named `LIFER_CONTACT`. Without it the builds still work, and the app identifies itself without a contact.
+- Screenshots are compared allowing a few shades of difference per pixel, because anti-aliasing can round differently on another CPU. Any visible change still fails.
 
 Store releases (TestFlight and Play internal testing) come after milestone 1, via fastlane or Codemagic.
 

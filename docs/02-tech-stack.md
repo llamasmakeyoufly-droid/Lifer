@@ -45,31 +45,42 @@
 
 > React Native with Expo was the runner-up. See the [decisions](07-roadmap.md#decisions).
 
-## Proposed packages (versions as of 9 Dec 2026)
+## Packages
+
+In use at the end of milestone 1 (versions as of 9 Dec 2026; `pubspec.lock` has the exact ones):
 
 | Purpose | Package | Version | Notes |
 |---|---|---|---|
-| State and dependency injection | flutter_riverpod (+ riverpod_generator, riverpod_lint) | 3.5.0 (4.0.10, 3.2.0) | Testable providers and async caching |
-| Navigation | go_router | 18.2.0 | Tab shell, deep links such as `lifer://taxon/12716` |
-| Local database | drift, drift_flutter, drift_dev | 2.35.4, 0.3.1, 2.35.3 | `sqlite3` 3.x now bundles SQLite itself; `sqlite3_flutter_libs` is end-of-life |
+| Material widgets | material_ui | 1.1.0 | Flutter's Material library, now a package of its own |
+| State and dependency injection | flutter_riverpod | 3.5.0 | Testable providers and async caching. Providers are written by hand, so riverpod_generator isn't needed |
+| Navigation | go_router | 18.2.0 | Tab shell and pushed screens |
+| Local database | drift, drift_flutter, drift_dev | 2.35.4, 0.3.1, 2.35.3 | Schema written in SQL. `sqlite3` 3.x bundles SQLite itself, so `sqlite3_flutter_libs` (end-of-life) isn't needed |
 | HTTP | dio | 5.11.1 | Interceptors for User-Agent, rate limiting, retry and back-off |
-| Models and JSON | freezed, json_serializable, build_runner | 4.0.3, 6.15.2, 2.17.1 | Immutable models for API responses |
-| Image cache | cached_network_image, flutter_cache_manager | 4.1.1, 3.6.0 | Size-limited disk cache for taxon photos |
+| Code generation | build_runner | 2.17.1 | For drift only. API responses are parsed by hand, so freezed and json_serializable aren't needed |
+| Image cache | cached_network_image | 4.1.1 | Disk cache for taxon photos |
 | IDs | uuid | 4.6.0 | UUIDv7 for sightings: time-sortable and sync-friendly |
-| Location | geolocator | 14.2.0 | Read only while logging, never in the background |
-| Your photos | image_picker | 1.2.4 | Camera or photo library |
-| Export and import | share_plus, file_picker, csv | 13.3.1, 13.6.0, 8.0.2 | |
-| Connectivity hint | connectivity_plus | 7.3.2 | A hint only; requests still handle failure themselves |
+| Location | geolocator | 14.2.0 | Read only when you tap "Use my location", never in the background |
+| Export and import | share_plus, file_picker, csv | 13.3.1, 13.6.0, 8.0.2 | Share a CSV or a backup; pick a backup to restore |
+| Links | url_launcher | 6.3.3 | Sources, licences and "Show on map" |
+| Files | path_provider, path | 2.1.6, 1.9.1 | |
 | Localisation | flutter_localizations, intl | SDK, 0.20.3 | ARB files, en-GB first |
-| Maps (milestone 4) | flutter_map or maplibre_gl | 8.4.0, 0.28.1 | Needs a tile provider whose terms allow app use |
-| Background jobs (later) | workmanager | 0.10.10 | Periodic taxonomy refresh |
-| Testing | flutter_test, mocktail, alchemist | SDK, 1.0.5, 0.15.0 | Unit, widget and golden tests |
+| Testing | flutter_test | SDK | Unit, widget, accessibility and screenshot (golden) tests, with real fonts loaded |
 | Lints | very_good_analysis | 11.1.0 | Strict static analysis |
 | Fonts | Inter and Inter Tight, bundled (SIL Open Font Licence) | n/a | Bundled rather than fetched at runtime, for offline use and privacy |
 
+Planned, for when their features arrive:
+
+| Purpose | Package | Notes |
+|---|---|---|
+| Your photos | image_picker | Camera or photo library |
+| Maps (milestone 4) | flutter_map or maplibre_gl | Needs a tile provider whose terms allow app use |
+| Background refresh | workmanager | For now the weekly taxonomy check runs when the app opens or comes back to the front |
+
+Left out: connectivity_plus, because a failed request is the only reliable sign of being offline, and alchemist and mocktail, because flutter_test's golden files and hand-written fakes cover the tests.
+
 ## Tooling
 
-- Pin the Flutter version in the repo (for example `.fvmrc` with FVM) so CI and every machine match.
-- **GitHub Actions:** a Linux job runs formatting, analysis and unit, widget and golden tests on every push. A macOS job builds iOS on `main`.
-- Code generation runs with `dart run build_runner build`.
-- **Cloud sessions:** to build and test here, the Flutter SDK has to be installable. That was blocked in this planning session, so it needs your permission or an environment setup script. There is no device emulator here, so on-device testing happens on your phone.
+- The Flutter version (3.50.2) is pinned in the CI workflow and the README, so CI and every machine match.
+- **GitHub Actions** (`.github/workflows/ci.yml`): every push and pull request gets a formatting check, analysis, a check that generated code is up to date, and the unit, widget and screenshot tests on Linux. On the default branch, or when run by hand, it also builds Android on Linux and an unsigned iOS app on macOS.
+- Code generation runs with `dart run build_runner build`, then `dart format`, as the repository is formatted at 100 columns.
+- **Cloud sessions:** the Flutter SDK is installed in the session for building and testing. There is no device emulator, so on-device testing happens on your phone.

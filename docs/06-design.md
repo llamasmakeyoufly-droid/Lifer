@@ -8,35 +8,35 @@
 2. **Science-correct.** Label the rank at every level, and show renames and synonyms instead of hiding them.
 3. **Colour is a hint.** Every coloured mark also has a label or icon, and all text meets WCAG AA.
 4. **Offline is normal.** Saving never waits for a signal, and sync state is stated calmly.
-5. **Thumb-sized.** Touch targets are 44 pt or larger, with one primary action per screen.
+5. **Thumb-sized.** Touch targets are 48 dp or larger (Android's minimum, and above iOS's 44 pt), with one primary action per screen.
 
 ## Navigation
 
 - **Tab bar:** Life list · Tree · **＋ Add** (centre button) · Nearby · Profile. Nearby arrives with local packs in milestone 2 and stays hidden until then.
 - **Pushed screens:** species page, tree levels, sighting detail and edit, taxonomy updates, settings pages.
 - **Modal flow:** Add sighting = find the species → log the details.
-- **Deep links:** `lifer://taxon/{id}` and `lifer://sighting/{id}`.
+- **Deep links:** `lifer://taxon/{id}` and `lifer://sighting/{id}`. Inside the app these are already the routes `/taxon/{id}` and `/sighting/{id}`; the `lifer://` scheme is not registered with iOS or Android yet.
 
 ## Screens in v1
 
-| Screen | Purpose | In mockups |
-|---|---|---|
-| Life list (home) | Total, lifers this year, kingdom bar, top groups, recent sightings | Yes |
-| Tree browser | Walk the hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes |
-| Species page | Credited hero photo, names and authority, status chips, your sightings, classification with your count at each level, Wikipedia summary, cross-reference IDs | Yes |
-| Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes |
-| Add 2 · log the sighting | Lifer banner; when, where, how many; how you detected it (seen / heard only / signs / other); notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) |
-| Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board |
-| Sighting detail and edit | Edit everything; delete with undo | To design |
-| Taxonomy updates | Swap notices; split chooser with candidate photos | To design |
-| Settings | Region and names, what counts, export and import, cache size, sources and credits, about | To design |
-| First run | Choose region (for names and ranking); explain location use (only when logging) | To design |
+| Screen | Purpose | In mockups | Built in milestone 1 |
+|---|---|---|---|
+| Life list (home) | Total, lifers this year, kingdom bar, top groups, recent sightings | Yes | Yes |
+| Tree browser | Walk the hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
+| Species page | Credited hero photo, names and authority, status chips, your sightings, classification with your count at each level, Wikipedia summary, cross-reference IDs | Yes | Yes |
+| Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes, except "Near you", which needs the local packs of milestone 2 |
+| Add 2 · log the sighting | Lifer banner; when, where, how many; how you detected it (seen / heard only / signs / other); notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
+| Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board | Partly: filter by group or name; sort by newest or oldest lifer, A–Z or most seen; list or grid. Year and evidence filters and taxonomic order are still to come |
+| Sighting detail and edit | Edit everything; delete with undo | No, designed in the app | Yes |
+| Taxonomy updates | Swap notices; split chooser with candidate photos | No, designed in the app | Yes. A split doesn't yet suggest the species recorded nearest each sighting |
+| Settings | Region and names, what counts, export and import, cache size, sources and credits, about | No, designed in the app | Yes, as the Profile tab, without cache size |
+| First run | Choose region (for names and ranking); explain location use (only when logging) | To design | Not yet. The region starts as the UK and is changed in Profile, and location is asked for only when you tap "Use my location" |
 
 ## Interaction details
 
 - **The lifer moment:** an amber banner on the save screen ("New lifer — this will be species #249"), a light haptic, and a LIFER badge in lists. It is celebratory but calm, and respects reduced motion.
 - **Names:** the common name comes first, with the scientific name always visible beneath it. A setting puts scientific names first. **Italicise genus and below only**; family and higher ranks stay upright.
-- **Unidentified sightings** appear with a "Needs ID" marker and a shortcut to identify them.
+- **Unidentified sightings** appear with a "To identify" badge and a shortcut to identify them.
 - **Offline:** search shows "Showing saved species only" and offers save-as-unidentified. Nothing else changes.
 - **Totals** show "seen of total" against the reference taxonomy. Percentages appear only where they are meaningful.
 - **Ranks:** the species page lists the main ranks from kingdom to species, with intermediate ranks (subphylum, superfamily…) behind "Show all levels".
@@ -90,7 +90,7 @@ All sizes scale with the system text size, up to 200%.
 
 ### Spacing, shape and depth
 
-- **Spacing:** a 4-point scale of 4, 8, 12, 16, 20, 24, 32 and 56. Screen margins are 20, and minimum touch targets 44.
+- **Spacing:** a 4-point scale of 4, 8, 12, 16, 20, 24, 32 and 56. Screen margins are 20, and minimum touch targets 48.
 - **Radii:** 10 for small chips, 12 for thumbnails and inputs, 14 for tiles, 18 for cards, 24 for sheets, and fully rounded pills and buttons.
 - **Depth:** flat. Surfaces are separated by tone (ground against surface), not shadows.
 - **Icons:** rounded strokes, about 2 px at 24 px. UI icons come from Material Symbols. A custom set of taxon-group icons is drafted on the board and will be refined into SVG assets.
@@ -101,9 +101,10 @@ All sizes scale with the system text size, up to 200%.
 - AA contrast for all text (ratios above).
 - Text at 200% still works: rows grow and names wrap, and scientific names are never truncated.
 - Screen readers read each row as one item, e.g. "Eurasian Blackbird, *Turdus merula*, seen today in Garden, lifer". Photos read "Photo of Eurasian Blackbird by Luiz Lapa, CC BY".
-- Touch targets are 44 pt or larger, and every icon-only button has a label.
+- Touch targets are 48 dp or larger, and every icon-only button has a label.
+- Every screen is checked in CI against Flutter's tap-target, label and text-contrast guidelines.
 - Reduced motion is respected, and dark mode is supported.
 
 ## Localisation
 
-British English first. All UI strings live in ARB files (Flutter `gen-l10n`), and dates use `intl`. Species names come from iNaturalist by locale and region. Units (km or miles) follow the system setting, overridable in Settings.
+British English first. UI strings belong in ARB files (Flutter `gen-l10n`), and dates use `intl`. So far only the app shell's strings are there: milestone 1's screen text is still written inline in Dart, and moves to ARB files before a second language is added. Species names come from iNaturalist by locale and region. Units (km or miles) follow the system setting, overridable in Settings.

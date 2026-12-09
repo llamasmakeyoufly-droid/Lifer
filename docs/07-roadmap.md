@@ -15,6 +15,8 @@ The species catalogue comes first, as agreed. Each milestone ends with something
 
 **Done when:** the app builds for Android and iOS in CI and opens to the tab shell, with analysis and tests green.
 
+**Status (December 2026):** built. The CI workflow (`.github/workflows/ci.yml`) checks formatting, analysis and tests on every push, and builds Android and unsigned iOS apps on the default branch. Its first run is also the first real Android and iOS build: there is no Mac on this project, and the cloud session has no Android SDK.
+
 ## Milestone 1 · Species catalogue (the core)
 
 Build in this order, so each step is usable on its own:
@@ -37,6 +39,27 @@ Build in this order, so each step is usable on its own:
 - Rate-limiter tests prove the app stays at or under 60 iNaturalist requests per minute.
 - Golden tests cover every screen in light and dark at text scale 1.0 and 2.0, and every interactive element has a screen-reader label.
 - Exporting and re-importing a backup preserves all data.
+
+**Status (December 2026):** all eight steps are built.
+
+| Acceptance criterion | Status |
+|---|---|
+| Logged in aeroplane mode, shown at once | Met. Saving never waits for the network; tests cover saving offline and the list updating as you add sightings |
+| Local search under 100 ms with 10,000 names | Not measured yet: it needs a mid-range phone |
+| Counts match the fixtures | Met, including subspecies roll-up, genus-level and captive sightings, heard-only and hybrids |
+| Licensed and credited photos | Met. Photos with other licences are dropped before display |
+| Swap and split logic from the wren fixtures | Met, in the repository tests and on the Taxonomy updates screen |
+| At most 60 iNaturalist requests a minute | Met |
+| Screenshots of every screen; labels | Partly. 12 screens have screenshot tests in light mode at text scale 1.0, and 14 are checked for labels, tap targets and contrast. Dark mode and 2× text are still to add |
+| Backup round trip | Met: a backup restores sightings, taxa and settings into an empty database, and importing twice adds nothing |
+
+**Left from milestone 1's designs**
+- A split suggests the species recorded nearest each sighting ([data model](05-data-model.md)); for now you choose each one yourself.
+- Full list: year and evidence filters, and taxonomic order.
+- Your own photos on a sighting.
+- A first-run screen to choose your region (it starts as the UK, and is changed in Profile).
+- Moving screen text into ARB files, before a second language.
+- Registering the `lifer://` deep-link scheme, and showing the photo cache size in Settings.
 
 **Then:** internal testing on TestFlight and Google Play.
 
