@@ -11,7 +11,7 @@ import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/search_ranking.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
-import 'package:lifer/features/sighting/sighting_row.dart';
+import 'package:lifer/features/sighting/sighting_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Sort {
@@ -150,7 +150,7 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
                             children: [
                               for (var i = 0; i < unidentified.length; i++) ...[
                                 if (i > 0) const Divider(indent: 76),
-                                SightingRow(item: unidentified[i], ordinal: null),
+                                SightingTile(item: unidentified[i], ordinal: null),
                               ],
                             ],
                           ),

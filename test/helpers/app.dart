@@ -19,9 +19,10 @@ void testApp(
   Future<void> Function(TestApp app) body, {
   String location = '/',
   Future<void> Function(LiferDatabase db)? seed,
+  double pixelRatio = 3,
 }) {
   testWidgets(description, (tester) async {
-    final app = await TestApp.start(tester, location: location, seed: seed);
+    final app = await TestApp.start(tester, location: location, seed: seed, pixelRatio: pixelRatio);
     await body(app);
     // Inside the test, while fake time still runs: a failed test skips this,
     // and leaves the database for the garbage collector.
@@ -29,15 +30,19 @@ void testApp(
   });
 }
 
-/// The whole app on a phone-sized screen, with an in-memory database and
-/// the network answered from the recorded fixtures.
+/// The whole app on a phone-sized screen, with an in-memory database, the
+/// network answered from the recorded fixtures and the clock stopped at noon
+/// on 9 December 2026.
 class TestApp {
-  new _(this.tester, this.container, this.db, this.adapter);
+  new _(this.tester, this.container, this.db, this.adapter, this.clock);
 
   final WidgetTester tester;
   final ProviderContainer container;
   final LiferDatabase db;
   final FakeAdapter adapter;
+
+  /// What the app thinks the time is. Move it with [FakeClock.now].
+  final FakeClock clock;
 
   GoRouter get router => container.read(routerProvider);
 
@@ -46,19 +51,22 @@ class TestApp {
     String location = '/',
     Future<void> Function(LiferDatabase db)? seed,
     List<String> fixtures = allFixtures,
+    double pixelRatio = 3,
   }) async {
     // An iPhone 15: 393 × 852 points.
     tester.view
-      ..physicalSize = const Size(1179, 2556)
-      ..devicePixelRatio = 3;
+      ..physicalSize = const Size(393, 852) * pixelRatio
+      ..devicePixelRatio = pixelRatio;
     addTearDown(tester.view.reset);
 
     final db = memoryDatabase();
     if (seed != null) await seed(db);
 
     final adapter = FakeAdapter.fixtures(fixtures);
+    final clock = FakeClock(DateTime(2026, 12, 9, 12));
     final container = ProviderContainer(
       overrides: [
+        clockProvider.overrideWithValue(clock.call),
         databaseProvider.overrideWithValue(db),
         httpClientProvider.overrideWithValue(fakeDio(adapter)),
         networkPhotosProvider.overrideWithValue(false),
@@ -71,7 +79,7 @@ class TestApp {
     );
     if (location != '/') container.read(routerProvider).go(location);
     await tester.pumpAndSettle();
-    return TestApp._(tester, container, db, adapter);
+    return TestApp._(tester, container, db, adapter, clock);
   }
 
   /// Unmounts the app, disposes its providers and closes the database.

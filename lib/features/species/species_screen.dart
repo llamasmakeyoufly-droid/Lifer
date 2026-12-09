@@ -77,20 +77,26 @@ class _SpeciesPage extends ConsumerWidget {
     final id = taxon.id;
     final photos = ref.watch(taxonPhotosProvider(id)).value ?? const [];
     final sightings = ref.watch(taxonSightingsProvider(id)).value ?? const [];
+    final heroHeight = 280 + MediaQuery.paddingOf(context).top * 0.5;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
+          // One sliver, so that the title sheet can overlap the photo and
+          // paint over it: a scroll view paints earlier slivers on top.
           SliverToBoxAdapter(
-            child: _Hero(taxon: taxon, photos: photos),
-          ),
-          SliverToBoxAdapter(
-            child: Transform.translate(
-              offset: const Offset(0, -Radii.sheet),
-              child: _TitleSheet(taxon: taxon, sightingCount: sightings.length),
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                _Hero(taxon: taxon, photos: photos, height: heroHeight),
+                Padding(
+                  padding: EdgeInsets.only(top: heroHeight - Radii.sheet),
+                  child: _TitleSheet(taxon: taxon, sightingCount: sightings.length),
+                ),
+              ],
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, Insets.xl),
+            padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.xl),
             sliver: SliverList.list(
               children: [
                 if (!taxon.isActive) ...[
@@ -113,10 +119,13 @@ class _SpeciesPage extends ConsumerWidget {
 }
 
 class _Hero extends StatefulWidget {
-  const new({required this.taxon, required this.photos});
+  const new({required this.taxon, required this.photos, required this.height});
 
   final TaxonRow taxon;
   final List<TaxonPhotoRow> photos;
+
+  /// Including the strip at the bottom that the title sheet covers.
+  final double height;
 
   @override
   State<_Hero> createState() => _HeroState();
@@ -130,10 +139,9 @@ class _HeroState extends State<_Hero> {
     final colors = context.colors;
     final photos = widget.photos;
     final topInset = MediaQuery.paddingOf(context).top;
-    final height = 280 + topInset * 0.5;
     final current = photos.isEmpty ? null : photos[_page.clamp(0, photos.length - 1)];
     return SizedBox(
-      height: height,
+      height: widget.height,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -468,17 +476,17 @@ class _InactiveNotice extends ConsumerWidget {
   }
 }
 
-class _YourSightings extends StatefulWidget {
+class _YourSightings extends ConsumerStatefulWidget {
   const new({required this.taxon, required this.sightings});
 
   final TaxonRow taxon;
   final List<SightingWithTaxon> sightings;
 
   @override
-  State<_YourSightings> createState() => _YourSightingsState();
+  ConsumerState<_YourSightings> createState() => _YourSightingsState();
 }
 
-class _YourSightingsState extends State<_YourSightings> {
+class _YourSightingsState extends ConsumerState<_YourSightings> {
   static const _collapsed = 5;
   bool _showAll = false;
 
@@ -492,6 +500,9 @@ class _YourSightingsState extends State<_YourSightings> {
     final newest = sightings.isEmpty ? null : sightings.first.sighting;
     final latestNote = sightings.map((s) => s.sighting.notes).whereType<String>().firstOrNull;
     final shown = _showAll ? sightings : sightings.take(_collapsed).toList();
+    final today = ref.watch(clockProvider)();
+    String day(SightingRow s) =>
+        Format.shortDate(s.observedLocal, precision: s.precision, now: today);
 
     return SurfaceCard(
       child: Column(
@@ -530,9 +541,9 @@ class _YourSightingsState extends State<_YourSightings> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Stat(label: 'First seen', value: Format.date(oldest!.observedLocal)),
+                  _Stat(label: 'First seen', value: day(oldest!)),
                   const SizedBox(width: Insets.xs),
-                  _Stat(label: 'Last seen', value: Format.shortDate(newest!.observedLocal)),
+                  _Stat(label: 'Last seen', value: day(newest!)),
                   const SizedBox(width: Insets.xs),
                   _Stat(label: 'Places', value: '${places.length}'),
                 ],
@@ -544,7 +555,11 @@ class _YourSightingsState extends State<_YourSightings> {
             ],
             const SizedBox(height: Insets.xs),
             for (final item in shown)
-              _SightingLine(item: item, showName: !widget.taxon.isSpeciesOrBelow),
+              _SightingLine(
+                item: item,
+                date: day(item.sighting),
+                showName: !widget.taxon.isSpeciesOrBelow,
+              ),
             if (sightings.length > _collapsed)
               TextButton(
                 onPressed: () => setState(() => _showAll = !_showAll),
@@ -589,9 +604,10 @@ class _Stat extends StatelessWidget {
 }
 
 class _SightingLine extends StatelessWidget {
-  const new({required this.item, required this.showName});
+  const new({required this.item, required this.date, required this.showName});
 
   final SightingWithTaxon item;
+  final String date;
   final bool showName;
 
   @override
@@ -616,10 +632,7 @@ class _SightingLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    Format.shortDate(s.observedLocal, precision: s.precision),
-                    style: context.textStyles.titleSmall,
-                  ),
+                  Text(date, style: context.textStyles.titleSmall),
                   if (details.isNotEmpty)
                     Text(
                       details,
@@ -835,7 +848,13 @@ class _Sources extends ConsumerWidget {
     final colors = context.colors;
     final ids = ref.watch(taxonExternalIdsProvider(taxon.id)).value ?? const [];
     final col = ids.where((e) => e.system == 'col').firstOrNull;
-    final checked = taxon.detailsFetchedAt ?? taxon.fetchedAt;
+    final checkedOn = Format.shortDate(
+      DateTime.fromMillisecondsSinceEpoch(taxon.detailsFetchedAt ?? taxon.fetchedAt),
+      now: ref.watch(clockProvider)(),
+    );
+    final checked = checkedOn == 'Today' || checkedOn == 'Yesterday'
+        ? checkedOn.toLowerCase()
+        : 'on $checkedOn';
     final colNote = col == null
         ? null
         : col.value.isEmpty
@@ -850,10 +869,7 @@ class _Sources extends ConsumerWidget {
           Semantics(header: true, child: Text('Names & sources', style: text.titleLarge)),
           const SizedBox(height: Insets.xs),
           Text(
-            [
-              'Reference taxonomy: iNaturalist, checked ${Format.shortDate(DateTime.fromMillisecondsSinceEpoch(checked)).toLowerCase()}.',
-              ?colNote,
-            ].join(' '),
+            ['Reference taxonomy: iNaturalist, checked $checked.', ?colNote].join(' '),
             style: text.bodySmall?.copyWith(color: colors.ink2, height: 19 / 13),
           ),
           const SizedBox(height: Insets.xs),

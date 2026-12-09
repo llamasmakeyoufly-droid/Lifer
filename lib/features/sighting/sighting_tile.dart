@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
+import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
@@ -11,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One sighting in a list: photo, names, a LIFER badge for the first of its
 /// species, then when, where and how many times you have seen it.
-class SightingRow extends StatelessWidget {
+class SightingTile extends ConsumerWidget {
   const new({required this.item, required this.ordinal, super.key, this.onTap});
 
   final SightingWithTaxon item;
@@ -21,13 +23,17 @@ class SightingRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final sighting = item.sighting;
     final taxon = item.taxon;
     final text = context.textStyles;
     final colors = context.colors;
     final meta = [
-      Format.shortDate(sighting.observedLocal, precision: sighting.precision),
+      Format.shortDate(
+        sighting.observedLocal,
+        precision: sighting.precision,
+        now: ref.watch(clockProvider)(),
+      ),
       ?sighting.placeLabel,
       if (sighting.evidenceKind == Evidence.heard) 'Heard',
       if (!sighting.isWild) 'Captive',
@@ -49,17 +55,17 @@ class SightingRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (taxon == null)
-                    Row(
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            sighting.recordedName,
-                            style: text.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          sighting.recordedName,
+                          style: text.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(width: 6),
                         const LiferBadge('TO IDENTIFY'),
                       ],
                     )

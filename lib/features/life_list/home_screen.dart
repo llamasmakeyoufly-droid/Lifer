@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
+import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
@@ -9,7 +10,7 @@ import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/domain/kingdom.dart';
 import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
-import 'package:lifer/features/sighting/sighting_row.dart';
+import 'package:lifer/features/sighting/sighting_tile.dart';
 import 'package:lifer/features/taxonomy_updates/taxonomy_updates_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Insets.sm),
             ],
-            _SummaryCard(summary: summary),
+            _SummaryCard(summary: summary, year: ref.watch(clockProvider)().year),
             if (summary.total == 0 && recent.isEmpty) ...[
               const SizedBox(height: Insets.md),
               SurfaceCard(
@@ -90,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     for (var i = 0; i < recent.length; i++) ...[
                       if (i > 0) const Divider(indent: 76),
-                      SightingRow(item: recent[i], ordinal: ordinals[recent[i].sighting.id]),
+                      SightingTile(item: recent[i], ordinal: ordinals[recent[i].sighting.id]),
                     ],
                   ],
                 ),
@@ -149,9 +150,12 @@ class _Header extends StatelessWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const new({required this.summary});
+  const new({required this.summary, required this.year});
 
   final LifeListSummary summary;
+
+  /// The year that [LifeListSummary.thisYear] counts.
+  final int year;
 
   @override
   Widget build(BuildContext context) {
@@ -182,33 +186,34 @@ class _SummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (summary.thisYear > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: colors.amberSoft,
-                        borderRadius: BorderRadius.circular(999),
+              if (summary.total > 0)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (summary.thisYear > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: colors.amberSoft,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '+${Format.count(summary.thisYear)} ${summary.thisYear == 1 ? 'lifer' : 'lifers'} in $year',
+                          style: text.labelMedium?.copyWith(color: colors.amber),
+                        ),
                       ),
-                      child: Text(
-                        '+${Format.count(summary.thisYear)} ${summary.thisYear == 1 ? 'lifer' : 'lifers'} in ${DateTime.now().year}',
-                        style: text.labelMedium?.copyWith(color: colors.amber),
-                      ),
+                    const SizedBox(height: Insets.xs),
+                    Text(
+                      '${_plural(summary.orders, 'order')} · ${_plural(summary.families, 'family', 'families')}',
+                      style: text.labelSmall?.copyWith(color: colors.ink3),
                     ),
-                  const SizedBox(height: Insets.xs),
-                  Text(
-                    '${_plural(summary.orders, 'order')} · ${_plural(summary.families, 'family', 'families')}',
-                    style: text.labelSmall?.copyWith(color: colors.ink3),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
-          const SizedBox(height: 14),
-          KingdomBar(counts: summary.kingdoms),
           if (kingdoms.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            KingdomBar(counts: summary.kingdoms),
             const SizedBox(height: 14),
             LayoutBuilder(
               builder: (context, constraints) {

@@ -1,0 +1,5 @@
+tags:
+  # Screenshots of whole screens, in test/goldens. They are rendered on Linux,
+  # as CI is. Text renders a little differently on macOS and Windows, so skip
+  # them there with --exclude-tags golden.
+  golden:

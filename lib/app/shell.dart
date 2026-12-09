@@ -49,28 +49,33 @@ class LiferTabBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+          // The add button stays in the centre, with the tabs shared out on
+          // either side of it. Nearby joins the right-hand side later.
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _TabButton(
-                icon: Icons.checklist_rounded,
-                label: l10n.tabLifeList,
-                selected: currentIndex == 0,
-                onTap: () => onTab(0),
-              ),
-              _TabButton(
-                icon: Icons.account_tree_rounded,
-                label: l10n.tabTree,
-                selected: currentIndex == 1,
-                onTap: () => onTab(1),
-              ),
+              _half([
+                _TabButton(
+                  icon: Icons.checklist_rounded,
+                  label: l10n.tabLifeList,
+                  selected: currentIndex == 0,
+                  onTap: () => onTab(0),
+                ),
+                _TabButton(
+                  icon: Icons.account_tree_rounded,
+                  label: l10n.tabTree,
+                  selected: currentIndex == 1,
+                  onTap: () => onTab(1),
+                ),
+              ]),
               _AddButton(label: l10n.addSighting, onTap: onAdd),
-              _TabButton(
-                icon: Icons.person_rounded,
-                label: l10n.tabProfile,
-                selected: currentIndex == 2,
-                onTap: () => onTab(2),
-              ),
+              _half([
+                _TabButton(
+                  icon: Icons.person_rounded,
+                  label: l10n.tabProfile,
+                  selected: currentIndex == 2,
+                  onTap: () => onTab(2),
+                ),
+              ]),
             ],
           ),
         ),
@@ -78,6 +83,15 @@ class LiferTabBar extends StatelessWidget {
     );
   }
 }
+
+/// One side of the tab bar: its tabs spaced evenly, each narrowing if the
+/// screen is small.
+Widget _half(List<Widget> tabs) => Expanded(
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    children: [for (final tab in tabs) Flexible(child: tab)],
+  ),
+);
 
 class _TabButton extends StatelessWidget {
   const new({required this.icon, required this.label, required this.selected, required this.onTap});

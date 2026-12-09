@@ -98,12 +98,13 @@ class TaxonNameText extends ConsumerWidget {
         if (trailing == null)
           primary
         else
-          Row(
-            children: [
-              Flexible(child: primary),
-              const SizedBox(width: 6),
-              trailing!,
-            ],
+          // The badge follows the name, or goes under it when there's no room,
+          // so that it never cuts the name short.
+          Wrap(
+            spacing: 6,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [primary, trailing!],
           ),
         if (names.secondary != null || showRank)
           Text.rich(

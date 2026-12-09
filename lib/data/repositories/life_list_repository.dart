@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:lifer/core/clock.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/domain/kingdom.dart';
 import 'package:lifer/domain/settings.dart';
@@ -110,7 +111,7 @@ class LifeListRepository {
         .map((rows) => {for (final row in rows) row.sightingId: row.ordinal});
   }
 
-  Stream<LifeListSummary> watchSummary(CountingRules rules, {DateTime Function()? now}) {
+  Stream<LifeListSummary> watchSummary(CountingRules rules, {Now? now}) {
     final clock = now ?? DateTime.now;
     return watchEntries(rules).asyncMap((entries) async {
       final seen = await _seen(rules).get();

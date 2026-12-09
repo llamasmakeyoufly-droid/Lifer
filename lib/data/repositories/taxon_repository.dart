@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:lifer/core/http/rate_limiter.dart';
+import 'package:lifer/core/clock.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/sources/gbif/gbif_client.dart';
 import 'package:lifer/data/sources/inaturalist/inat_client.dart';

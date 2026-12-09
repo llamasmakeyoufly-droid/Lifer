@@ -10,7 +10,9 @@ final lifeListProvider = StreamProvider<List<LifeListEntry>>(
 
 /// The numbers on the home screen.
 final lifeListSummaryProvider = StreamProvider<LifeListSummary>(
-  (ref) => ref.watch(lifeListRepositoryProvider).watchSummary(ref.watch(countingRulesProvider)),
+  (ref) => ref
+      .watch(lifeListRepositoryProvider)
+      .watchSummary(ref.watch(countingRulesProvider), now: ref.watch(clockProvider)),
 );
 
 /// Species seen beneath each taxon, for the tree and the species page.

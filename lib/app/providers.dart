@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifer/core/clock.dart';
 import 'package:lifer/core/config.dart';
 import 'package:lifer/core/http/http_client.dart';
 import 'package:lifer/core/http/rate_limiter.dart';
@@ -17,6 +18,10 @@ import 'package:lifer/data/sources/inaturalist/inat_client.dart';
 import 'package:lifer/domain/settings.dart';
 
 // ------------------------------------------------------------ infrastructure
+
+/// The time now. Tests fix it, so that "Today" and "lifers this year" don't
+/// depend on when they run.
+final clockProvider = Provider<Now>((ref) => DateTime.now);
 
 /// The on-device database. Tests override this with an in-memory one.
 final databaseProvider = Provider<LiferDatabase>((ref) {
@@ -57,11 +62,12 @@ final taxonRepositoryProvider = Provider<TaxonRepository>(
     ref.watch(databaseProvider),
     ref.watch(inatClientProvider),
     ref.watch(gbifClientProvider),
+    now: ref.watch(clockProvider),
   ),
 );
 
 final sightingRepositoryProvider = Provider<SightingRepository>(
-  (ref) => SightingRepository(ref.watch(databaseProvider)),
+  (ref) => SightingRepository(ref.watch(databaseProvider), now: ref.watch(clockProvider)),
 );
 
 final lifeListRepositoryProvider = Provider<LifeListRepository>(
@@ -86,11 +92,12 @@ final taxonomyRefresherProvider = Provider<TaxonomyRefresher>(
     ref.watch(taxonRepositoryProvider),
     ref.watch(sightingRepositoryProvider),
     ref.watch(settingsRepositoryProvider),
+    now: ref.watch(clockProvider),
   ),
 );
 
 final backupServiceProvider = Provider<BackupService>(
-  (ref) => BackupService(ref.watch(databaseProvider)),
+  (ref) => BackupService(ref.watch(databaseProvider), now: ref.watch(clockProvider)),
 );
 
 // ------------------------------------------------------------------ settings

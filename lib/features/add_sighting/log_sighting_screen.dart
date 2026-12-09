@@ -52,7 +52,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
   final _notes = TextEditingController();
   String? _taxonId;
   String? _unidentifiedName;
-  DateTime _observedAt = DateTime.now();
+  late DateTime _observedAt;
   DatePrecision _precision = DatePrecision.minute;
   ({double latitude, double longitude, double? accuracy})? _location;
   bool _locating = false;
@@ -64,11 +64,14 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
 
   bool get _editing => widget.sightingId != null;
 
+  DateTime _now() => ref.read(clockProvider)();
+
   @override
   void initState() {
     super.initState();
     _taxonId = widget.taxonId;
     _unidentifiedName = widget.unidentifiedName;
+    _observedAt = _now();
     if (_editing) {
       unawaited(_loadExisting());
     } else {
@@ -114,7 +117,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = _now();
     final date = await showDatePicker(
       context: context,
       initialDate: _observedAt.isAfter(now) ? now : _observedAt,
@@ -399,7 +402,7 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
                     onChanged: (value) => setState(() => _isWild = value),
                     title: const Text('Wild'),
                     subtitle: const Text(
-                      'Turn off for captive or planted ones: zoos, pets, gardens.',
+                      'Turn off for pets, zoo animals and planted or cultivated plants.',
                     ),
                   ),
                   const SizedBox(height: Insets.xs),
@@ -418,13 +421,6 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
               ),
             ),
             const SizedBox(height: Insets.md),
-            FilledButton(
-              onPressed: _saving || (taxon == null && _unidentifiedName == null)
-                  ? null
-                  : () => _save(taxon, check),
-              child: Text(_editing ? 'Save changes' : 'Save sighting'),
-            ),
-            const SizedBox(height: Insets.sm),
             Text(
               "Saved on this phone first. Names and photos refresh when you're online.",
               style: text.labelSmall?.copyWith(color: colors.ink3),
@@ -433,11 +429,30 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
           ],
         ),
       ),
+      // Always in reach: most sightings need nothing but the species.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.sm, Insets.screen, Insets.sm),
+            child: FilledButton(
+              onPressed: _saving || (taxon == null && _unidentifiedName == null)
+                  ? null
+                  : () => _save(taxon, check),
+              child: Text(_editing ? 'Save changes' : 'Save sighting'),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   String _dateLabel() {
-    final day = Format.shortDate(_observedAt, precision: _precision);
+    final day = Format.shortDate(_observedAt, precision: _precision, now: _now());
     return day == 'Today' || day == 'Yesterday' ? day : Format.date(_observedAt);
   }
 

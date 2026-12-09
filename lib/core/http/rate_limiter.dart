@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 
-typedef Now = DateTime Function();
+import 'package:lifer/core/clock.dart';
+
 typedef Sleep = Future<void> Function(Duration duration);
 
 /// Limits for one host: a sustained rate with a small burst allowance, a cap

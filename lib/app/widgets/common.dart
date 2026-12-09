@@ -180,6 +180,8 @@ class KingdomBar extends StatelessWidget {
           child: segments.isEmpty
               ? ColoredBox(color: colors.divider)
               : Row(
+                  // Childless boxes are as small as they're allowed to be.
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < segments.length; i++) ...[
                       if (i > 0) SizedBox(width: 2, child: ColoredBox(color: colors.surface)),
