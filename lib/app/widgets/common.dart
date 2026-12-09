@@ -198,6 +198,49 @@ class KingdomBar extends StatelessWidget {
   }
 }
 
+/// A thin bar for how much of a whole you have, such as species seen out of
+/// a group's total. Decorative: say the numbers in text as well.
+///
+/// Any share above nothing shows at least a dot, so that one species out of
+/// a million still registers.
+class ProgressTrack extends StatelessWidget {
+  const new({required this.value, super.key, this.height = 4});
+
+  /// From 0 to 1.
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(height / 2),
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: ColoredBox(
+            color: colors.divider,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final share = value.clamp(0.0, 1.0) * constraints.maxWidth;
+                return Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: value > 0 ? share.clamp(height, constraints.maxWidth) : 0,
+                    height: height,
+                    child: ColoredBox(color: colors.accent),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A friendly message for an empty or failed screen, with an optional action.
 class MessageView extends StatelessWidget {
   const new({

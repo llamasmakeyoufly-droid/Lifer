@@ -41,11 +41,13 @@ class TaxonRepository {
   }
 
   /// Cached active children of [id].
-  Stream<List<TaxonRow>> watchChildren(String id) =>
-      (_db.select(_db.taxa)
-            ..where((t) => t.parentId.equals(id) & t.isActive.equals(true))
-            ..orderBy([(t) => OrderingTerm.asc(t.scientificName)]))
-          .watch();
+  Stream<List<TaxonRow>> watchChildren(String id) => _children(id).watch();
+
+  Future<List<TaxonRow>> children(String id) => _children(id).get();
+
+  SimpleSelectStatement<Taxa, TaxonRow> _children(String id) => _db.select(_db.taxa)
+    ..where((t) => t.parentId.equals(id) & t.isActive.equals(true))
+    ..orderBy([(t) => OrderingTerm.asc(t.scientificName)]);
 
   Stream<List<TaxonPhotoRow>> watchPhotos(String id) =>
       (_db.select(_db.taxonPhotos)

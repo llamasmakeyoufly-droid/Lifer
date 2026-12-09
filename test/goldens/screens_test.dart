@@ -66,6 +66,8 @@ void main() {
     'log_sighting': (Routes.log(taxonId: 'inat:${blackbird.$1}'), _seed),
     'species': (Routes.taxon('inat:${blackbird.$1}'), _seed),
     'full_list': (Routes.list(), _seed),
+    'tree': (Routes.tree, _seed),
+    'tree_birds': (Routes.treeAt('inat:${aves.$1}'), _seed),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
