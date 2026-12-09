@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/taxonomy_refresher.dart';
@@ -14,6 +15,13 @@ final openReviewCountProvider = StreamProvider<int>(
 final taxonomyChangesProvider = StreamProvider<List<TaxonomyChangeRow>>(
   (ref) => ref.watch(taxonomyRefresherProvider).watchChanges(),
 );
+
+/// Your sightings that point at exactly one taxon, oldest first.
+final StreamProviderFamily<List<SightingRow>, String> sightingsOnTaxonProvider = StreamProvider
+    .autoDispose
+    .family<List<SightingRow>, String>(
+      (ref, taxonId) => ref.watch(sightingRepositoryProvider).watchOnTaxon(taxonId),
+    );
 
 /// When your list was last checked against the reference taxonomy.
 final lastTaxonomyCheckProvider = StreamProvider<DateTime?>(
@@ -48,18 +56,23 @@ class TaxonomySync extends Notifier<TaxonomySyncState> {
     if (due && ref.mounted) await run();
   }
 
-  /// Checks now, asking for names in [names] (your settings by default).
-  Future<void> run({NamePreferences? names}) async {
-    if (state.running) return;
+  /// Checks now, asking for names in [names] (your settings by default),
+  /// and returns how it went. While a check runs, another call returns at
+  /// once with the running state.
+  Future<TaxonomySyncState> run({NamePreferences? names}) async {
+    if (state.running) return state;
     state = const TaxonomySyncState(running: true);
+    TaxonomySyncState outcome;
     try {
       final report = await ref
           .read(taxonomyRefresherProvider)
           .refresh(names: names ?? ref.read(namePreferencesProvider));
-      if (ref.mounted) state = TaxonomySyncState(report: report);
+      outcome = TaxonomySyncState(report: report);
     } on Object catch (error) {
-      if (ref.mounted) state = TaxonomySyncState(error: error);
+      outcome = TaxonomySyncState(error: error);
     }
+    if (ref.mounted) state = outcome;
+    return outcome;
   }
 }
 

@@ -63,7 +63,9 @@ class TestApp {
     addTearDown(tester.view.reset);
 
     final db = memoryDatabase();
-    if (seed != null) await seed(db);
+    // Seeding runs in real time: a seed may call the fake API, and Dio runs
+    // each step of a request on a timer, which fake time never fires.
+    if (seed != null) await tester.runAsync(() => seed(db));
 
     final adapter = FakeAdapter.fixtures(fixtures);
     final clock = FakeClock(DateTime(2026, 12, 9, 12));

@@ -266,6 +266,14 @@ class SightingRepository {
     return query.watch().map((rows) => rows.map(_read).toList());
   }
 
+  /// Sightings that point at exactly [taxonId], oldest first.
+  Stream<List<SightingRow>> watchOnTaxon(String taxonId) {
+    final query = _db.select(_db.sightings)
+      ..where((s) => s.taxonId.equals(taxonId) & s.deletedAt.isNull())
+      ..orderBy([(s) => OrderingTerm.asc(s.observedAt)]);
+    return query.watch();
+  }
+
   /// Sightings still waiting for an identification.
   Stream<List<SightingWithTaxon>> watchUnidentified() {
     final s = _db.sightings;

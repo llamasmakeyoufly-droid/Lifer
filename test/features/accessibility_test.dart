@@ -8,6 +8,7 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 
 import '../helpers/app.dart';
 import '../helpers/tree.dart';
+import '../helpers/wrens.dart';
 
 Future<void> _seed(LiferDatabase db) async {
   await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird', waterMintLineage: 'Water Mint'});
@@ -33,6 +34,7 @@ void main() {
     'sighting, unidentified': (Routes.sighting('s3'), _seed),
     'profile': (Routes.profile, _seed),
     'sources and credits': (Routes.credits, null),
+    'taxonomy updates': (Routes.updates, seedWrensChecked),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {

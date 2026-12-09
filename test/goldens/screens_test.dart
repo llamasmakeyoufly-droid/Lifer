@@ -11,6 +11,7 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 
 import '../helpers/app.dart';
 import '../helpers/tree.dart';
+import '../helpers/wrens.dart';
 
 /// Loads the app's real fonts, so screenshots show text rather than boxes.
 Future<void> loadFonts() async {
@@ -80,6 +81,7 @@ void main() {
     'sighting': (Routes.sighting('s1'), _seed),
     'profile': (Routes.profile, _seed),
     'credits': (Routes.credits, null),
+    'taxonomy_updates': (Routes.updates, seedWrensChecked),
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {

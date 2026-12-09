@@ -112,6 +112,9 @@ class FakeAdapter implements HttpClientAdapter {
   final FakeResponse Function(RequestOptions options) respond;
   final requests = <RequestOptions>[];
 
+  /// When true, every request fails as if the phone had no connection.
+  bool offline = false;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -119,6 +122,9 @@ class FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    if (offline) {
+      throw DioException.connectionError(requestOptions: options, reason: 'Offline (test)');
+    }
     final response = respond(options);
     return ResponseBody.fromString(
       jsonEncode(response.body),
