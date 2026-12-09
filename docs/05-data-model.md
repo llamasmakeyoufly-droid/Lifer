@@ -117,7 +117,7 @@ CREATE TABLE sightings (
   place_id             TEXT REFERENCES places(id),
   place_label          TEXT,                  -- 'Garden'
   count                INTEGER,               -- NULL = not counted
-  evidence             TEXT NOT NULL DEFAULT 'seen', -- 'seen' | 'heard' | 'photo' | 'other'
+  evidence             TEXT NOT NULL DEFAULT 'seen', -- how you detected it: 'seen' | 'heard' | 'sign' | 'other'
   is_wild              INTEGER NOT NULL DEFAULT 1,   -- 0 = captive or cultivated
   notes                TEXT,
   created_at           INTEGER NOT NULL,

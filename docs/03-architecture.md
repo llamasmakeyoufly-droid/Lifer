@@ -68,7 +68,7 @@ When a taxon joins your life list, resolve its Catalogue of Life ID with GBIF `v
 
 ## Networking
 
-- **User-Agent** on every request: `Lifer/<version> (<platform>; +<contact URL or email>)`. Wikimedia allows 10 requests/min for unidentified clients and 200/min for identified ones. Testing hit HTTP 429 without one.
+- **User-Agent** on every request: `Lifer/<version> (<platform>; com.foundry.lifer; <contact email>)`. The contact is passed in at build time from a git-ignored file (`--dart-define-from-file=config/contact.json`) or a CI secret, so it is never committed to the public repository. Wikimedia allows 10 requests/min for unidentified clients and 200/min for identified ones. Testing hit HTTP 429 without one.
 - **Per-host limits** (token buckets):
   - iNaturalist: at most 1 request/s sustained (they ask for 60/min or lower and under 10,000/day), plus a daily safety cap per device;
   - Wikimedia: at most 3 concurrent and 2 requests/s;

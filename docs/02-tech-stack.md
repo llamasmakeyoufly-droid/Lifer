@@ -1,8 +1,8 @@
 # 2 · Tech stack
 
-## Recommendation
+## Decision
 
-Use **Flutter 3.50 with Dart 3.14** (the current stable release, 5 December 2026), with one codebase for iOS and Android.
+**Flutter 3.50 with Dart 3.14** (the stable release of 5 December 2026), with one codebase for iOS and Android. Agreed on 9 December 2026.
 
 ## What Lifer needs from its stack
 
@@ -38,12 +38,12 @@ Use **Flutter 3.50 with Dart 3.14** (the current stable release, 5 December 2026
 
 ## Trade-offs we accept
 
-- **iOS builds need macOS.** Use your Mac if you have one. Otherwise a macOS CI runner (GitHub Actions or Codemagic) builds the app and uploads it to TestFlight.
+- **iOS builds need macOS.** There is no Mac on this project, so a GitHub Actions macOS runner builds the iOS app. Uploading to TestFlight will also need an Apple Developer account and code signing set up in CI.
 - **Store accounts are needed whatever the framework:** the Apple Developer Program (US$99 a year; local pricing varies) and Google Play (a one-off US$25).
 - **No built-in over-the-air updates.** Fixes ship as store releases. Shorebird can add code push later if we need it.
 - **Dart is less widely known than TypeScript**, though it is easy to pick up from Python, Java, C# or JavaScript.
 
-> **If you already know React and TypeScript well**, React Native with Expo is a reasonable alternative. Everything in the other docs still applies; only the package names change. The choice is yours (see the [open questions](07-roadmap.md#open-questions)).
+> React Native with Expo was the runner-up. See the [decisions](07-roadmap.md#decisions).
 
 ## Proposed packages (versions as of 9 Dec 2026)
 

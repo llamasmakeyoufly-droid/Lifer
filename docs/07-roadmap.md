@@ -53,16 +53,23 @@ Build in this order, so each step is usable on its own:
 
 **Public 1.0** comes after milestone 2, because offline search is central to using the app in the field.
 
-## Open questions
+## Decisions
 
-Each has my recommendation; the call is yours.
+Answered on 9 December 2026:
 
-1. **Framework:** Flutter (recommended) or React Native with Expo? Tell me which languages you already know.
-2. **Do you have a Mac?** If not, iOS builds and TestFlight uploads run on a macOS CI runner.
-3. **Free, paid or donations?** A commercial app may only show CC0, CC BY and CC BY-SA photos, and should ask iNaturalist first, because its terms do not clearly allow commercial use of the API. *Recommendation: free and non-commercial for now.*
-4. **Default region and language for names:** UK and en-GB? (Changeable in Settings.)
-5. **Counting rules:** heard-only (*recommend: counts, but marked*), captive or cultivated (*recommend: excluded*), hybrids (*recommend: not counted*).
-6. **Accounts:** local-only with export in v1, and sync later? *(Recommended.)*
-7. **API contact:** API providers want a contact in the app's User-Agent; Wikimedia applies strict limits without one. A public project URL or an email: your choice.
-8. **App identifiers:** a bundle / application ID on a reverse domain you control (e.g. `com.yourname.lifer`). Also check that the name "Lifer" is available in both stores before launch.
-9. **Building in cloud sessions:** allow installing the Flutter SDK in these sessions, or add it to the environment's setup script, so I can build and run tests here. It was blocked during planning.
+| # | Question | Decision |
+|---|---|---|
+| 1 | Framework | **Flutter** |
+| 2 | A Mac for iOS builds | **No Mac.** iOS builds run on a GitHub Actions macOS runner. TestFlight uploads will also need an Apple Developer account (US$99 a year) and code signing set up in CI. |
+| 3 | Free, paid or donations | **Free and non-commercial.** Photos licensed CC0, CC BY, CC BY-SA, CC BY-NC and CC BY-NC-SA can be shown; "no derivatives" licences cannot, because thumbnails are cropped. If Lifer ever earns money, the NC photos must go and iNaturalist should be asked first. |
+| 4 | Default region and language | **UK and British English**, changeable in Settings |
+| 5 | Counting rules | **You choose how you detected each sighting:** seen, heard only, signs (tracks, feathers, droppings…) or other. All count by default, and Settings can leave out heard-only sightings. Captive or cultivated sightings are excluded and hybrids are not counted by default; both are settings. |
+| 6 | Accounts | **Local-only with export in v1.** Accounts and sync come later (milestone 6). |
+| 7 | API contact | **The contact email you gave.** The repository is public, so the email is not committed: it is passed in at build time from a git-ignored file (`config/contact.json`) or a GitHub Actions secret. |
+| 8 | App ID | **`com.foundry.lifer`** on both platforms. It cannot change once the app is published. |
+| 9 | Building in cloud sessions | **The Flutter SDK is installed in the session** for building and testing. |
+
+Still open:
+
+- Check that the name "Lifer" is available in both stores before the first release.
+- The account system and sync backend (milestone 6).

@@ -16,10 +16,10 @@ Lifer is a personal life list for all of life. When you see a species (a bird in
 |---|---|
 | **Taxon** | Any named group in the tree of life, at any rank: kingdom, family, species, subspecies, complex… |
 | **Rank** | The level of a taxon. Lifer supports every rank its source uses (e.g. *complex*, *section*, *subspecies*), not only the seven classic ones. |
-| **Sighting** | One record by you: what, when, where, how many, how (seen / heard / photographed), notes and your photos. |
+| **Sighting** | One record by you: what, when, where, how many, how you detected it (seen / heard only / signs / other), notes and your photos. |
 | **Life list** | Every distinct species with at least one counting sighting. Subspecies roll up to their species. |
 | **Lifer** | Your first sighting of a species. |
-| **Reference taxonomy** | The single classification Lifer uses to build its tree. Proposed: iNaturalist (see [data sources](04-data-sources.md)). |
+| **Reference taxonomy** | The single classification Lifer uses to build its tree. Lifer uses iNaturalist's (see [data sources](04-data-sources.md)). |
 | **Cross-reference** | The same taxon's ID in other databases (Catalogue of Life, GBIF, Wikidata, Open Tree of Life). |
 | **Local pack** | A downloaded list of the species recorded in an area. It powers offline search and "near you" ranking. |
 | **Taxonomy change** | A rename, split, merge or reclassification in the reference taxonomy that affects your records. |
@@ -29,8 +29,8 @@ Lifer is a personal life list for all of life. When you see a species (a bird in
 - A sighting counts when it is identified to species rank or below, is of a wild organism, and has not been deleted.
 - A sighting identified only to a higher rank ("wren sp.", or a genus) is kept and shown, but adds no lifer until it is identified.
 - Captive and cultivated sightings are kept but excluded by default (a setting).
-- "Heard only" sightings count by default and are marked as such (a setting). **This is an open question.**
-- Hybrids are kept but not counted as separate species by default. **This is an open question.**
+- You choose how you detected each sighting: **seen**, **heard only**, **signs** (tracks, feathers, droppings, nests…) or **other**. Every method counts by default and is shown on the sighting; Settings can leave heard-only sightings out of your totals.
+- Hybrids are kept but not counted as separate species by default (a setting).
 
 ## Version 1: the species catalogue
 

@@ -16,7 +16,7 @@ Everything here was checked against the live APIs on 9 December 2026.
 
 Possible later additions: IUCN Red List API (token required), eBird API 2.0 (key required; bird checklists and hotspots), WoRMS (marine species), POWO (plants), Index Fungorum.
 
-## The reference taxonomy: iNaturalist (proposed)
+## The reference taxonomy: iNaturalist (agreed)
 
 The tree has to come from **one** classification, because mixing sources gives an inconsistent hierarchy. iNaturalist is the best fit for v1:
 
@@ -84,7 +84,7 @@ Catalogue of Life is the authoritative global checklist, and GBIF.org now uses i
 2. **Splits show up in the API.** iNaturalist taxon 145363 (*Troglodytes troglodytes*, inactive) points to one successor, so it is a rename that can be applied automatically. Taxon 7547 (the older, broader *Troglodytes troglodytes*) points to three successors, so it is a split that needs your review.
 3. **Search needs local ranking.** Searching "wren" from the UK returned: the wren family, Wrentit, Wren-like Rushbird, Longspine Squirrelfish, *Herpsilochmus* antwrens and wren-warblers. The Eurasian Wren was not in the top six. Hence ranking by local pack.
 4. **Regional names need a region.** *Coccinella septempunctata* is "Seven-spotted Lady Beetle" by default and "7-spot ladybird" with the UK place set.
-5. **Not every taxon has an open photo.** Among the iNaturalist taxon photos, the red fox and the bluebell had none under CC0 or CC BY. Hence the Commons fallback.
+5. **Not every taxon has an open photo.** Among the iNaturalist taxon photos, the red fox and the bluebell had none under CC0 or CC BY. Allowing the non-commercial licences widens the choice, but the Commons fallback is still needed.
 6. **Non-Linnaean ranks are common.** Searching *Quercus robur* first returns "Pedunculate Oak Complex" (rank: complex). Every rank must be supported, ordered by `rank_level`.
 7. **Homonyms exist across kingdoms**, e.g. *Morus*. Hence matching with kingdom and rank hints.
 8. **Wikimedia rate-limits unidentified clients.** Several requests whose User-Agent had no contact details got HTTP 429.
@@ -92,7 +92,7 @@ Catalogue of Life is the authoritative global checklist, and GBIF.org now uses i
 
 ## Licensing and attribution rules in the app
 
-- **Photos:** show only CC0, CC BY and CC BY-SA. CC BY-NC and CC BY-NC-SA are allowed only while Lifer stays non-commercial. **Never show photos with no licence** (all rights reserved). Every full-size photo shows "© Author · Licence · Source", and all credits are also listed in Settings → Sources & credits.
+- **Photos:** Lifer is free and non-commercial, so it shows photos licensed CC0, CC BY, CC BY-SA, CC BY-NC and CC BY-NC-SA. It never shows "no derivatives" (ND) licences, because thumbnails are cropped, and **never shows photos with no licence** (all rights reserved). If Lifer ever earns money, the NC licences must go. Every full-size photo shows "© Author · Licence · Source", and all credits are also listed in Settings → Sources & credits.
 - **Wikipedia text:** show "From Wikipedia, CC BY-SA 4.0" with a link to the article. Text is not changed beyond truncation.
 - **Catalogue of Life:** credited (CC BY) in the species page's sources section and in About.
 - **Commercial use:** iNaturalist's terms do not clearly allow commercial use of the API. If Lifer is ever paid or ad-supported, ask iNaturalist first, and drop the non-commercial photo licences.

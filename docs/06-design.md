@@ -25,7 +25,7 @@
 | Tree browser | Walk the hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes |
 | Species page | Credited hero photo, names and authority, status chips, your sightings, classification with your count at each level, Wikipedia summary, cross-reference IDs | Yes |
 | Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes |
-| Add 2 · log the sighting | Lifer banner; when, where, how many; seen / heard only / photo; notes; your photos; save works offline | Yes |
+| Add 2 · log the sighting | Lifer banner; when, where, how many; how you detected it (seen / heard only / signs / other); notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) |
 | Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board |
 | Sighting detail and edit | Edit everything; delete with undo | To design |
 | Taxonomy updates | Swap notices; split chooser with candidate photos | To design |
