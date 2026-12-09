@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:lifer/core/http/http_client.dart';
 import 'package:lifer/core/http/rate_limiter.dart';
@@ -18,9 +18,14 @@ Map<String, dynamic> _fixture(String path) =>
     jsonDecode(File('test/fixtures/$path').readAsStringSync()) as Map<String, dynamic>;
 
 /// A fresh in-memory database.
+///
+/// Its query streams close at once rather than on a timer, which widget
+/// tests, running in fake time, would otherwise wait on for ever.
 LiferDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  return LiferDatabase(NativeDatabase.memory());
+  return LiferDatabase(
+    DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+  );
 }
 
 /// A clock that only moves when told to, or when someone sleeps on it.
@@ -123,11 +128,14 @@ class FakeResponse {
 Dio fakeDio(FakeAdapter adapter, {FakeClock? clock, String userAgent = 'Lifer/test'}) {
   final time = clock ?? FakeClock();
   return createHttpClient(
-    userAgent: userAgent,
-    adapter: adapter,
-    limiter: RateLimiter(now: time.call, sleep: time.sleep),
-    sleep: time.sleep,
-  );
+      userAgent: userAgent,
+      adapter: adapter,
+      limiter: RateLimiter(now: time.call, sleep: time.sleep),
+      sleep: time.sleep,
+    )
+    // Decode on this isolate: widget tests run in fake time, where an answer
+    // from a background isolate never arrives.
+    ..transformer = FusedTransformer();
 }
 
 /// iNaturalist and GBIF clients answering from the recorded fixtures.

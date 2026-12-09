@@ -127,6 +127,26 @@ class Taxa extends Table with TableInfo<Taxa, TaxonRow> {
     $customConstraints: 'NOT NULL DEFAULT 0',
     defaultValue: const CustomExpression('0'),
   );
+  static const VerificationMeta _iucnStatusMeta = const VerificationMeta('iucnStatus');
+  late final GeneratedColumn<String> iucnStatus = GeneratedColumn<String>(
+    'iucn_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _establishmentMeansMeta = const VerificationMeta(
+    'establishmentMeans',
+  );
+  late final GeneratedColumn<String> establishmentMeans = GeneratedColumn<String>(
+    'establishment_means',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _observationsCountMeta = const VerificationMeta(
     'observationsCount',
   );
@@ -211,6 +231,8 @@ class Taxa extends Table with TableInfo<Taxa, TaxonRow> {
     isActive,
     successorIds,
     extinct,
+    iucnStatus,
+    establishmentMeans,
     observationsCount,
     speciesTotal,
     speciesTotalFetchedAt,
@@ -305,6 +327,21 @@ class Taxa extends Table with TableInfo<Taxa, TaxonRow> {
     }
     if (data.containsKey('extinct')) {
       context.handle(_extinctMeta, extinct.isAcceptableOrUnknown(data['extinct']!, _extinctMeta));
+    }
+    if (data.containsKey('iucn_status')) {
+      context.handle(
+        _iucnStatusMeta,
+        iucnStatus.isAcceptableOrUnknown(data['iucn_status']!, _iucnStatusMeta),
+      );
+    }
+    if (data.containsKey('establishment_means')) {
+      context.handle(
+        _establishmentMeansMeta,
+        establishmentMeans.isAcceptableOrUnknown(
+          data['establishment_means']!,
+          _establishmentMeansMeta,
+        ),
+      );
     }
     if (data.containsKey('observations_count')) {
       context.handle(
@@ -414,6 +451,14 @@ class Taxa extends Table with TableInfo<Taxa, TaxonRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}extinct'],
       )!,
+      iucnStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iucn_status'],
+      ),
+      establishmentMeans: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}establishment_means'],
+      ),
       observationsCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}observations_count'],
@@ -490,6 +535,12 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
 
   /// JSON array of replacement taxon IDs when inactive
   final bool extinct;
+  final String? iucnStatus;
+
+  /// global IUCN Red List category: 'LC', 'VU', ...
+  final String? establishmentMeans;
+
+  /// in your region: 'native', 'introduced', 'endemic', ...
   final int? observationsCount;
 
   /// popularity signal for search ranking
@@ -517,6 +568,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
     required this.isActive,
     this.successorIds,
     required this.extinct,
+    this.iucnStatus,
+    this.establishmentMeans,
     this.observationsCount,
     this.speciesTotal,
     this.speciesTotalFetchedAt,
@@ -551,6 +604,12 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
       map['successor_ids'] = Variable<String>(successorIds);
     }
     map['extinct'] = Variable<bool>(extinct);
+    if (!nullToAbsent || iucnStatus != null) {
+      map['iucn_status'] = Variable<String>(iucnStatus);
+    }
+    if (!nullToAbsent || establishmentMeans != null) {
+      map['establishment_means'] = Variable<String>(establishmentMeans);
+    }
     if (!nullToAbsent || observationsCount != null) {
       map['observations_count'] = Variable<int>(observationsCount);
     }
@@ -590,6 +649,10 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
           ? const Value.absent()
           : Value(successorIds),
       extinct: Value(extinct),
+      iucnStatus: iucnStatus == null && nullToAbsent ? const Value.absent() : Value(iucnStatus),
+      establishmentMeans: establishmentMeans == null && nullToAbsent
+          ? const Value.absent()
+          : Value(establishmentMeans),
       observationsCount: observationsCount == null && nullToAbsent
           ? const Value.absent()
           : Value(observationsCount),
@@ -628,6 +691,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
       isActive: serializer.fromJson<bool>(json['is_active']),
       successorIds: serializer.fromJson<String?>(json['successor_ids']),
       extinct: serializer.fromJson<bool>(json['extinct']),
+      iucnStatus: serializer.fromJson<String?>(json['iucn_status']),
+      establishmentMeans: serializer.fromJson<String?>(json['establishment_means']),
       observationsCount: serializer.fromJson<int?>(json['observations_count']),
       speciesTotal: serializer.fromJson<int?>(json['species_total']),
       speciesTotalFetchedAt: serializer.fromJson<int?>(json['species_total_fetched_at']),
@@ -654,6 +719,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
       'is_active': serializer.toJson<bool>(isActive),
       'successor_ids': serializer.toJson<String?>(successorIds),
       'extinct': serializer.toJson<bool>(extinct),
+      'iucn_status': serializer.toJson<String?>(iucnStatus),
+      'establishment_means': serializer.toJson<String?>(establishmentMeans),
       'observations_count': serializer.toJson<int?>(observationsCount),
       'species_total': serializer.toJson<int?>(speciesTotal),
       'species_total_fetched_at': serializer.toJson<int?>(speciesTotalFetchedAt),
@@ -678,6 +745,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
     bool? isActive,
     Value<String?> successorIds = const Value.absent(),
     bool? extinct,
+    Value<String?> iucnStatus = const Value.absent(),
+    Value<String?> establishmentMeans = const Value.absent(),
     Value<int?> observationsCount = const Value.absent(),
     Value<int?> speciesTotal = const Value.absent(),
     Value<int?> speciesTotalFetchedAt = const Value.absent(),
@@ -699,6 +768,10 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
     isActive: isActive ?? this.isActive,
     successorIds: successorIds.present ? successorIds.value : this.successorIds,
     extinct: extinct ?? this.extinct,
+    iucnStatus: iucnStatus.present ? iucnStatus.value : this.iucnStatus,
+    establishmentMeans: establishmentMeans.present
+        ? establishmentMeans.value
+        : this.establishmentMeans,
     observationsCount: observationsCount.present ? observationsCount.value : this.observationsCount,
     speciesTotal: speciesTotal.present ? speciesTotal.value : this.speciesTotal,
     speciesTotalFetchedAt: speciesTotalFetchedAt.present
@@ -724,6 +797,10 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       successorIds: data.successorIds.present ? data.successorIds.value : this.successorIds,
       extinct: data.extinct.present ? data.extinct.value : this.extinct,
+      iucnStatus: data.iucnStatus.present ? data.iucnStatus.value : this.iucnStatus,
+      establishmentMeans: data.establishmentMeans.present
+          ? data.establishmentMeans.value
+          : this.establishmentMeans,
       observationsCount: data.observationsCount.present
           ? data.observationsCount.value
           : this.observationsCount,
@@ -758,6 +835,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
           ..write('isActive: $isActive, ')
           ..write('successorIds: $successorIds, ')
           ..write('extinct: $extinct, ')
+          ..write('iucnStatus: $iucnStatus, ')
+          ..write('establishmentMeans: $establishmentMeans, ')
           ..write('observationsCount: $observationsCount, ')
           ..write('speciesTotal: $speciesTotal, ')
           ..write('speciesTotalFetchedAt: $speciesTotalFetchedAt, ')
@@ -770,7 +849,7 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     source,
     sourceId,
@@ -784,6 +863,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
     isActive,
     successorIds,
     extinct,
+    iucnStatus,
+    establishmentMeans,
     observationsCount,
     speciesTotal,
     speciesTotalFetchedAt,
@@ -791,7 +872,7 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
     fetchedAt,
     detailsFetchedAt,
     childrenFetchedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -809,6 +890,8 @@ class TaxonRow extends DataClass implements Insertable<TaxonRow> {
           other.isActive == this.isActive &&
           other.successorIds == this.successorIds &&
           other.extinct == this.extinct &&
+          other.iucnStatus == this.iucnStatus &&
+          other.establishmentMeans == this.establishmentMeans &&
           other.observationsCount == this.observationsCount &&
           other.speciesTotal == this.speciesTotal &&
           other.speciesTotalFetchedAt == this.speciesTotalFetchedAt &&
@@ -832,6 +915,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
   final Value<bool> isActive;
   final Value<String?> successorIds;
   final Value<bool> extinct;
+  final Value<String?> iucnStatus;
+  final Value<String?> establishmentMeans;
   final Value<int?> observationsCount;
   final Value<int?> speciesTotal;
   final Value<int?> speciesTotalFetchedAt;
@@ -854,6 +939,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
     this.isActive = const Value.absent(),
     this.successorIds = const Value.absent(),
     this.extinct = const Value.absent(),
+    this.iucnStatus = const Value.absent(),
+    this.establishmentMeans = const Value.absent(),
     this.observationsCount = const Value.absent(),
     this.speciesTotal = const Value.absent(),
     this.speciesTotalFetchedAt = const Value.absent(),
@@ -877,6 +964,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
     this.isActive = const Value.absent(),
     this.successorIds = const Value.absent(),
     this.extinct = const Value.absent(),
+    this.iucnStatus = const Value.absent(),
+    this.establishmentMeans = const Value.absent(),
     this.observationsCount = const Value.absent(),
     this.speciesTotal = const Value.absent(),
     this.speciesTotalFetchedAt = const Value.absent(),
@@ -906,6 +995,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
     Expression<bool>? isActive,
     Expression<String>? successorIds,
     Expression<bool>? extinct,
+    Expression<String>? iucnStatus,
+    Expression<String>? establishmentMeans,
     Expression<int>? observationsCount,
     Expression<int>? speciesTotal,
     Expression<int>? speciesTotalFetchedAt,
@@ -929,6 +1020,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
       if (isActive != null) 'is_active': isActive,
       if (successorIds != null) 'successor_ids': successorIds,
       if (extinct != null) 'extinct': extinct,
+      if (iucnStatus != null) 'iucn_status': iucnStatus,
+      if (establishmentMeans != null) 'establishment_means': establishmentMeans,
       if (observationsCount != null) 'observations_count': observationsCount,
       if (speciesTotal != null) 'species_total': speciesTotal,
       if (speciesTotalFetchedAt != null) 'species_total_fetched_at': speciesTotalFetchedAt,
@@ -954,6 +1047,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
     Value<bool>? isActive,
     Value<String?>? successorIds,
     Value<bool>? extinct,
+    Value<String?>? iucnStatus,
+    Value<String?>? establishmentMeans,
     Value<int?>? observationsCount,
     Value<int?>? speciesTotal,
     Value<int?>? speciesTotalFetchedAt,
@@ -977,6 +1072,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
       isActive: isActive ?? this.isActive,
       successorIds: successorIds ?? this.successorIds,
       extinct: extinct ?? this.extinct,
+      iucnStatus: iucnStatus ?? this.iucnStatus,
+      establishmentMeans: establishmentMeans ?? this.establishmentMeans,
       observationsCount: observationsCount ?? this.observationsCount,
       speciesTotal: speciesTotal ?? this.speciesTotal,
       speciesTotalFetchedAt: speciesTotalFetchedAt ?? this.speciesTotalFetchedAt,
@@ -1030,6 +1127,12 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
     if (extinct.present) {
       map['extinct'] = Variable<bool>(extinct.value);
     }
+    if (iucnStatus.present) {
+      map['iucn_status'] = Variable<String>(iucnStatus.value);
+    }
+    if (establishmentMeans.present) {
+      map['establishment_means'] = Variable<String>(establishmentMeans.value);
+    }
     if (observationsCount.present) {
       map['observations_count'] = Variable<int>(observationsCount.value);
     }
@@ -1073,6 +1176,8 @@ class TaxaCompanion extends UpdateCompanion<TaxonRow> {
           ..write('isActive: $isActive, ')
           ..write('successorIds: $successorIds, ')
           ..write('extinct: $extinct, ')
+          ..write('iucnStatus: $iucnStatus, ')
+          ..write('establishmentMeans: $establishmentMeans, ')
           ..write('observationsCount: $observationsCount, ')
           ..write('speciesTotal: $speciesTotal, ')
           ..write('speciesTotalFetchedAt: $speciesTotalFetchedAt, ')
@@ -6801,7 +6906,7 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
     required bool countHeard,
   }) {
     return customSelect(
-      'WITH life AS (SELECT sp.id AS species_id, MIN(s.observed_at) AS first_seen_at, MAX(s.observed_at) AS last_seen_at, COUNT(*) AS sighting_count FROM sightings AS s INNER JOIN taxon_ancestors AS a ON a.descendant_id = s.taxon_id INNER JOIN taxa AS sp ON sp.id = a.ancestor_id WHERE s.deleted_at IS NULL AND(sp.rank = \'species\' OR(?1 AND sp.rank = \'hybrid\'))AND(s.is_wild OR ?2)AND(s.evidence <> \'heard\' OR ?3)GROUP BY sp.id) SELECT"t"."id" AS "nested_0.id", "t"."source" AS "nested_0.source", "t"."source_id" AS "nested_0.source_id", "t"."scientific_name" AS "nested_0.scientific_name", "t"."common_name" AS "nested_0.common_name", "t"."authority" AS "nested_0.authority", "t"."rank" AS "nested_0.rank", "t"."rank_level" AS "nested_0.rank_level", "t"."parent_id" AS "nested_0.parent_id", "t"."iconic_group" AS "nested_0.iconic_group", "t"."is_active" AS "nested_0.is_active", "t"."successor_ids" AS "nested_0.successor_ids", "t"."extinct" AS "nested_0.extinct", "t"."observations_count" AS "nested_0.observations_count", "t"."species_total" AS "nested_0.species_total", "t"."species_total_fetched_at" AS "nested_0.species_total_fetched_at", "t"."wikipedia_url" AS "nested_0.wikipedia_url", "t"."fetched_at" AS "nested_0.fetched_at", "t"."details_fetched_at" AS "nested_0.details_fetched_at", "t"."children_fetched_at" AS "nested_0.children_fetched_at","p"."taxon_id" AS "nested_1.taxon_id", "p"."photo_id" AS "nested_1.photo_id", "p"."position" AS "nested_1.position", "p"."url_square" AS "nested_1.url_square", "p"."url_medium" AS "nested_1.url_medium", "p"."url_large" AS "nested_1.url_large", "p"."license" AS "nested_1.license", "p"."attribution" AS "nested_1.attribution", "p"."source" AS "nested_1.source", "p"."source_url" AS "nested_1.source_url", "p"."fetched_at" AS "nested_1.fetched_at", life.first_seen_at, life.last_seen_at, life.sighting_count FROM life INNER JOIN taxa AS t ON t.id = life.species_id LEFT OUTER JOIN taxon_photos AS p ON p.taxon_id = t.id AND p.position = 0 ORDER BY life.first_seen_at DESC',
+      'WITH life AS (SELECT sp.id AS species_id, MIN(s.observed_at) AS first_seen_at, MAX(s.observed_at) AS last_seen_at, COUNT(*) AS sighting_count FROM sightings AS s INNER JOIN taxon_ancestors AS a ON a.descendant_id = s.taxon_id INNER JOIN taxa AS sp ON sp.id = a.ancestor_id WHERE s.deleted_at IS NULL AND(sp.rank = \'species\' OR(?1 AND sp.rank = \'hybrid\'))AND(s.is_wild OR ?2)AND(s.evidence <> \'heard\' OR ?3)GROUP BY sp.id) SELECT"t"."id" AS "nested_0.id", "t"."source" AS "nested_0.source", "t"."source_id" AS "nested_0.source_id", "t"."scientific_name" AS "nested_0.scientific_name", "t"."common_name" AS "nested_0.common_name", "t"."authority" AS "nested_0.authority", "t"."rank" AS "nested_0.rank", "t"."rank_level" AS "nested_0.rank_level", "t"."parent_id" AS "nested_0.parent_id", "t"."iconic_group" AS "nested_0.iconic_group", "t"."is_active" AS "nested_0.is_active", "t"."successor_ids" AS "nested_0.successor_ids", "t"."extinct" AS "nested_0.extinct", "t"."iucn_status" AS "nested_0.iucn_status", "t"."establishment_means" AS "nested_0.establishment_means", "t"."observations_count" AS "nested_0.observations_count", "t"."species_total" AS "nested_0.species_total", "t"."species_total_fetched_at" AS "nested_0.species_total_fetched_at", "t"."wikipedia_url" AS "nested_0.wikipedia_url", "t"."fetched_at" AS "nested_0.fetched_at", "t"."details_fetched_at" AS "nested_0.details_fetched_at", "t"."children_fetched_at" AS "nested_0.children_fetched_at","p"."taxon_id" AS "nested_1.taxon_id", "p"."photo_id" AS "nested_1.photo_id", "p"."position" AS "nested_1.position", "p"."url_square" AS "nested_1.url_square", "p"."url_medium" AS "nested_1.url_medium", "p"."url_large" AS "nested_1.url_large", "p"."license" AS "nested_1.license", "p"."attribution" AS "nested_1.attribution", "p"."source" AS "nested_1.source", "p"."source_url" AS "nested_1.source_url", "p"."fetched_at" AS "nested_1.fetched_at", life.first_seen_at, life.last_seen_at, life.sighting_count FROM life INNER JOIN taxa AS t ON t.id = life.species_id LEFT OUTER JOIN taxon_photos AS p ON p.taxon_id = t.id AND p.position = 0 ORDER BY life.first_seen_at DESC',
       variables: [
         Variable<bool>(countHybrids),
         Variable<bool>(countCaptive),
@@ -6837,6 +6942,27 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
         taxonId: row.read<String>('taxon_id'),
         rank: row.readNullable<String>('rank'),
         seen: row.read<int>('seen'),
+      ),
+    );
+  }
+
+  Selectable<SightingOrdinalsResult> sightingOrdinals({
+    required bool countHybrids,
+    required bool countCaptive,
+    required bool countHeard,
+  }) {
+    return customSelect(
+      'SELECT s.id AS sighting_id, ROW_NUMBER()OVER (PARTITION BY sp.id ORDER BY s.observed_at, s.created_at RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE NO OTHERS) AS ordinal FROM sightings AS s INNER JOIN taxon_ancestors AS a ON a.descendant_id = s.taxon_id INNER JOIN taxa AS sp ON sp.id = a.ancestor_id WHERE s.deleted_at IS NULL AND(sp.rank = \'species\' OR(?1 AND sp.rank = \'hybrid\'))AND(s.is_wild OR ?2)AND(s.evidence <> \'heard\' OR ?3)',
+      variables: [
+        Variable<bool>(countHybrids),
+        Variable<bool>(countCaptive),
+        Variable<bool>(countHeard),
+      ],
+      readsFrom: {this.sightings, this.taxa, this.taxonAncestors},
+    ).map(
+      (QueryRow row) => SightingOrdinalsResult(
+        sightingId: row.read<String>('sighting_id'),
+        ordinal: row.read<int>('ordinal'),
       ),
     );
   }
@@ -6923,6 +7049,12 @@ class SeenPerAncestorResult {
   final String? rank;
   final int seen;
   SeenPerAncestorResult({required this.taxonId, this.rank, required this.seen});
+}
+
+class SightingOrdinalsResult {
+  final String sightingId;
+  final int ordinal;
+  SightingOrdinalsResult({required this.sightingId, required this.ordinal});
 }
 
 class SearchNamesResult {

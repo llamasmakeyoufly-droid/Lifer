@@ -97,6 +97,19 @@ class LifeListRepository {
     return _seen(rules).watch().map((rows) => {for (final row in rows) row.taxonId: row.seen});
   }
 
+  /// Each counted sighting's place among the sightings of its species,
+  /// keyed by sighting ID: 1 marks the lifer.
+  Stream<Map<String, int>> watchSightingOrdinals(CountingRules rules) {
+    return _db
+        .sightingOrdinals(
+          countHeard: rules.countHeardOnly,
+          countCaptive: rules.countCaptive,
+          countHybrids: rules.countHybrids,
+        )
+        .watch()
+        .map((rows) => {for (final row in rows) row.sightingId: row.ordinal});
+  }
+
   Stream<LifeListSummary> watchSummary(CountingRules rules, {DateTime Function()? now}) {
     final clock = now ?? DateTime.now;
     return watchEntries(rules).asyncMap((entries) async {

@@ -53,6 +53,11 @@ class TaxonRepository {
             ..orderBy([(p) => OrderingTerm.asc(p.position)]))
           .watch();
 
+  /// Other names for [id]: English or alternate common names, and names it
+  /// matched in searches, such as former scientific names.
+  Stream<List<TaxonNameRow>> watchNames(String id) =>
+      (_db.select(_db.taxonNames)..where((n) => n.taxonId.equals(id))).watch();
+
   Stream<TaxonSummaryRow?> watchSummary(String id) =>
       (_db.select(_db.taxonSummaries)
             ..where((s) => s.taxonId.equals(id))
@@ -85,6 +90,9 @@ class TaxonRepository {
         }
         if (await _storeOne(taxon, names, now, detailed: taxon.isDetailed)) {
           moved.add(TaxonIds.inat(taxon.id));
+        }
+        for (final child in taxon.children) {
+          await _storeOne(child, names, now, detailed: false);
         }
       }
       return moved;
@@ -124,6 +132,8 @@ class TaxonRepository {
             : encodeIdList(t.currentSynonymousTaxonIds.map(TaxonIds.inat)),
       ),
       extinct: Value(t.extinct),
+      iucnStatus: detailed ? Value(t.iucnStatus) : const Value.absent(),
+      establishmentMeans: detailed ? Value(t.establishmentMeans) : const Value.absent(),
       observationsCount: Value(t.observationsCount),
       wikipediaUrl: Value(t.wikipediaUrl),
       fetchedAt: Value(now),

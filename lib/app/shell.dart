@@ -91,34 +91,37 @@ class _TabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final color = selected ? colors.accent : colors.ink3;
+    // The tap handler sits inside the screen-reader item, so it can be pressed.
     return Semantics(
+      container: true,
       selected: selected,
       button: true,
       label: label,
-      excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,
         radius: 36,
-        child: SizedBox(
-          width: 72,
-          height: 52,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  height: 14 / 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: color,
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: 72,
+            height: 52,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 24),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 14 / 11,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: color,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -137,19 +140,22 @@ class _AddButton extends StatelessWidget {
     final colors = context.colors;
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Semantics(
+        container: true,
         button: true,
         label: label,
-        excludeSemantics: true,
         child: Material(
           color: colors.accent,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
-            child: SizedBox.square(
-              dimension: 56,
-              child: Icon(Icons.add_rounded, color: colors.onAccent, size: 30),
+            child: ExcludeSemantics(
+              child: SizedBox.square(
+                dimension: 56,
+                child: Icon(Icons.add_rounded, color: colors.onAccent, size: 30),
+              ),
             ),
           ),
         ),

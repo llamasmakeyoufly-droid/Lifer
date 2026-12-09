@@ -16,6 +16,8 @@ CREATE TABLE taxa (
   is_active BOOLEAN NOT NULL DEFAULT 1,
   successor_ids TEXT,                         -- JSON array of replacement taxon IDs when inactive
   extinct BOOLEAN NOT NULL DEFAULT 0,
+  iucn_status TEXT,                           -- global IUCN Red List category: 'LC', 'VU', ...
+  establishment_means TEXT,                   -- in your region: 'native', 'introduced', 'endemic', ...
   observations_count INTEGER,                 -- popularity signal for search ranking
   species_total INTEGER,                      -- active species beneath this taxon
   species_total_fetched_at INTEGER,
@@ -240,6 +242,19 @@ WHERE s.deleted_at IS NULL
   AND (s.is_wild OR :count_captive)
   AND (s.evidence <> 'heard' OR :count_heard)
 GROUP BY a.ancestor_id;
+
+-- Where each counted sighting falls among the sightings of its species:
+-- 1 is the lifer, 14 the fourteenth sighting.
+sightingOrdinals(:count_heard AS BOOLEAN, :count_captive AS BOOLEAN, :count_hybrids AS BOOLEAN):
+SELECT s.id AS sighting_id,
+       ROW_NUMBER() OVER (PARTITION BY sp.id ORDER BY s.observed_at, s.created_at) AS ordinal
+FROM sightings s
+INNER JOIN taxon_ancestors a ON a.descendant_id = s.taxon_id
+INNER JOIN taxa sp ON sp.id = a.ancestor_id
+WHERE s.deleted_at IS NULL
+  AND (sp.rank = 'species' OR (:count_hybrids AND sp.rank = 'hybrid'))
+  AND (s.is_wild OR :count_captive)
+  AND (s.evidence <> 'heard' OR :count_heard);
 
 -- Offline name search. :query is an FTS5 expression such as '"wre"*'.
 searchNames(:query AS TEXT, :max AS INTEGER):

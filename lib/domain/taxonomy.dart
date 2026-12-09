@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:lifer/data/db/database.dart';
-import 'package:lifer/domain/kingdom.dart';
+import 'package:lifer/domain/life_group.dart';
 
 /// Lifer taxon IDs are namespaced by source: `inat:12716`.
 abstract final class TaxonIds {
@@ -51,8 +51,19 @@ extension TaxonRowX on TaxonRow {
 
   bool get hasCommonName => commonName != null && commonName!.isNotEmpty;
 
-  Kingdom get kingdom => Kingdom.fromTaxonId(id);
+  /// The everyday group (birds, insects, plants…) from the iconic taxon.
+  LifeGroup get group => LifeGroup.of(iconicGroup);
 }
+
+/// "subspecies" → "Subspecies", "genushybrid" → "Genus hybrid".
+String rankLabel(String rank) => switch (rank) {
+  'stateofmatter' => 'Life',
+  'genushybrid' => 'Genus hybrid',
+  'infrahybrid' => 'Infrahybrid',
+  'zoosection' => 'Zoosection',
+  'zoosubsection' => 'Zoosubsection',
+  _ => capitaliseFirst(rank),
+};
 
 /// Encodes taxon IDs for a JSON text column.
 String encodeIdList(Iterable<String> ids) => jsonEncode(ids.toList());

@@ -1,0 +1,62 @@
+import 'package:intl/intl.dart';
+import 'package:lifer/data/repositories/sighting_repository.dart';
+
+/// Dates and numbers as people in the UK write them (en-GB by default).
+abstract final class Format {
+  static const locale = 'en_GB';
+
+  /// "Today", "Yesterday", "6 Dec", "6 Dec 2024", "May 2024" or "2024".
+  static String shortDate(
+    DateTime local, {
+    DatePrecision precision = DatePrecision.day,
+    DateTime? now,
+  }) {
+    final today = now ?? DateTime.now();
+    switch (precision) {
+      case DatePrecision.year:
+        return '${local.year}';
+      case DatePrecision.month:
+        return DateFormat('MMM y', locale).format(local);
+      case DatePrecision.day || DatePrecision.minute:
+        final days = _dayNumber(today) - _dayNumber(local);
+        if (days == 0) return 'Today';
+        if (days == 1) return 'Yesterday';
+        return DateFormat(local.year == today.year ? 'd MMM' : 'd MMM y', locale).format(local);
+    }
+  }
+
+  /// "3 Mar 2024".
+  static String date(DateTime local) => DateFormat('d MMM y', locale).format(local);
+
+  /// "Tuesday 9 December 2026, 09:41", to the recorded precision.
+  static String longDate(DateTime local, DatePrecision precision) => switch (precision) {
+    DatePrecision.year => '${local.year}',
+    DatePrecision.month => DateFormat('MMMM y', locale).format(local),
+    DatePrecision.day => DateFormat('EEEE d MMMM y', locale).format(local),
+    DatePrecision.minute => DateFormat('EEEE d MMMM y, HH:mm', locale).format(local),
+  };
+
+  /// "09:41".
+  static String time(DateTime local) => DateFormat('HH:mm', locale).format(local);
+
+  /// "1,234".
+  static String count(int value) => NumberFormat.decimalPattern(locale).format(value);
+
+  /// "1st", "2nd", "14th".
+  static String ordinal(int n) {
+    final lastTwo = n % 100;
+    final suffix = (lastTwo >= 11 && lastTwo <= 13)
+        ? 'th'
+        : switch (n % 10) {
+            1 => 'st',
+            2 => 'nd',
+            3 => 'rd',
+            _ => 'th',
+          };
+    return '$n$suffix';
+  }
+
+  // Calendar days, ignoring the time and the time zone of the value.
+  static int _dayNumber(DateTime d) =>
+      DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
+}

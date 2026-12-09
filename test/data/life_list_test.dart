@@ -127,6 +127,16 @@ void main() {
     expect(seen['inat:47126'], isNull);
   });
 
+  test('numbers each sighting within its species, the lifer first', () async {
+    final second = await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3)));
+    final first = await sightings.add(sightingOf(blackbirdNominate, at: DateTime(2025)));
+    final captive = await sightings.add(sightingOf(blackbird, at: DateTime(2024), isWild: false));
+    final thrush = await sightings.add(sightingOf(songThrush));
+    final ordinals = await lifeList.watchSightingOrdinals(defaults).first;
+    expect(ordinals, {first: 1, second: 2, thrush: 1});
+    expect(ordinals.containsKey(captive), isFalse);
+  });
+
   group('lifer check', () {
     test('a new species is a lifer, numbered next', () async {
       await sightings.add(sightingOf(blackbird));

@@ -17,6 +17,19 @@ List<int> _ints(Object? value) => value is List
       ]
     : const [];
 
+/// The IUCN Red List's global assessment among a taxon's statuses.
+String? _globalIucnStatus(Object? statuses) {
+  if (statuses is! List) return null;
+  for (final status in statuses) {
+    if (status is Map<String, dynamic> &&
+        status['authority'] == 'IUCN Red List' &&
+        status['place'] == null) {
+      return (status['status'] as String?)?.toUpperCase();
+    }
+  }
+  return null;
+}
+
 /// A photo with its licence and credit.
 class INatPhoto {
   const new({
@@ -85,6 +98,8 @@ class INatTaxon {
     this.ancestors = const [],
     this.establishmentMeans,
     this.conservationStatusName,
+    this.iucnStatus,
+    this.children = const [],
     this.isDetailed = false,
   });
 
@@ -127,6 +142,8 @@ class INatTaxon {
       conservationStatusName: conservation is Map<String, dynamic>
           ? conservation['status_name'] as String?
           : null,
+      iucnStatus: _globalIucnStatus(json['conservation_statuses']),
+      children: _list(json['children'], INatTaxon.fromJson),
       isDetailed: json.containsKey('taxon_photos'),
     );
   }
@@ -169,6 +186,12 @@ class INatTaxon {
   /// `native`, `introduced`, `endemic`… in the preferred place.
   final String? establishmentMeans;
   final String? conservationStatusName;
+
+  /// The global IUCN Red List category, such as `LC` (detail records only).
+  final String? iucnStatus;
+
+  /// Direct children, such as subspecies (detail records only).
+  final List<INatTaxon> children;
 
   /// Whether this came from the full detail endpoint.
   final bool isDetailed;

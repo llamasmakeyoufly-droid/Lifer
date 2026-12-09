@@ -17,7 +17,7 @@ abstract final class Insets {
   static const screen = 20.0;
 
   /// Minimum touch target.
-  static const touch = 44.0;
+  static const touch = 48.0;
 }
 
 abstract final class Radii {

@@ -1,0 +1,58 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:lifer/app/routes.dart';
+import 'package:lifer/data/db/database.dart';
+import 'package:lifer/data/repositories/sighting_repository.dart';
+
+import '../helpers/app.dart';
+import '../helpers/tree.dart';
+
+Future<void> _seed(LiferDatabase db) async {
+  await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird', waterMintLineage: 'Water Mint'});
+  final sightings = SightingRepository(db);
+  await sightings.add(sightingOf(blackbird, place: 'Garden'));
+  await sightings.add(sightingOf(waterMint, evidence: Evidence.sign));
+  await sightings.add(sightingOf(null));
+}
+
+void main() {
+  setUpAll(initializeDateFormatting);
+
+  final screens = <String, (String, Future<void> Function(LiferDatabase)?)>{
+    'home, empty': (Routes.home, null),
+    'home': (Routes.home, _seed),
+    'find species': (Routes.add, _seed),
+    'log a sighting': (Routes.log(taxonId: 'inat:${blackbird.$1}'), _seed),
+    'species page': (Routes.taxon('inat:${blackbird.$1}'), _seed),
+    'full list': (Routes.list(), _seed),
+  };
+
+  for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
+    testApp('$name meets the accessibility guidelines', location: location, seed: seed, (
+      app,
+    ) async {
+      final tester = app.tester;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpAndSettle();
+
+      expect(_buttonsWithoutTap(tester), isEmpty, reason: 'buttons a screen reader cannot press');
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  }
+}
+
+/// Enabled buttons that a screen reader can reach but not press.
+List<String> _buttonsWithoutTap(WidgetTester tester) => [
+  for (final node in tester.semantics.simulatedAccessibilityTraversal())
+    if (node.getSemanticsData() case final data
+        when data.flagsCollection.isButton &&
+            data.flagsCollection.isEnabled != Tristate.isFalse &&
+            !data.hasAction(SemanticsAction.tap))
+      if (data.label.isEmpty) data.tooltip else data.label,
+];

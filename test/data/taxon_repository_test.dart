@@ -52,6 +52,18 @@ void main() {
     expect(summary.body, isNotEmpty);
   });
 
+  test('stores the IUCN status, whether it is native here, and subspecies', () async {
+    await taxa.refreshDetails('inat:12716', names: ukNames);
+    final blackbird = (await taxa.taxon('inat:12716'))!;
+    expect(blackbird.iucnStatus, 'LC');
+    expect(blackbird.establishmentMeans, 'native');
+
+    final subspecies = await taxa.watchChildren('inat:12716').first;
+    expect(subspecies, hasLength(7));
+    expect(subspecies.every((t) => t.rank == 'subspecies'), isTrue);
+    expect(subspecies.map((t) => t.commonName), contains('Western European Blackbird'));
+  });
+
   test('keeps only photos whose licence allows it, in order', () async {
     await taxa.refreshDetails('inat:12716', names: ukNames);
     final photos = await taxa.watchPhotos('inat:12716').first;

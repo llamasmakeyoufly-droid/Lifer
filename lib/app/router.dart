@@ -75,7 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/taxon/:taxonId',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) => SpeciesScreen(taxonId: state.pathParameters['taxonId']!),
+        builder: (context, state) => SpeciesScreen(
+          key: ValueKey(state.pathParameters['taxonId']),
+          taxonId: state.pathParameters['taxonId']!,
+        ),
       ),
       GoRoute(
         path: '/add',
@@ -83,7 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: FindSpeciesScreen(forSightingId: state.uri.queryParameters['sighting']),
+          child: FindSpeciesScreen(mode: FindMode.parse(state.uri.queryParameters['mode'])),
         ),
         routes: [
           GoRoute(
@@ -104,10 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'edit',
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) => LogSightingScreen(
-              sightingId: state.pathParameters['id'],
-              taxonId: state.uri.queryParameters['taxon'],
-            ),
+            builder: (context, state) => LogSightingScreen(sightingId: state.pathParameters['id']),
           ),
         ],
       ),
