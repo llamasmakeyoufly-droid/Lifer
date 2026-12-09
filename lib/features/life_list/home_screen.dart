@@ -1,0 +1,11 @@
+import 'package:material_ui/material_ui.dart';
+
+// Placeholder until the screen is built.
+class HomeScreen extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: Text('HomeScreen')));
+  }
+}

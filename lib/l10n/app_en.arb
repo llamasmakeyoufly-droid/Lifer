@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appTitle": "Lifer",
+  "tabLifeList": "Life list",
+  "tabTree": "Tree",
+  "tabProfile": "Profile",
+  "addSighting": "Add a sighting",
+  "searchSpecies": "Search species",
+  "comingSoon": "Coming soon",
+  "pageNotFound": "Page not found",
+  "goHome": "Go to your life list"
+}

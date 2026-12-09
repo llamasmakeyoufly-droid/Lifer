@@ -1,0 +1,22 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - lib/l10n/generated/**
+    - android/**
+    - ios/**
+  errors:
+    # Deprecations inside generated code and third-party bridges are not ours to fix.
+    deprecated_member_use_from_same_package: ignore
+
+linter:
+  rules:
+    # An app, not a published library.
+    public_member_api_docs: false
+    # dart format owns line length; long string literals are fine.
+    lines_longer_than_80_chars: false
+
+formatter:
+  page_width: 100
