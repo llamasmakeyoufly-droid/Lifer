@@ -17,74 +17,82 @@ class CreditsScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
-          children: [
-            const ScreenHeader(title: 'Sources and credits'),
-            const SizedBox(height: Insets.sm),
-            Text(
-              'Lifer is free, and built on open data and open-source software. Thank you to '
-              'everyone who shares them.',
-              style: text.bodyMedium?.copyWith(color: colors.ink2),
+        child: Measured(
+          builder: (context, extra) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              Insets.screen + extra,
+              Insets.xs,
+              Insets.screen + extra,
+              Insets.xl,
             ),
-            const SizedBox(height: Insets.md),
-            const _Credit(
-              title: 'iNaturalist',
-              body:
-                  'Names in many languages, the classification, photos and species totals. '
-                  'Lifer is an independent app, not made by iNaturalist.',
-              links: [
-                ('inaturalist.org', 'https://www.inaturalist.org'),
-                ('Terms of use', 'https://www.inaturalist.org/terms'),
-              ],
-            ),
-            const _Credit(
-              title: 'Photos',
-              body:
-                  'Every photo is shown with its author and licence: CC0, CC BY, CC BY-SA, '
-                  'CC BY-NC or CC BY-NC-SA. Photos without an open licence are never shown.',
-              links: [('About the licences', 'https://creativecommons.org/licenses/')],
-            ),
-            const _Credit(
-              title: 'Wikipedia',
-              body:
-                  'Species descriptions, under the Creative Commons Attribution-ShareAlike '
-                  '4.0 licence, each with a link to its article.',
-              links: [('Licence', 'https://creativecommons.org/licenses/by-sa/4.0/')],
-            ),
-            const _Credit(
-              title: 'Catalogue of Life',
-              body:
-                  'A second opinion on each species: its accepted name and identifier, '
-                  'under CC BY 4.0, matched through the GBIF API.',
-              links: [
-                ('catalogueoflife.org', 'https://www.catalogueoflife.org'),
-                ('gbif.org', 'https://www.gbif.org'),
-              ],
-            ),
-            const _Credit(
-              title: 'Fonts',
-              body:
-                  'Vollkorn, by The Vollkorn Project Authors, and Hanken Grotesk, by The '
-                  'Hanken Grotesk Project Authors, both under the SIL Open Font License 1.1.',
-              links: [('The licence', 'https://openfontlicense.org')],
-            ),
-            _Credit(
-              title: 'Open-source software',
-              body: 'Lifer is made with Flutter and many open-source packages.',
-              actions: [
-                InlineLink(
-                  label: 'Their licences',
-                  onPressed: () => showLicensePage(
-                    context: context,
-                    applicationName: 'Lifer',
-                    applicationVersion: AppConfig.version,
+            children: [
+              const ScreenHeader(title: 'Sources and credits'),
+              const SizedBox(height: Insets.sm),
+              Text(
+                'Lifer is free, and built on open data and open-source software. Thank you to '
+                'everyone who shares them.',
+                style: text.bodyMedium?.copyWith(color: colors.ink2),
+              ),
+              const SizedBox(height: Insets.md),
+              const _Credit(
+                title: 'iNaturalist',
+                body:
+                    'Names in many languages, the classification, photos and species totals. '
+                    'Lifer is an independent app, not made by iNaturalist.',
+                links: [
+                  ('inaturalist.org', 'https://www.inaturalist.org'),
+                  ('Terms of use', 'https://www.inaturalist.org/terms'),
+                ],
+              ),
+              const _Credit(
+                title: 'Photos',
+                body:
+                    'Every photo is shown with its author and licence: CC0, CC BY, CC BY-SA, '
+                    'CC BY-NC or CC BY-NC-SA. Photos without an open licence are never shown.',
+                links: [('About the licences', 'https://creativecommons.org/licenses/')],
+              ),
+              const _Credit(
+                title: 'Wikipedia',
+                body:
+                    'Species descriptions, under the Creative Commons Attribution-ShareAlike '
+                    '4.0 licence, each with a link to its article.',
+                links: [('Licence', 'https://creativecommons.org/licenses/by-sa/4.0/')],
+              ),
+              const _Credit(
+                title: 'Catalogue of Life',
+                body:
+                    'A second opinion on each species: its accepted name and identifier, '
+                    'under CC BY 4.0, matched through the GBIF API.',
+                links: [
+                  ('catalogueoflife.org', 'https://www.catalogueoflife.org'),
+                  ('gbif.org', 'https://www.gbif.org'),
+                ],
+              ),
+              const _Credit(
+                title: 'Fonts',
+                body:
+                    'Fira Sans and Fira Sans Condensed, by Erik Spiekermann and Carrois '
+                    'Apostrophe, © The Mozilla Foundation and Telefónica S.A., under the SIL '
+                    'Open Font License 1.1.',
+                links: [('The licence', 'https://openfontlicense.org')],
+              ),
+              _Credit(
+                title: 'Open-source software',
+                body: 'Lifer is made with Flutter and many open-source packages.',
+                actions: [
+                  InlineLink(
+                    label: 'Their licences',
+                    onPressed: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Lifer',
+                      applicationVersion: AppConfig.version,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const Divider(),
-          ],
+                ],
+              ),
+              const Divider(),
+            ],
+          ),
         ),
       ),
     );

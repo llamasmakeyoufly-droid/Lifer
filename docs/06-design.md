@@ -1,31 +1,37 @@
 # 6 · Design
 
-**Mockups:** [Lifer — app design](https://claude.ai/artifact/S78eYoUqbmeGBzEdpozxn4). The canvas holds the five core screens as a clickable prototype (press Play) and a design-system board. It predates the December 2026 redesign below, so its colours, type and cards are the old ones; the screen layouts and flows still hold. The screenshots in `test/goldens/screens/` show the app as it is now.
+**The spec:** [`DESIGN.md`](../DESIGN.md) at the root of the repository sets out the design system in full: its tokens, components and rules, written from the built app. [`PRODUCT.md`](../PRODUCT.md) says who Lifer is for and what it must never look like. This chapter is the overview: the direction, the navigation, the screens and how they behave.
 
-## Direction: a field register
+**Mockups:** [Lifer — app design](https://claude.ai/artifact/S78eYoUqbmeGBzEdpozxn4) holds the five core screens as a clickable prototype (press Play) and a design-system board. It shows the earlier field-register look: its flows still hold, but not its colours or type. The screenshots in `test/goldens/screens/` show the app as it is now.
 
-Lifer should look like a naturalist's notebook set in type: paper, ink and one green, with lists ruled like a register. It should not look like a generic app template.
+## Direction: your own map of the tree of life
 
-- **Paper and ink.** A near-white paper with green-black ink; secondary text is a muted green-grey, never a pale grey.
-- **One green, used sparingly.** The leaf green marks the main action, the selected state, focus, and lifers, and nothing else.
-- **Rules, not cards.** Lists are rows between hairline rules that span the text column. The only filled panels are wells, for a note or a notice, such as your latest note on a species. Nothing sits in a card inside a card.
-- **Square-ish.** Every box has a 4 px radius: fields, chips, buttons, thumbnails. Sheets and dialogs have 12 px. No button or chip is a pill.
-- **Type does the work.** A serif for names and headings, a grotesque for everything else, and no all-caps labels.
-- **Plain words.** Sentence case everywhere. Meta lines are joined with commas ("Garden, heard, 2nd sighting"), not middle dots. Status words are just words: "Lifer" in green, "To identify" in grey.
-- **Motion only for state.** Changes of state ease out quickly, nothing bounces, and reduced motion turns it off.
+Lifer looks like an Ordnance Survey Explorer map of the tree of life, made for one naturalist. A white map sheet sits under an Explorer-orange cover band. Each species' lineage is walked as a waymarked footpath, and the groups you have seen stand as tabs down the sheet's edge. It avoids the usual look of nature apps, with green photo cards, progress rings and badges. It also replaces the cream-and-serif "field register" that came before it, which read as a template.
+
+- **Cover and sheet.** The main screens (Home, Tree, Profile) open under a band in Explorer orange (`#F28A1E`), with a white sheet beneath. A group's page in the tree takes its group's colour for its band: Birds in lake blue, Plants in woodland green.
+- **The route.** A species' place in the tree is drawn as a footpath from its kingdom through class, order, family and genus to the species, with names set alternately above and below. The ground a sighting broke for you (a first bird, a new family) is washed in access-land yellow with an orange edge, and a line names the highest of it: "New kingdom for you: Plantae." Tap a waymark to open that group in the tree.
+- **The tab rail.** On Home, each group on your list stands as a tab down the right edge, its height in proportion to how many species you have seen in it. The latest sighting's group stands proud. Tap a tab, or slide a finger along the rail and let go, to open that group in the tree.
+- **Type does the work.** Fira Sans sets everything: bold for names, italic for scientific names. Fira Sans Condensed sets the map's own labels: the route, the tabs and the scale bar. Hierarchy comes from size and weight, never from cards.
+- **Marks mean numbers.** The scale bar measures your list against the next milestone, and a tab's height is a species count. There are no decorative badges, rings or confetti.
+- **Every record states its status where it sits:** "No. 3 on your list", "Lifer", "To identify", "Captive".
+- **Standard controls.** The navigation, buttons, fields, lists and dialogs are Material 3's, so the app works the way an Android or iPhone user expects. The map lends its look to the content, not to the controls.
 
 ### How it was made
 
-The direction was set with six design skills. Hallmark's *Garden* theme was the starting point: paper, a serif display face and a botanical green. Audits against avoid-ai-design, impeccable, taste and ui-ux-pro-max then changed four things: a whiter paper than Garden's oat, the green kept for state and action, rules in place of cards, and 4 px boxes in place of pills. Their rules were applied by hand, because none of their checkers reads Flutter code:
+The redesign followed [impeccable](https://github.com/pbakaus/impeccable)'s process:
 
-- impeccable's detector
-- avoid-ai-design's `detect.mjs`
-- hallmark's sloplint
-- taste's browser checks
+1. `PRODUCT.md` recorded who Lifer is for (all-round naturalists), when it is used (logging outdoors, and looking back at home), what should stand out (your sightings as a tree) and what to avoid (gamified, cutesy).
+2. A critique of the field-register look.
+3. A search for real-world visual languages that belong to naturalists.
+4. A seeded roll dealt the Ordnance Survey map against six challengers. You chose it, together with the fore-edge tabs of one challenger, an acetate tab board.
+5. A direction contract fixed the thesis, palette, type and first screen (`.impeccable/surfaces/`).
+6. The build.
+7. A finish review by a separate reviewer, against impeccable's craft floor and its Android and iOS references.
+8. `DESIGN.md` and `.impeccable/design.json`, written from the built app.
 
-Emil Kowalski's motion skill guided the motion: short durations and a strong ease-out. Every pair of colours was checked for WCAG contrast with a script before it went in.
+The screenshots for the review are Flutter test renders, not emulator captures, because the cloud session has no emulator.
 
-avoid-ai-design's checker now runs after every file Claude Code edits in this repository, and reports serious tells straight back to it. It reads web files only, so it covers mockups and pages rather than the Flutter code (see `.claude/hooks/avoid-ai-design/README.md`).
+avoid-ai-design's checker still runs after every file Claude Code edits in this repository, and reports serious tells straight back to it. It reads web files only, so it covers mockups and pages rather than the Flutter code (see `.claude/hooks/avoid-ai-design/README.md`).
 
 ## Principles
 
@@ -37,124 +43,117 @@ avoid-ai-design's checker now runs after every file Claude Code edits in this re
 
 ## Navigation
 
-- **Tab bar:** Home · Tree · **＋ Add** · Profile, in equal columns. The app opens on Home; the full life list is a pushed screen from it. Nearby joins as a fifth with the local packs of milestone 2, which puts Add in the centre.
-- **Pushed screens:** species page, tree levels, sighting detail and edit, taxonomy updates, settings pages.
-- **Modal flow:** Add sighting = find the species → log the details.
+- **Tabs:** Home, Tree and Profile, in a Material 3 navigation bar. On a screen 600 dp or wider (a tablet, or a phone on its side) the same tabs stand in a navigation rail at the side instead. Nearby joins them with the local packs of milestone 2.
+- **Log sighting:** one extended button, bottom right, on Home and Tree.
+- **Pushed screens:** species page, tree levels, the full life list, sighting detail and edit, taxonomy updates, settings pages.
+- **Modal flow:** log a sighting = find the species → log the details.
+- **Wide screens:** every screen keeps its content to one centred column 600 dp wide. Cover bands and photos still run to the edges.
 - **Deep links:** `lifer://taxon/{id}` and `lifer://sighting/{id}`. Inside the app these are already the routes `/taxon/{id}` and `/sighting/{id}`; the `lifer://` scheme is not registered with iOS or Android yet.
 
 ## Screens in v1
 
 | Screen | Purpose | In mockups | Built in milestone 1 |
 |---|---|---|---|
-| Home | A greeting with the date; notices (taxonomy changes, sightings waiting for a name); the latest sighting as a large photo with its story and, for a lifer, its number on the list; your list's total, new this year, kingdom bar and the next milestone; a strip of earlier sightings | Yes, as the earlier life list home | Yes. Redesigned after the first test build, which opened on a denser life list |
-| Tree: Your tree | The default view. A cladogram of only the species you have seen: Life, then kingdom, class, order and family, with your species at the tips. A run of groups where nothing else branches off shares one line ("Animals › Birds › Perching Birds › Thrushes"). Branches take the kingdom's colour. Tapping a group opens it in All life; its chevron folds it | No, designed in the app | Yes |
-| Tree: All life | Behind a "Your tree / All life" switch. Walk the whole hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
-| Species page | Full-width photo with its credit as a caption, names and authority, whether you have seen it, a short table of facts (IUCN status, origin, other names, subspecies), your sightings, classification with your count at each level, Wikipedia summary, cross-reference IDs | Yes | Yes |
+| Home | The cover band with the wordmark, search and the date. Notices (taxonomy changes, sightings waiting for a name). The latest sighting: its photo, with "No. N on your list" on a lifer; its names; the sighting told as a sentence; its route through the tree. Your life list: the count, new this year, and the scale bar to the next milestone. A strip of earlier sightings. The tab rail down the right edge | Yes, as the earlier life list home | Yes |
+| Tree: Your tree | The default view, under a "Tree of life" band. A cladogram of only the species you have seen: Life, then kingdom, class, order and family, with your species at the tips. A run of groups where nothing else branches off shares one line ("Animals › Birds › Perching Birds › Thrushes"). Each branch takes its group's colour. Tapping a group opens it in All life; its chevron folds it | No, designed in the app | Yes |
+| Tree: All life | Behind a "Your tree / All life" switch. Each group's page opens under a band in the group's colour, with its rank, other name and "N of T species seen", and its route from the kingdom. Then its members with "seen of total" and a bar where you have seen any. Sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
+| Species page | Full-width photo with its credit, names and authority, whether you have seen it ("First seen 14 Mar 2026, last seen 20 May, always at Garden."), your latest note, your sightings, its route through the tree and your count at each level, Wikipedia summary, cross-reference IDs | Yes | Yes |
 | Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes, except "Near you", which needs the local packs of milestone 2 |
-| Add 2 · log the sighting | Lifer line; when, where, how many; how you detected it (seen / heard only / signs / other); notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
+| Add 2 · log the sighting | Lifer line; when, where, how many; how you detected it (seen / heard only / signs / other); wild or not; notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
 | Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board | Partly: filter by group or name; sort by newest or oldest lifer, A–Z or most seen; list or grid. Year and evidence filters and taxonomic order are still to come |
-| Sighting detail and edit | The photo across the top with a "Lifer No. N" label; the names; the sighting told as a sentence ("Two birds heard at Garden this morning."); the first group it brought to your list ("A new family on your list: Thrushes (Turdidae).") or which sighting of the species it was; your note set as a quote; then the exact time, the place to the metre and the name as recorded. Edit everything; delete with undo | No, designed in the app | Yes |
+| Sighting detail and edit | The photo across the top, with "No. N on your list" on a lifer; the names; the sighting told as a sentence ("Two birds heard at Garden this morning."); its route through the tree, with the ground it broke washed yellow, or which sighting of the species it was; your note as a quotation; then the exact time, the place to the metre and the name as recorded. Edit everything; delete with undo | No, designed in the app | Yes |
 | Taxonomy updates | Swap notices; split chooser with candidate photos | No, designed in the app | Yes. A split doesn't yet suggest the species recorded nearest each sighting |
-| Settings | Region and names, what counts, export and import, cache size, sources and credits, about | No, designed in the app | Yes, as the Profile tab, without cache size |
+| Settings | Region and names, what counts, export and import, cache size, sources and credits, about | No, designed in the app | Yes, as the Profile tab under its own band, without cache size |
 | First run | Choose region (for names and ranking); explain location use (only when logging) | To design | Not yet. The region starts as the UK and is changed in Profile, and location is asked for only when you tap "Use my location" |
 
 ## Interaction details
 
-- **The lifer moment:** a green line under the species on the save screen ("New lifer: species #249 on your list"), a "Lifer!" message once it is saved, and a green "Lifer" beside the name in lists. On the sighting page and Home, a lifer's photo carries a paper label, "Lifer No. 249", like a specimen tag. It is pleased but calm.
-- **Sightings read as sentences:** the sighting page and Home tell a sighting the way a notebook would: how many (left out when it is one, the form's starting count), of what, how you knew, where and when. Recent times read as "this morning" or "last night", older ones as "on Monday afternoon, 7 December", and a date recorded only to the month or year says no more than that.
-- **Names:** the common name comes first, in the serif, with the scientific name always visible beneath it in the serif italic. A setting puts scientific names first. **Italicise genus and below only**; family and higher ranks stay upright. Above species, the rank comes first: "Genus *Turdus*".
+- **The lifer moment:**
+  - The save screen says the sighting is new ("New lifer: species #249 on your list"), and a "Lifer!" message follows once it is saved.
+  - On the sighting page and Home, a lifer's photo carries "No. 249 on your list" in access-land yellow.
+  - In lists a lifer carries a small yellow "Lifer" tag.
+  - Its route washes the ground it broke in yellow. It is pleased but calm.
+- **Sightings read as sentences:** the sighting page and Home tell a sighting the way a notebook would: how many (left out when it is one, the form's starting count), of what, how you knew, where and when. Recent times read as "this morning" or "last night", older ones as "on Monday afternoon, 7 December". A date recorded only to the month or year says no more than that.
+- **Names:**
+  - The common name comes first, in bold, with the scientific name always visible beneath it in italic. A setting puts scientific names first.
+  - **Italicise genus and below only**; family and higher ranks stay upright.
+  - Above species, the rank comes first: "Genus *Turdus*".
 - **Seen species** carry a tick, as on a checklist.
 - **Unidentified sightings** are marked "To identify", with a shortcut to identify them.
 - **Offline:** search says it can't reach iNaturalist, shows the species saved on the phone, and still offers save-as-unidentified. Nothing else changes.
 - **Totals** show "seen of total" against the reference taxonomy. Percentages appear only where they are meaningful.
 - **Ranks:** the species page lists the main ranks from kingdom to species, with intermediate ranks (subphylum, superfamily…) behind "Show all levels".
-- **Links** are underlined ink text set flush with the column, not coloured buttons. Rows that open a deeper level (a group in the tree, a settings page) end in a chevron; rows of records (sightings, species) do not.
+- **Links** are grid-blue text set flush with the column, not buttons. Rows that open a deeper level (a group in the tree, a settings page) end in a chevron; rows of records (sightings, species) do not.
 
-## Design tokens
+## Design tokens, in brief
 
-The tokens live in `lib/app/theme/` (`colors.dart` and `theme.dart`); this is a summary.
+The tokens live in `lib/app/theme/` (`colors.dart` and `theme.dart`). `DESIGN.md` has them in full.
 
 ### Colour roles
 
 | Role | Light | Dark | Use | Contrast (light / dark) |
 |---|---|---|---|---|
-| Paper | `#FAFAF7` | `#0F1410` | App background, fields | n/a |
-| Paper 2 | `#F1F2EC` | `#171E18` | Wells, tab bar, photo placeholders | n/a |
-| Paper 3 | `#E6E7DF` | `#1F2821` | Disabled buttons, switch tracks | n/a |
-| Ink | `#072311` | `#ECEADE` | Primary text | 16.0 / 15.4 on paper |
-| Ink 2 | `#223C28` | `#C9CDBE` | Secondary text | 11.5 / 11.5 |
-| Muted | `#4D5D4C` | `#A1AB9C` | Labels, metadata, scientific names | 6.7 / 7.8 (6.3 / 7.1 on paper 2) |
-| Rule | `#D7D9CE` | `#303830` | Hairlines between rows | decorative |
-| Rule 2 | `#7D8B78` | `#637060` | Field and chip outlines | 3.4 / 3.6 (non-text, needs 3:1) |
-| Leaf green | `#1F6A19` | `#99D079` | The main action, selection, focus, lifers | 6.4 / 10.3 |
-| On green | `#FAFAF7` | `#0F1410` | Text on green buttons | 6.4 / 10.3 |
-| Green soft | `#DBEFD1` | `#1C3517` | Selected chips | ink 13.7 / 11.1, green 5.5 / 7.4 |
-| Error | `#BE2323` | `#F6857A` | Errors | 5.8 / 7.6 |
+| Sheet | `#FFFFFF` | `#141312` | The map sheet: every screen's ground | n/a |
+| Sheet 2 | `#F3F2EF` | `#1E1D1B` | Photo wells, the navigation bar and rail | n/a |
+| Ink | `#1C1B19` | `#F2F0EB` | Primary text | 17.2 / 16.3 on the sheet |
+| Ink 2 | `#45423C` | `#D2CEC6` | Secondary text, the sighting's story | 10.0 / 11.8 |
+| Muted | `#5E5A52` | `#A9A49A` | Labels, metadata, scientific names | 6.9 / 7.5 (6.1 / 6.8 on sheet 2) |
+| Rule 2 | `#8A867D` | `#77736B` | Field and chip outlines | 3.6 / 3.9 (non-text, needs 3:1) |
+| Cover | `#F28A1E` | `#3D2408` | The cover band, under ink (light) or pale orange (dark) | 6.9 / 12.1 |
+| Action | `#F28A1E` | `#FF9E3D` | The Log sighting button and the main button on a screen, under ink | 6.9 / 8.4 |
+| Link | `#1F64B4` | `#8DB8F2` | Links, selection, focus | 5.9 / 9.1 |
+| Path | `#2F8F3A` | `#6CC77A` | Route lines, ticks, progress (marks only) | 4.1 / 8.9 (marks need 3:1) |
+| Access | `#FFF0A6`, edge `#CC6E00` | `#4A4012`, edge `#E0A040` | New ground and the lifer label | ink on it 15.0 / 9.1 |
+| Error | `#C8281A` | `#FF8A7A` | Errors | 5.6 / 8.1 |
 
-There is no second accent: the old amber for lifers is gone, and lifers share the one green.
+### Group colours (always paired with a label or icon)
 
-### Kingdom colours (always paired with a label or icon)
+Fourteen groups take colours from a map's own inks: birds in lake blue, mammals in road oxide, reptiles in heath olive, amphibians in boundary violet, fish in river blue, insects in minor-road yellow, arachnids in tourist magenta, molluscs in tide teal, plants in woodland green, fungi in contour brown, and so on. They colour the tabs, the branches of your tree and a group page's band. In dark mode the bands use a deep mix of each colour under a pale tint of it. Every pairing of text on a group colour meets AA.
 
-Field-guide pigments, used for the kingdom bar and group glyphs.
+### Type: Fira Sans and Fira Sans Condensed
 
-| Kingdom | Light | Dark |
-|---|---|---|
-| Animals | `#386695` | `#84AFDC` |
-| Plants | `#3F7932` | `#8BC27F` |
-| Fungi | `#855831` | `#CEA07B` |
-| Chromista | `#756A24` | `#BDB372` |
-| Protozoa | `#9D486C` | `#DD90AE` |
-| Bacteria | `#457179` | `#8AB3BB` |
-| Archaea | `#936D24` | `#D7B16F` |
-| Other | `#72726C` | `#ABABA4` |
-
-Every one is at least 4.5:1 on paper and 4.2:1 on paper 2 in light mode, and 7.0:1 in dark mode, well above the 3:1 that marks and icons need.
-
-### Type: Vollkorn and Hanken Grotesk
-
-Vollkorn, a book serif, sets names and headings; its italic sets scientific names. Hanken Grotesk sets everything else. Both are bundled under the SIL Open Font License, and both use lining figures: Vollkorn's own old-style figures make 0 read as o and 1 as I. Hanken's figures are all one width, so counts line up.
+Fira Sans, a humanist sans cut for small screens, sets everything; its italic sets scientific names. Fira Sans Condensed sets the map's own labels. Both are bundled under the SIL Open Font License, and counts use tabular figures so they line up.
 
 | Style | Font | Size / line height | Example |
 |---|---|---|---|
-| Display large | Vollkorn 600, −2% tracking | 104/100 | The life-list figure |
-| Display medium | Vollkorn 600 | 56/56 | The count at the top of the tree |
-| Headline large | Vollkorn 600 | 33/38 | Your life list, a species name |
-| Headline small | Vollkorn 600 | 23/28 | Screen headers |
-| Title large | Vollkorn 600 | 19/24 | Section headings |
-| Title medium | Vollkorn 600 | 17/22 | Eurasian Blackbird, in rows |
-| Scientific | Vollkorn 400 italic (genus and below) | 15/20 | *Turdus merula* |
-| Body | Hanken Grotesk 400 | 16/24, 14/20, 13/18 | Running text, notes, metadata |
-| Label | Hanken Grotesk 500 | 16/20, 14/18, 12/16 | Buttons, field labels, tab labels |
+| Wordmark | Fira Sans 800 | 28/32 | Lifer, on the Home band |
+| Headline large | Fira Sans 700 | 30/36 | A band's title: Tree of life, Aves |
+| Headline medium | Fira Sans 700 | 26/32 | A species name on Home and the sighting page |
+| Headline small | Fira Sans 600 | 22/28 | Screen headers |
+| Title large | Fira Sans 600 | 19/24 | Section headings |
+| Title medium | Fira Sans 600 | 16/22 | Eurasian Blackbird, in rows |
+| Scientific | Fira Sans 400 italic (genus and below) | 16/22 | *Turdus merula* |
+| Body | Fira Sans 400 | 16/24, 14/20, 13/18 | Running text, notes, metadata |
+| Label | Fira Sans 500 | 15/20, 14/18, 12/16 | Buttons, field labels, tab labels |
+| Map label | Fira Sans Condensed 500 | 13/16 | Route names, the tabs |
+| Map figure | Fira Sans Condensed 500, tabular | 12/14 | The scale bar's figures |
 
-Headings are tracked in slightly, from −0.4% at 19 px to −2% at 104 px. All sizes scale with the system text size, up to 200%.
+All sizes scale with the system text size.
 
 ### Spacing, shape and depth
 
-- **Spacing:** 4, 8, 12, 16, 20, 24 and 40. Screen margins are 20, and minimum touch targets 48.
-- **Radii:** 4 for every box (fields, chips, buttons, thumbnails, wells); 12 for sheets and dialogs.
-- **Depth:** flat. Hairline rules separate rows, and wells are a step darker than the paper. The only shadow is a faint one under pop-up menus.
-- **Fields:** a 1 px outline in rule 2 that turns into a 2 px green line on focus, with the label set above the box, not inside it.
-- **Buttons:** one filled green button per screen, for the main action; outlined buttons for the rest; links as underlined ink text.
-- **Press feedback:** a flat ink highlight, with no ripple.
+- **Spacing:** one 4 dp unit in whole multiples: 4, 8, 12, 16, 20, 24 and 40. Screen margins are 16, touch targets at least 48, and a column of content at most 600 wide.
+- **Radii:** 4 for everything on the sheet (photos, fields, chips, buttons, labels); 8 for sheets and dialogs that rise over it.
+- **Depth:** flat. Rules separate rows. Only what floats over the sheet casts a shadow: the Log sighting button, menus, dialogs, sheets and messages.
 - **Icons:** Material's outlined icons for the interface, filled for the selected tab. Birds, fish, reptiles, amphibians, spiders and fungi have line glyphs drawn in `group_icon.dart`, because the icon font has no bird but Flutter's mascot, and its fish is a meal on a plate. The other groups use the icon font.
-- **Photos:** square thumbnails with a 4 px radius and a hairline border, cropped and never stretched. The species photo runs full width, about 300 px tall, with its credit as a caption beneath it ("© Luiz Lapa, CC BY, iNaturalist") and its back and share buttons on paper discs. Until a photo loads its slot is paper 2, and when there is no open photo the slot shows the group glyph.
+- **Photos:** cropped and never stretched, always with a credit. Until a photo loads, its slot is sheet 2; with no open photo, the slot shows the group's glyph in its colour.
 
 ### Motion
 
 | Token | Duration | Use |
 |---|---|---|
-| Micro | 120 ms | Small changes, such as a thumbnail's photo arriving |
-| Short | 220 ms | Selection, such as the tab marker |
-| Long | 420 ms | Larger changes, such as the species photo arriving |
+| Micro | 100 ms | Small changes, such as a thumbnail's photo arriving |
+| Short | 200 ms | Selection, a tab sliding out, a value changing |
+| Long | 300 ms | Larger changes: the species photo arriving, a page |
 
-Easing is a quick ease-out, `Cubic(0.16, 1, 0.3, 1)`, for things arriving, and `Cubic(0.65, 0, 0.35, 1)` for things moving across. A photo and its placeholder cross-fade over the same time, so the photo shows when the fade ends. `Motion.of` returns zero when the system asks for reduced motion, so things change at once.
+Things arriving ease out with Material's standard curve, `Cubic(0.2, 0, 0, 1)`. Things moving across the screen use `Cubic(0.65, 0, 0.35, 1)`. Pages move with Android's predictive-back transition, and on the iPhone with its own slide and edge-swipe back. `Motion.of` returns zero when the system asks for reduced motion, so things change at once.
 
 ## Accessibility checklist
 
-- AA contrast for all text (ratios above).
-- Text scales up to 200%: rows grow to fit, and a name too long for its line ends in an ellipsis instead of overlapping.
-- Screen readers read each row as one item, in the order it is drawn: name, "Lifer", scientific name, place and date. The species photo reads "Photo 1 of 3 of Eurasian Blackbird", and its caption "Photo credit: © Luiz Lapa, CC BY, iNaturalist". Thumbnails are silent, because their row carries the name.
-- Touch targets are 48 dp or larger, and every icon-only button has a label.
+- AA contrast for all text (ratios above), in light and dark mode.
+- Text scales with the system setting: rows grow to fit, the route breaks long names over two lines or stacks its stops down the page, and a name too long for its line ends in an ellipsis instead of overlapping.
+- Screen readers read each row as one item, in the order it is drawn. A route's waymark reads as its rank, name and whether it is new ground ("Species Song Thrush, new ground"). A tab reads "Birds, 2 species", and opens its group. Thumbnails are silent, because their row carries the name.
+- Touch targets are 48 dp or larger, the route's waymarks included, and every icon-only button has a label.
 - Every screen is checked in CI against Flutter's tap-target, label and text-contrast guidelines.
 - Reduced motion is respected, and dark mode is supported.
 

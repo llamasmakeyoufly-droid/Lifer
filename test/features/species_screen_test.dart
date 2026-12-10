@@ -26,7 +26,7 @@ void main() {
       expect(app.adapter.requests.map((r) => r.uri.path), contains('/v1/taxa/12716'));
 
       await app.scrollTo(find.text('Your sightings'));
-      expect(find.text('First seen'), findsOneWidget);
+      expect(find.textContaining('Seen once, on'), findsOneWidget);
       await app.scrollTo(find.text('Where it sits in the tree'));
       expect(find.textContaining('Turdidae', findRichText: true), findsOneWidget);
       await app.scrollTo(find.text('About'));

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,36 +7,53 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
-import 'package:lifer/app/widgets/group_icon.dart';
+import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
-import 'package:lifer/domain/kingdom.dart';
 import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/milestones.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/sighting/sighting_story.dart';
 import 'package:lifer/features/taxonomy_updates/taxonomy_updates_providers.dart';
+import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Where the app opens: your latest sighting as large as the screen allows,
-/// your list so far, and the sightings before.
-class HomeScreen extends ConsumerWidget {
+/// Where the app opens, laid out like the cover and first fold of a walker's
+/// map: the orange cover with the date, your latest sighting and its route
+/// through the tree, your list measured against the next milestone, and
+/// the groups you have seen as tabs down the sheet's edge.
+class HomeScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final now = ref.watch(clockProvider)();
     final summary = ref.watch(lifeListSummaryProvider).value ?? LifeListSummary.empty;
     final latest = ref.watch(latestSightingsProvider).value ?? const [];
     final ordinals = ref.watch(sightingOrdinalsProvider).value ?? const {};
     final reviews = ref.watch(openReviewCountProvider).value ?? 0;
     final unidentified = ref.watch(unidentifiedSightingsProvider).value?.length ?? 0;
-    const margin = EdgeInsets.symmetric(horizontal: Insets.screen);
+    final tabs = latest.isEmpty ? const <RailTab>[] : _tabs(summary);
+    final rail = tabs.isNotEmpty;
 
     final notices = [
       if (reviews > 0)
@@ -56,118 +74,146 @@ class HomeScreen extends ConsumerWidget {
         ),
     ];
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(top: Insets.xxs, bottom: Insets.xxl),
-          children: [
-            const Padding(padding: margin, child: _Header()),
-            const SizedBox(height: Insets.sm),
-            Padding(
-              padding: margin,
-              child: _Greeting(now: now),
-            ),
-            for (final notice in notices) ...[
-              const SizedBox(height: Insets.sm),
-              Padding(padding: margin, child: notice),
-            ],
-            const SizedBox(height: Insets.xl),
-            if (latest.isEmpty)
-              const Padding(padding: margin, child: _StartList())
-            else ...[
-              Padding(
-                padding: margin,
-                child: _LatestSighting(
-                  item: latest.first,
-                  ordinal: ordinals[latest.first.sighting.id],
-                  now: now,
-                ),
-              ),
-              const SizedBox(height: Insets.xxl),
-              Padding(
-                padding: margin,
-                child: _ListSummary(summary: summary, year: now.year),
-              ),
-              if (latest.length > 1) ...[
-                const SizedBox(height: Insets.xxl),
-                const Padding(padding: margin, child: SectionHeader('Earlier sightings')),
-                const SizedBox(height: Insets.sm),
-                _SightingStrip(items: latest.sublist(1), ordinals: ordinals, now: now),
-              ],
-            ],
-          ],
+    final sheet = <Widget>[
+      for (final notice in notices) ...[notice, const Divider()],
+      const SizedBox(height: Insets.md),
+      if (latest.isEmpty)
+        const _StartList()
+      else ...[
+        _LatestSighting(item: latest.first, ordinal: ordinals[latest.first.sighting.id], now: now),
+        const SizedBox(height: Insets.xxl),
+        _ListSummary(summary: summary, year: now.year),
+        if (latest.length > 1) ...[
+          const SizedBox(height: Insets.xxl),
+          const SectionHeader('Earlier sightings'),
+          const SizedBox(height: Insets.xs),
+          _SightingStrip(items: latest.sublist(1), ordinals: ordinals, now: now),
+        ],
+      ],
+    ];
+
+    Widget page(double extra) => CoverPage(
+      controller: _scroll,
+      band: _HomeBand(now: now),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsetsDirectional.only(
+            start: Insets.screen,
+            // Clear of the rail: on a wide screen the column's own margin
+            // gives it room.
+            end: rail ? math.max(Insets.screen, TabRail.width + Insets.sm - extra) : Insets.screen,
+            // Clear of the Log sighting button.
+            bottom: LogSightingButton.clearance + Insets.md,
+          ),
+          sliver: SliverList.list(children: sheet),
         ),
+      ],
+    );
+    // One tree with or without the rail, so the sheet keeps its scroll
+    // position when the rail arrives.
+    return Scaffold(
+      body: Stack(
+        children: [
+          Measured(builder: (context, extra) => page(extra)),
+          // The rail rises with the cover as it scrolls away, and stops short
+          // of the Log sighting button.
+          if (rail)
+            ListenableBuilder(
+              listenable: _scroll,
+              builder: (context, child) {
+                final band = _HomeBand.heightOf(context);
+                final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+                final top =
+                    MediaQuery.paddingOf(context).top + math.max(0, band - offset) + Insets.md;
+                return PositionedDirectional(
+                  end: 0,
+                  top: top,
+                  bottom: LogSightingButton.height + LogSightingButton.margin + Insets.xs,
+                  child: child!,
+                );
+              },
+              child: TabRail(
+                tabs: tabs,
+                current: latest.first.taxon?.group,
+                onOpen: (group) => context.go(Routes.treeAt(group.taxonId)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// One tab per group on your list, most species first.
+  static List<RailTab> _tabs(LifeListSummary summary) {
+    final counts = <LifeGroup, int>{};
+    for (final (:group, :count) in summary.topGroups) {
+      final life = LifeGroup.of(group);
+      counts[life] = (counts[life] ?? 0) + count;
+    }
+    final tabs = [
+      for (final MapEntry(key: group, value: count) in counts.entries)
+        RailTab(group: group, count: count),
+    ]..sort((a, b) => b.count.compareTo(a.count));
+    return tabs;
+  }
+}
+
+/// The cover: the wordmark, search, and the date.
+class _HomeBand extends StatelessWidget {
+  const new({required this.now});
+
+  final DateTime now;
+
+  // The band's own padding, from [CoverBand].
+  static const double _top = Insets.xxs;
+  static const double _bottom = Insets.md;
+
+  /// The band's height at the current text size, for laying the rail below it.
+  static double heightOf(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = context.textStyles;
+    double line(TextStyle? style) => scaler.scale(style!.fontSize!) * style.height!;
+    return _top + math.max(Insets.touch, line(text.wordmark)) + line(text.labelLarge) + _bottom;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final text = context.textStyles;
+    return CoverBand(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Insets.touch),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text('Lifer', style: text.wordmark.copyWith(color: colors.coverMark)),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search),
+                  tooltip: 'Search species',
+                  onPressed: () => unawaited(context.push(Routes.search)),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            DateFormat('EEEE d MMMM', Format.locale).format(now),
+            style: text.labelLarge?.copyWith(color: colors.onCover),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// The wordmark and search.
-class _Header extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Row(
-      children: [
-        Icon(Icons.eco, color: colors.accent, size: 22),
-        const SizedBox(width: 6),
-        Semantics(
-          label: 'Lifer',
-          excludeSemantics: true,
-          child: Text(
-            'lifer',
-            style: context.textStyles.headlineSmall?.copyWith(fontSize: 26, height: 1),
-          ),
-        ),
-        const Spacer(),
-        Transform.translate(
-          // Lines the glyph up with the screen margin; the touch target
-          // reaches in from there.
-          offset: Offset(Directionality.of(context) == TextDirection.rtl ? -12 : 12, 0),
-          child: HeaderIconButton(
-            icon: Icons.search,
-            label: 'Search species',
-            onPressed: () => unawaited(context.push(Routes.search)),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// "Good morning", and the date.
-class _Greeting extends StatelessWidget {
-  const new({required this.now});
-
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.textStyles;
-    final greeting = switch (now.hour) {
-      >= 5 && < 12 => 'Good morning',
-      >= 12 && < 18 => 'Good afternoon',
-      _ => 'Good evening',
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(header: true, child: Text(greeting, style: text.headlineLarge)),
-        const SizedBox(height: 2),
-        Text(
-          DateFormat('EEEE d MMMM', Format.locale).format(now),
-          style: text.bodyLarge?.copyWith(color: context.colors.muted),
-        ),
-      ],
-    );
-  }
-}
-
-/// Your newest sighting, told as a note under its photo. A lifer wears a
-/// label with its number on your list.
+/// Your newest sighting: its photo, with a yellow label if it was a lifer;
+/// its name and story; and its route through the tree.
 class _LatestSighting extends ConsumerWidget {
   const new({required this.item, required this.ordinal, required this.now});
 
@@ -192,10 +238,13 @@ class _LatestSighting extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Latest sighting'),
-        const SizedBox(height: Insets.sm),
         PressableSurface(
           radius: Radii.box,
+          label: [
+            'Photo of ${taxon?.displayName ?? sighting.recordedName}',
+            if (lifer && number == null) 'a lifer',
+            if (lifer && number != null) 'number $number on your list',
+          ].join(', '),
           onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,28 +252,39 @@ class _LatestSighting extends ConsumerWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(Radii.box),
                 child: AspectRatio(
-                  aspectRatio: 3 / 2,
+                  aspectRatio: 16 / 9,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       LargePhoto(photo: photo, group: group),
                       if (lifer)
                         PositionedDirectional(
-                          start: Insets.sm,
-                          bottom: Insets.sm,
+                          start: Insets.xs,
+                          bottom: Insets.xs,
                           child: LiferLabel(number: number),
                         ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: Insets.sm),
+              if (photo == null) const SizedBox(height: Insets.sm),
+            ],
+          ),
+        ),
+        if (photo != null) PhotoCredit(photo: photo),
+        PressableSurface(
+          radius: Radii.box,
+          onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               if (taxon == null)
                 Wrap(
                   spacing: Insets.xs,
+                  runSpacing: Insets.xxs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(sighting.recordedName, style: text.headlineSmall),
+                    Text(sighting.recordedName, style: text.headlineMedium),
                     const Tag('To identify'),
                   ],
                 )
@@ -232,7 +292,7 @@ class _LatestSighting extends ConsumerWidget {
                 TaxonNameText(
                   taxon: taxon,
                   showRank: !taxon.isSpeciesOrBelow,
-                  primaryStyle: text.headlineSmall,
+                  primaryStyle: text.headlineMedium,
                   maxLines: 2,
                 ),
               const SizedBox(height: Insets.xs),
@@ -248,14 +308,17 @@ class _LatestSighting extends ConsumerWidget {
             ],
           ),
         ),
-        if (photo != null) PhotoCredit(photo: photo),
+        if (taxon != null) ...[
+          const SizedBox(height: Insets.md),
+          TaxonRoute(taxon: taxon, sightingId: sighting.id),
+        ],
       ],
     );
   }
 }
 
-/// How many species, how they split across the kingdoms, and the next
-/// round number to aim for.
+/// Your total, this year's lifers, and the distance to the next milestone
+/// on a scale bar.
 class _ListSummary extends StatelessWidget {
   const new({required this.summary, required this.year});
 
@@ -269,83 +332,9 @@ class _ListSummary extends StatelessWidget {
     final text = context.textStyles;
     final colors = context.colors;
     final total = summary.total;
-    final kingdoms = [
-      for (final kingdom in Kingdom.values)
-        if ((summary.kingdoms[kingdom] ?? 0) > 0) kingdom,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          'Your life list',
-          action: 'See your list',
-          onAction: () => unawaited(context.push(Routes.list())),
-        ),
-        MergeSemantics(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(Format.count(total), style: text.displaySmall),
-              const SizedBox(width: Insets.xs),
-              Expanded(
-                child: Text('species seen', style: text.bodyLarge?.copyWith(color: colors.ink2)),
-              ),
-            ],
-          ),
-        ),
-        if (summary.thisYear > 0)
-          Text(
-            '${Format.count(summary.thisYear)} new in $year',
-            style: text.labelMedium?.copyWith(color: colors.accent, fontWeight: FontWeight.w600),
-          ),
-        if (kingdoms.isNotEmpty) ...[
-          const SizedBox(height: Insets.md),
-          KingdomBar(counts: summary.kingdoms, height: 8),
-          const SizedBox(height: Insets.xs),
-          Wrap(
-            spacing: Insets.md,
-            runSpacing: Insets.xxs,
-            children: [
-              for (final kingdom in kingdoms)
-                MergeSemantics(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox.square(
-                        dimension: 8,
-                        child: ColoredBox(color: colors.kingdom(kingdom)),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${kingdom.label} ${Format.count(summary.kingdoms[kingdom]!)}',
-                        style: text.bodyMedium?.copyWith(color: colors.ink2),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ],
-        const SizedBox(height: Insets.lg),
-        _Milestone(total: total),
-      ],
-    );
-  }
-}
-
-/// How far you are from the next round number of species.
-class _Milestone extends StatelessWidget {
-  const new({required this.total});
-
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.textStyles;
     final next = Milestones.next(total);
     final previous = Milestones.previous(total);
-    final message = switch (total) {
+    final milestone = switch (total) {
       0 => 'Your first milestone is ${Format.count(next)} species.',
       _ when total == previous =>
         "You've reached ${Format.count(total)} species. Next, ${Format.count(next)}.",
@@ -354,9 +343,28 @@ class _Milestone extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(message, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
-        const SizedBox(height: Insets.xs),
-        ProgressTrack(value: (total - previous) / (next - previous), height: 4),
+        SectionHeader(
+          'Your life list',
+          action: 'See your list',
+          onAction: () => unawaited(context.push(Routes.list())),
+        ),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: total == 1 ? '1 species' : '${Format.count(total)} species',
+                style: text.titleMedium,
+              ),
+              if (summary.thisYear > 0)
+                TextSpan(text: ' · ${Format.count(summary.thisYear)} new in $year'),
+            ],
+          ),
+          style: text.bodyLarge?.copyWith(color: colors.ink2),
+        ),
+        const SizedBox(height: Insets.xxs),
+        Text(milestone, style: text.bodyMedium?.copyWith(color: colors.ink2)),
+        const SizedBox(height: Insets.sm),
+        ScaleBar(from: previous, to: next, value: total),
       ],
     );
   }
@@ -370,121 +378,101 @@ class _SightingStrip extends ConsumerWidget {
   final Map<String, int> ordinals;
   final DateTime now;
 
-  static const double _width = 136;
+  static const double _width = 128;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scientificFirst = ref.watch(settingsProvider.select((s) => s.scientificNamesFirst));
+    // At most eight, so laid out at once: the row is as tall as its tallest
+    // item at any text size.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Insets.sm,
+        children: [
+          for (final item in items) _item(context, item, scientificFirst: scientificFirst),
+        ],
+      ),
+    );
+  }
+
+  Widget _item(BuildContext context, SightingWithTaxon item, {required bool scientificFirst}) {
     final text = context.textStyles;
     final colors = context.colors;
-    final scientificFirst = ref.watch(settingsProvider.select((s) => s.scientificNamesFirst));
+    final taxon = item.taxon;
+    final sighting = item.sighting;
+    final names = taxon == null
+        ? null
+        : NamesForDisplay.of(taxon, scientificFirst: scientificFirst);
+    final lifer = ordinals[sighting.id] == 1;
     return SizedBox(
-      // A photo, two lines of name and two of detail, at any text size the
-      // row can hold.
-      height: _width + Insets.xs + MediaQuery.textScalerOf(context).scale(84),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-        itemCount: items.length,
-        separatorBuilder: (context, i) => const SizedBox(width: Insets.sm),
-        itemBuilder: (context, i) {
-          final item = items[i];
-          final taxon = item.taxon;
-          final sighting = item.sighting;
-          final names = taxon == null
-              ? null
-              : NamesForDisplay.of(taxon, scientificFirst: scientificFirst);
-          final lifer = ordinals[sighting.id] == 1;
-          return SizedBox(
-            width: _width,
-            child: PressableSurface(
-              radius: Radii.box,
-              onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TaxonThumb(
-                    photo: item.photo,
-                    group: taxon?.group ?? LifeGroup.other,
-                    size: _width,
-                  ),
-                  const SizedBox(height: Insets.xs),
-                  Text(
-                    names?.primary ?? sighting.recordedName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium?.copyWith(
-                      fontStyle: names?.primaryItalic ?? false ? FontStyle.italic : null,
-                    ),
-                  ),
-                  Text(
-                    Format.shortDate(
-                      sighting.observedLocal,
-                      precision: sighting.precision,
-                      now: now,
-                    ),
-                    style: text.labelMedium?.copyWith(color: colors.muted),
-                  ),
-                  if (taxon == null)
-                    const Tag('To identify')
-                  else if (lifer)
-                    const Tag('Lifer', good: true),
-                ],
+      width: _width,
+      child: PressableSurface(
+        radius: Radii.box,
+        onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other, size: _width),
+            const SizedBox(height: Insets.xs),
+            Text(
+              names?.primary ?? sighting.recordedName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium?.copyWith(
+                fontStyle: names?.primaryItalic ?? false ? FontStyle.italic : null,
               ),
             ),
-          );
-        },
+            Text(
+              Format.shortDate(sighting.observedLocal, precision: sighting.precision, now: now),
+              style: text.labelMedium?.copyWith(color: colors.muted),
+            ),
+            if (taxon == null || lifer) ...[
+              const SizedBox(height: Insets.xxs),
+              if (taxon == null) const Tag('To identify') else const Tag('Lifer', good: true),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// What a new list says: where to start.
+/// What a new list says: where to start, and the first milestone on the
+/// scale it will be measured against. Log sighting, below, is the way in.
 class _StartList extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
-    return Well(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Wrap(
-              spacing: Insets.md,
-              children: [
-                for (final group in const [
-                  LifeGroup.birds,
-                  LifeGroup.plants,
-                  LifeGroup.fungi,
-                  LifeGroup.insects,
-                  LifeGroup.mammals,
-                ])
-                  GroupIcon(group, size: 28),
-              ],
-            ),
-          ),
-          const SizedBox(height: Insets.md),
-          Semantics(header: true, child: Text('Start your list', style: text.titleLarge)),
-          const SizedBox(height: Insets.xs),
-          Text(
-            'Log the first thing you see: a bird, a tree, a mushroom. '
-            'It saves straight away, even offline.',
-            style: text.bodyLarge?.copyWith(color: context.colors.ink2),
-          ),
-          const SizedBox(height: Insets.lg),
-          FilledButton(
-            onPressed: () => unawaited(context.push(Routes.add)),
-            child: const Text('Log a sighting'),
-          ),
-        ],
-      ),
+    final colors = context.colors;
+    final first = Milestones.next(0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Insets.lg),
+        Semantics(header: true, child: Text('Start your list', style: text.headlineMedium)),
+        const SizedBox(height: Insets.xs),
+        Text(
+          'Log the first thing you see: a bird, a tree, a mushroom. '
+          'It saves straight away, even offline, and starts your tree.',
+          style: text.bodyLarge?.copyWith(color: colors.ink2),
+        ),
+        const SizedBox(height: Insets.xxl),
+        Text(
+          'Your first milestone is ${Format.count(first)} species.',
+          style: text.bodyMedium?.copyWith(color: colors.ink2),
+        ),
+        const SizedBox(height: Insets.sm),
+        ScaleBar(from: 0, to: first, value: 0),
+      ],
     );
   }
 }
 
-/// Something waiting for you, in a well that opens it.
+/// Something waiting for you: a row that opens it.
 class _Notice extends StatelessWidget {
   const new({required this.icon, required this.text, required this.onTap});
 
@@ -496,21 +484,22 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return PressableSurface(
-      color: colors.paper2,
-      radius: Radii.box,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: 14),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
         child: Row(
           children: [
-            Icon(icon, color: colors.accent, size: 20),
+            Icon(icon, color: colors.link, size: 20),
             const SizedBox(width: Insets.sm),
             Expanded(
-              child: Text(
-                text,
-                style: context.textStyles.bodyLarge?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w500,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+                child: Text(
+                  text,
+                  style: context.textStyles.bodyLarge?.copyWith(
+                    color: colors.ink,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),

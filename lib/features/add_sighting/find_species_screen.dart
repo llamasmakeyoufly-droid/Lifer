@@ -175,129 +175,139 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
     const margin = EdgeInsets.symmetric(horizontal: Insets.screen);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xxs, Insets.screen, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ScreenHeader(title: title, close: widget.mode != FindMode.browse),
-                  const SizedBox(height: Insets.xs),
-                  if (widget.mode != FindMode.browse) ...[
-                    const GroupLabel('What did you see?'),
+        child: Measured(
+          builder: (context, extra) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  Insets.screen + extra,
+                  Insets.xxs,
+                  Insets.screen + extra,
+                  0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ScreenHeader(title: title, close: widget.mode != FindMode.browse),
                     const SizedBox(height: Insets.xs),
-                  ],
-                  _SearchField(controller: _controller, onChanged: _onChanged),
-                ],
-              ),
-            ),
-            const SizedBox(height: Insets.sm),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                padding: margin,
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _GroupChip(
-                    label: 'All life',
-                    selected: _group == null,
-                    onSelected: () => setState(() => _group = null),
-                  ),
-                  for (final group in _quickGroups)
-                    _GroupChip(
-                      label: group.label,
-                      selected: _group == group,
-                      onSelected: () => setState(() => _group = _group == group ? null : group),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 2,
-              child: _searching ? const LinearProgressIndicator(minHeight: 2) : null,
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: Insets.sm, bottom: Insets.xl),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                children: [
-                  if (_query.isEmpty)
-                    ..._recentSpecies()
-                  else ...[
-                    if (_offline)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Insets.screen,
-                          0,
-                          Insets.screen,
-                          Insets.sm,
-                        ),
-                        child: Text(
-                          "Can't reach iNaturalist right now, so these are the species saved on this phone.",
-                          style: text.bodyMedium?.copyWith(color: colors.ink2),
-                        ),
-                      ),
-                    if (results.isNotEmpty) ...[
-                      const Padding(padding: margin, child: GroupLabel('Matches')),
-                      const SizedBox(height: Insets.xs),
-                      RuledList(
-                        top: true,
-                        bottom: true,
-                        children: [
-                          for (final result in results)
-                            _ResultRow(result: result, onTap: () => _choose(result)),
-                        ],
-                      ),
-                    ] else if (!_searching)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Insets.screen,
-                          vertical: Insets.md,
-                        ),
-                        child: Text(
-                          _offline || _query.length < 2
-                              ? 'No saved species match “$_query”.'
-                              : 'Nothing matches “$_query”. Try a shorter or different name.',
-                          style: text.bodyLarge?.copyWith(color: colors.ink2),
-                        ),
-                      ),
                     if (widget.mode != FindMode.browse) ...[
-                      const SizedBox(height: Insets.lg),
-                      Padding(
-                        padding: margin,
-                        child: OutlinedButton(
-                          onPressed: _saveUnidentified,
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Insets.md,
-                              vertical: Insets.sm,
-                            ),
+                      const GroupLabel('What did you see?'),
+                      const SizedBox(height: Insets.xs),
+                    ],
+                    _SearchField(controller: _controller, onChanged: _onChanged),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Insets.sm),
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _GroupChip(
+                      label: 'All life',
+                      selected: _group == null,
+                      onSelected: () => setState(() => _group = null),
+                    ),
+                    for (final group in _quickGroups)
+                      _GroupChip(
+                        label: group.label,
+                        selected: _group == group,
+                        onSelected: () => setState(() => _group = _group == group ? null : group),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: extra),
+                child: SizedBox(
+                  height: 2,
+                  child: _searching ? const LinearProgressIndicator(minHeight: 2) : null,
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(extra, Insets.sm, extra, Insets.xl),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  children: [
+                    if (_query.isEmpty)
+                      ..._recentSpecies()
+                    else ...[
+                      if (_offline)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Insets.screen,
+                            0,
+                            Insets.screen,
+                            Insets.sm,
                           ),
                           child: Text(
-                            'Not sure? Save “$_unidentifiedName” and identify later',
-                            textAlign: TextAlign.center,
+                            "Can't reach iNaturalist right now, so these are the species saved on this phone.",
+                            style: text.bodyMedium?.copyWith(color: colors.ink2),
                           ),
+                        ),
+                      if (results.isNotEmpty) ...[
+                        const Padding(padding: margin, child: GroupLabel('Matches')),
+                        const SizedBox(height: Insets.xs),
+                        RuledList(
+                          top: true,
+                          bottom: true,
+                          children: [
+                            for (final result in results)
+                              _ResultRow(result: result, onTap: () => _choose(result)),
+                          ],
+                        ),
+                      ] else if (!_searching)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Insets.screen,
+                            vertical: Insets.md,
+                          ),
+                          child: Text(
+                            _offline || _query.length < 2
+                                ? 'No saved species match “$_query”.'
+                                : 'Nothing matches “$_query”. Try a shorter or different name.',
+                            style: text.bodyLarge?.copyWith(color: colors.ink2),
+                          ),
+                        ),
+                      if (widget.mode != FindMode.browse) ...[
+                        const SizedBox(height: Insets.lg),
+                        Padding(
+                          padding: margin,
+                          child: OutlinedButton(
+                            onPressed: _saveUnidentified,
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Insets.md,
+                                vertical: Insets.sm,
+                              ),
+                            ),
+                            child: Text(
+                              'Not sure? Save “$_unidentifiedName” and identify later',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                    if (hasList || _query.isNotEmpty) ...[
+                      const SizedBox(height: Insets.md),
+                      Padding(
+                        padding: margin,
+                        child: Text(
+                          'Species you have seen come first, with a tick. '
+                          'Names you have searched before work offline.',
+                          style: text.bodySmall?.copyWith(color: colors.muted),
                         ),
                       ),
                     ],
                   ],
-                  if (hasList || _query.isNotEmpty) ...[
-                    const SizedBox(height: Insets.md),
-                    Padding(
-                      padding: margin,
-                      child: Text(
-                        'Species you have seen come first, with a tick. '
-                        'Names you have searched before work offline.',
-                        style: text.bodySmall?.copyWith(color: colors.muted),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

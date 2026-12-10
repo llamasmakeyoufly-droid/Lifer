@@ -2,7 +2,7 @@ import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/domain/life_group.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A simple glyph for each everyday group, drawn in its kingdom's colour.
+/// A simple glyph for each everyday group, drawn in the group's map ink.
 ///
 /// The animals people log most, and the fungi, are drawn here as line
 /// glyphs on a 24-unit grid, like a field guide's margin marks: the icon
@@ -35,7 +35,7 @@ class GroupIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? context.colors.kingdom(group.kingdom);
+    final tint = color ?? context.colors.groupLine(group);
     final data = iconData(group);
     if (data != null) return Icon(data, size: size, color: tint);
     return CustomPaint(size: Size.square(size), painter: _GlyphPainter(group, tint));

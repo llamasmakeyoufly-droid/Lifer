@@ -1,9 +1,25 @@
 import 'package:lifer/app/theme/theme.dart';
-import 'package:lifer/domain/kingdom.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An icon button for headers. Plain on the page; over a photograph it sits
-/// on a paper disc so it stays legible whatever the picture.
+/// Gives [builder] the margin to add at each side of a screen's content,
+/// beyond [Insets.screen], so that its column runs no wider than
+/// [Insets.measure]: zero on a phone. Scroll views take it as padding, so
+/// they still scroll from anywhere across the screen.
+class Measured extends StatelessWidget {
+  const new({required this.builder, super.key});
+
+  final Widget Function(BuildContext context, double extra) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => builder(context, Insets.extra(constraints.maxWidth)),
+    );
+  }
+}
+
+/// An icon button for headers. Plain on the sheet; over a photograph it sits
+/// on a white disc so it stays legible whatever the picture.
 class HeaderIconButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -30,8 +46,10 @@ class HeaderIconButton extends StatelessWidget {
       tooltip: label,
       icon: Icon(icon, size: 24),
       style: IconButton.styleFrom(
-        backgroundColor: overPhoto ? colors.paper.withValues(alpha: 0.92) : null,
-        foregroundColor: colors.ink,
+        backgroundColor: overPhoto ? colors.sheet.withValues(alpha: 0.92) : null,
+        // Over a photo, ink on the disc; elsewhere the ink around it, such as
+        // a cover band's.
+        foregroundColor: overPhoto ? colors.ink : IconTheme.of(context).color,
         fixedSize: overPhoto ? const Size.square(40) : null,
         minimumSize: overPhoto ? const Size.square(40) : null,
         padding: overPhoto ? EdgeInsets.zero : null,
@@ -87,7 +105,8 @@ class PressableSurface extends StatelessWidget {
 }
 
 /// A recessed panel in the second neutral, for a note or a small group of
-/// facts that belong together. Never put one inside another.
+/// facts that belong together. Never put one inside another, and never use
+/// one as a card around a record: records sit on the sheet.
 class Well extends StatelessWidget {
   const new({required this.child, super.key, this.padding = const EdgeInsets.all(Insets.md)});
 
@@ -98,7 +117,7 @@ class Well extends StatelessWidget {
   Widget build(BuildContext context) {
     // A Material, not a coloured box, so taps on rows inside show.
     return Material(
-      color: context.colors.paper2,
+      color: context.colors.sheet2,
       borderRadius: BorderRadius.circular(Radii.box),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
@@ -201,54 +220,21 @@ class GroupLabel extends StatelessWidget {
   }
 }
 
-/// The share of species in each kingdom, as one flat bar of plate colours.
-class KingdomBar extends StatelessWidget {
-  const new({required this.counts, super.key, this.height = 6});
-
-  final Map<Kingdom, int> counts;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final segments = [
-      for (final kingdom in Kingdom.values)
-        if ((counts[kingdom] ?? 0) > 0) (kingdom, counts[kingdom]!),
-    ];
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: height,
-        child: segments.isEmpty
-            ? ColoredBox(color: colors.rule)
-            : Row(
-                // Childless boxes are as small as they're allowed to be.
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < segments.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 2),
-                    Expanded(
-                      flex: segments[i].$2,
-                      child: ColoredBox(color: colors.kingdom(segments[i].$1)),
-                    ),
-                  ],
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-/// A thin bar for how much of a whole you have, such as species seen out of
-/// a group's total. Decorative: say the numbers in text as well.
+/// A thin bar for how much of a whole you have walked, such as species seen
+/// out of a group's total, in footpath green or a group's own ink.
+/// Decorative: say the numbers in text as well.
 ///
 /// Any share above nothing shows at least a sliver, so that one species out
 /// of a million still registers.
 class ProgressTrack extends StatelessWidget {
-  const new({required this.value, super.key, this.height = 3});
+  const new({required this.value, super.key, this.height = 3, this.color});
 
   /// From 0 to 1.
   final double value;
   final double height;
+
+  /// The walked share. Footpath green unless given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +253,7 @@ class ProgressTrack extends StatelessWidget {
                 child: SizedBox(
                   width: value > 0 ? share.clamp(height, constraints.maxWidth) : 0,
                   height: height,
-                  child: ColoredBox(color: colors.accent),
+                  child: ColoredBox(color: color ?? colors.path),
                 ),
               );
             },
@@ -354,7 +340,7 @@ class ScreenHeader extends StatelessWidget {
       child: Row(
         children: [
           _BackButton(
-            icon: close ? Icons.close : Icons.arrow_back,
+            icon: close ? Icons.close : Icons.adaptive.arrow_back,
             label: close ? 'Close' : 'Back',
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
           ),
@@ -422,14 +408,21 @@ class BottomActionBar extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.paper,
+        color: colors.sheet,
         border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.sm, Insets.screen, Insets.sm),
-          child: child,
+        child: Measured(
+          builder: (context, extra) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              Insets.screen + extra,
+              Insets.sm,
+              Insets.screen + extra,
+              Insets.sm,
+            ),
+            child: child,
+          ),
         ),
       ),
     );

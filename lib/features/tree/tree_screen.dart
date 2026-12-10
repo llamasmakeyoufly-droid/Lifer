@@ -5,13 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/species/species_providers.dart';
+import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:lifer/features/tree/tree_providers.dart';
 import 'package:lifer/features/tree/your_tree_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,24 +45,22 @@ class _YourTreeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tree = ref.watch(yourTreeProvider).value;
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
-              sliver: SliverToBoxAdapter(child: _RootHeader(intro: yourTreeIntro(tree))),
-            ),
-            const YourTreeSliver(),
-          ],
-        ),
+      body: CoverPage(
+        band: const TitleBand(title: 'Tree of life'),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, 0),
+            sliver: SliverToBoxAdapter(child: _RootHeader(intro: yourTreeIntro(tree))),
+          ),
+          const YourTreeSliver(),
+        ],
       ),
     );
   }
 }
 
-/// The tab's title, the switch between the two trees, and a line on what
-/// the one showing is.
+/// The switch between the two trees, and a line on what the one showing
+/// is.
 class _RootHeader extends ConsumerWidget {
   const new({required this.intro});
 
@@ -71,9 +72,6 @@ class _RootHeader extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: Insets.md),
-        Semantics(header: true, child: Text('Tree of life', style: text.headlineLarge)),
-        const SizedBox(height: Insets.md),
         SegmentedButton<TreeView>(
           segments: const [
             ButtonSegment(value: TreeView.yours, label: Text('Your tree')),
@@ -106,7 +104,6 @@ class _GroupScreen extends ConsumerWidget {
     final refresh = ref.watch(refreshTreeLevelProvider(id));
     final node = ref.watch(taxonProvider(id)).value;
     final members = ref.watch(taxonChildrenProvider(id)).value ?? const [];
-    final ancestors = ref.watch(taxonAncestorsProvider(id)).value ?? const [];
     final seen = ref.watch(seenCountsProvider).value ?? const {};
     final options = ref.watch(treeOptionsProvider);
     final scientificFirst = ref.watch(settingsProvider.select((s) => s.scientificNamesFirst));
@@ -123,253 +120,218 @@ class _GroupScreen extends ConsumerWidget {
 
     void retry() => ref.invalidate(refreshTreeLevelProvider(id));
 
+    // A group's page takes its tab's colour; Life, and the branches that
+    // hold more than one group, keep the cover's.
+    final group = node == null || _mixed.contains(id) ? null : node.group;
+    final ink = group == null ? colors.onCover : colors.onGroupCover(group);
+    final total = node?.speciesTotal;
+    final count = seen[id] ?? 0;
+    final band = isRoot
+        ? const TitleBand(title: 'Tree of life')
+        : TitleBand(
+            back: true,
+            title: node == null ? 'Group' : _title(node, scientificFirst),
+            color: group == null ? null : colors.groupCover(group),
+            foreground: ink,
+            actions: [
+              if (node != null)
+                HeaderIconButton(
+                  icon: Icons.info_outline,
+                  label: 'About ${node.displayName}',
+                  onPressed: () => context.push(Routes.taxon(node.id)),
+                ),
+            ],
+            below: [
+              if (node != null) _RankLine(node: node, scientificFirst: scientificFirst, ink: ink),
+              const SizedBox(height: Insets.xxs),
+              Text(
+                total == null
+                    ? '${Format.count(count)} species seen'
+                    : '${Format.count(count)} of ${Format.count(total)} species seen',
+                style: text.bodyLarge?.copyWith(color: ink),
+              ),
+            ],
+          );
+
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
-              sliver: SliverList.list(
-                children: [
-                  if (isRoot)
-                    const _RootHeader(
-                      intro: "Every group of living things, and how much of each you've seen.",
-                    )
-                  else ...[
-                    ScreenHeader(
-                      title: node == null ? 'Group' : _title(node, scientificFirst),
-                      actions: [
-                        if (node != null)
-                          HeaderIconButton(
-                            icon: Icons.info_outline,
-                            label: 'About ${node.displayName}',
-                            onPressed: () => context.push(Routes.taxon(node.id)),
-                          ),
-                      ],
-                    ),
-                    if (node != null) _RankLine(node: node, scientificFirst: scientificFirst),
-                    if (ancestors.isNotEmpty) _Breadcrumbs(ancestors: ancestors),
-                  ],
-                  SizedBox(height: isRoot ? Insets.lg : Insets.sm),
-                  _LevelSummary(node: node, seen: seen[id] ?? 0, isRoot: isRoot),
-                  if (members.isNotEmpty) ...[
-                    const SizedBox(height: Insets.md),
-                    _Controls(options: options),
-                  ],
-                  if (refresh.hasError && members.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xs),
-                      child: Text(
-                        "Can't reach iNaturalist, so this shows the groups saved on this phone.",
-                        style: text.bodySmall?.copyWith(color: colors.ink2),
-                      ),
-                    ),
-                  if (options.seenOnly && hidden > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xs),
-                      child: Text(
-                        'Hiding ${Format.count(hidden)} $groupWord with nothing on your list.',
-                        style: text.bodySmall?.copyWith(color: colors.muted),
-                      ),
-                    ),
-                  const SizedBox(height: Insets.xs),
+      body: CoverPage(
+        band: band,
+        color: group == null ? null : colors.groupCover(group),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, 0),
+            sliver: SliverList.list(
+              children: [
+                if (isRoot) ...[
+                  const _RootHeader(
+                    intro: "Every group of living things, and how much of each you've seen.",
+                  ),
+                  const SizedBox(height: Insets.sm),
+                  _RootSummary(seen: count, total: total),
+                ] else if (node != null) ...[
+                  TaxonRoute(taxon: node, onOwnPage: true),
                 ],
+                if (members.isNotEmpty) ...[
+                  const SizedBox(height: Insets.md),
+                  _Controls(options: options),
+                ],
+                if (refresh.hasError && members.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.xs),
+                    child: Text(
+                      "Can't reach iNaturalist, so this shows the groups saved on this phone.",
+                      style: text.bodySmall?.copyWith(color: colors.ink2),
+                    ),
+                  ),
+                if (options.seenOnly && hidden > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.xs),
+                    child: Text(
+                      'Hiding ${Format.count(hidden)} $groupWord with nothing on your list.',
+                      style: text.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                const SizedBox(height: Insets.xs),
+              ],
+            ),
+          ),
+          if (shown.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Insets.screen,
+                  0,
+                  Insets.screen,
+                  LogSightingButton.clearance,
+                ),
+                child: switch ((refresh, members.isEmpty)) {
+                  (AsyncLoading(), true) => const Padding(
+                    padding: EdgeInsets.all(Insets.xl),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  (AsyncError(), true) => MessageView(
+                    icon: Icons.cloud_off,
+                    title: "Can't load this group",
+                    message: 'Its members appear once Lifer can reach iNaturalist.',
+                    actionLabel: 'Try again',
+                    onAction: retry,
+                  ),
+                  (_, true) => Text(
+                    'Nothing is listed below this level.',
+                    style: text.bodyMedium?.copyWith(color: colors.ink2),
+                  ),
+                  (_, false) => Text(
+                    "You haven't seen anything in this group yet.",
+                    style: text.bodyMedium?.copyWith(color: colors.ink2),
+                  ),
+                },
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: LogSightingButton.clearance),
+              // Ruled rows, with a rule above the first and below the last.
+              sliver: SliverList.separated(
+                itemCount: shown.length + 2,
+                itemBuilder: (context, i) => i == 0 || i == shown.length + 1
+                    ? const SizedBox.shrink()
+                    : _MemberTile(member: shown[i - 1], seen: seen[shown[i - 1].id] ?? 0),
+                separatorBuilder: (context, i) =>
+                    const Divider(indent: Insets.screen, endIndent: Insets.screen),
               ),
             ),
-            if (shown.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Insets.screen, 0, Insets.screen, Insets.xl),
-                  child: switch ((refresh, members.isEmpty)) {
-                    (AsyncLoading(), true) => const Padding(
-                      padding: EdgeInsets.all(Insets.xl),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    (AsyncError(), true) => MessageView(
-                      icon: Icons.cloud_off,
-                      title: "Can't load this group",
-                      message: 'Its members appear once Lifer can reach iNaturalist.',
-                      actionLabel: 'Try again',
-                      onAction: retry,
-                    ),
-                    (_, true) => Text(
-                      'Nothing is listed below this level.',
-                      style: text.bodyMedium?.copyWith(color: colors.ink2),
-                    ),
-                    (_, false) => Text(
-                      "You haven't seen anything in this group yet.",
-                      style: text.bodyMedium?.copyWith(color: colors.ink2),
-                    ),
-                  },
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.only(bottom: Insets.xl),
-                // Ruled rows, with a rule above the first and below the last.
-                sliver: SliverList.separated(
-                  itemCount: shown.length + 2,
-                  itemBuilder: (context, i) => i == 0 || i == shown.length + 1
-                      ? const SizedBox.shrink()
-                      : _MemberTile(member: shown[i - 1], seen: seen[shown[i - 1].id] ?? 0),
-                  separatorBuilder: (context, i) =>
-                      const Divider(indent: Insets.screen, endIndent: Insets.screen),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
+
+  /// Life, the animals, and the animal branches that hold more than one
+  /// group: chordates, vertebrates, arthropods, hexapods and chelicerates.
+  static const Set<String> _mixed = {
+    TaxonIds.life,
+    'inat:1',
+    'inat:2',
+    'inat:355675',
+    'inat:47120',
+    'inat:372739',
+    'inat:245097',
+  };
 
   static String _title(TaxonRow node, bool scientificFirst) =>
       scientificFirst ? node.scientificName : node.displayName;
 }
 
-/// "Class  Aves" under the title.
+/// "Class  Aves" under the title, in the band's [ink].
 class _RankLine extends StatelessWidget {
-  const new({required this.node, required this.scientificFirst});
+  const new({required this.node, required this.scientificFirst, required this.ink});
 
   final TaxonRow node;
   final bool scientificFirst;
+  final Color ink;
 
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
-    final colors = context.colors;
     // The title already shows the scientific name when there's no other.
     final other = !node.hasCommonName
         ? null
         : scientificFirst
         ? node.displayName
         : node.scientificName;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: Insets.touch + Insets.xs),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: rankLabel(node.rank),
-              style: text.labelMedium?.copyWith(color: colors.muted),
-            ),
-            if (other != null) ...[
-              const TextSpan(text: ' '),
-              TextSpan(
-                text: other,
-                style: !scientificFirst
-                    ? text.scientific.copyWith(
-                        color: colors.ink2,
-                        fontStyle: node.isItalic ? FontStyle.italic : FontStyle.normal,
-                      )
-                    : null,
-              ),
-            ],
-          ],
-        ),
-        style: text.bodyMedium?.copyWith(color: colors.ink2),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
-/// The way back up: Life › Animals › Chordates.
-class _Breadcrumbs extends ConsumerWidget {
-  const new({required this.ancestors});
-
-  /// From the root down to the parent.
-  final List<TaxonRow> ancestors;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final crumbs = [
-      for (final (i, ancestor) in ancestors.indexed) ...[
-        if (i > 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.xxs),
-            child: ExcludeSemantics(
-              child: Icon(Icons.chevron_right, size: 16, color: colors.muted),
-            ),
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: rankLabel(node.rank),
+            style: text.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w600),
           ),
-        // Flush links: "All life" is wider than a touch target, so the
-        // trail starts on the margin.
-        InlineLink(
-          label: ancestor.id == TaxonIds.life ? 'All life' : ancestor.displayName,
-          onPressed: () {
-            if (ancestor.id == TaxonIds.life) {
-              // Back to the top of all of life, not your own tree.
-              ref.read(treeViewProvider.notifier).view = TreeView.all;
-              context.go(Routes.tree);
-            } else {
-              context.go(Routes.treeAt(ancestor.id));
-            }
-          },
-        ),
-      ],
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        // Scrolled to the end, so that a long path shows the nearest levels.
-        reverse: true,
-        child: ConstrainedBox(
-          // At least as wide as the screen, so that a short path sits on the left.
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Row(children: crumbs),
-        ),
+          if (other != null) ...[
+            const TextSpan(text: '  '),
+            TextSpan(
+              text: other,
+              style: TextStyle(
+                fontStyle: !scientificFirst && node.isItalic ? FontStyle.italic : FontStyle.normal,
+              ),
+            ),
+          ],
+        ],
       ),
+      style: text.bodyLarge?.copyWith(color: ink),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }
 
-/// Species seen in this group, out of how many there are.
-class _LevelSummary extends StatelessWidget {
-  const new({required this.node, required this.seen, required this.isRoot});
+/// Your species out of all of life's, said rather than drawn: at this
+/// scale any bar would read as empty.
+class _RootSummary extends StatelessWidget {
+  const new({required this.seen, required this.total});
 
-  final TaxonRow? node;
   final int seen;
-  final bool isRoot;
+  final int? total;
 
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final colors = context.colors;
-    final total = node?.speciesTotal;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MergeSemantics(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(Format.count(seen), style: text.displayMedium),
-              const SizedBox(width: Insets.xs),
-              Expanded(
-                child: Text(
-                  total == null ? 'species seen' : 'of ${Format.count(total)} species seen',
-                  style: text.bodyMedium?.copyWith(color: colors.ink2),
-                ),
-              ),
-            ],
+    final total = this.total;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: seen == 1 ? '1 species' : '${Format.count(seen)} species',
+            style: text.titleMedium,
           ),
-        ),
-        if (total != null && total > 0) ...[
-          const SizedBox(height: Insets.xs),
-          ProgressTrack(value: seen / total, height: 4),
+          TextSpan(
+            text: total == null
+                ? ' on your list.'
+                : ' on your list, of the ${Format.count(total)} iNaturalist knows. '
+                      'The totals grow as new species are described.',
+          ),
         ],
-        if (isRoot)
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.sm),
-            child: Text(
-              'Totals are the species iNaturalist lists, so they grow as new ones are described.',
-              style: text.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ),
-      ],
+      ),
+      style: text.bodyMedium?.copyWith(color: colors.ink2),
     );
   }
 }
@@ -491,13 +453,18 @@ class _MemberTile extends ConsumerWidget {
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
                             count,
-                            style: text.labelMedium?.copyWith(color: colors.muted),
+                            style: text.labelMedium?.copyWith(
+                              color: seen > 0 ? colors.ink : colors.muted,
+                              fontWeight: seen > 0 ? FontWeight.w600 : null,
+                            ),
                           ),
                         ),
                       ],
                     ],
                   ),
-                  if (total != null && total > 0) ...[
+                  // How far into the group you have walked: drawn only once
+                  // you have set foot in it.
+                  if (total != null && total > 0 && seen > 0) ...[
                     const SizedBox(height: Insets.xs),
                     ProgressTrack(value: seen / total),
                   ],

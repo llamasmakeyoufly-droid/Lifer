@@ -84,133 +84,145 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.xs, 0),
-              child: ScreenHeader(
-                title: 'Life list',
-                actions: [
-                  IconButton(
-                    tooltip: _grid ? 'Show as a list' : 'Show as a grid',
-                    onPressed: () => setState(() => _grid = !_grid),
-                    icon: Icon(_grid ? Icons.view_list_outlined : Icons.grid_view_outlined),
-                  ),
-                  PopupMenuButton<_Sort>(
-                    tooltip: 'Sort',
-                    icon: const Icon(Icons.sort),
-                    initialValue: _sort,
-                    onSelected: (sort) => setState(() => _sort = sort),
-                    itemBuilder: (context) => [
-                      for (final sort in _Sort.values)
-                        PopupMenuItem(value: sort, child: Text(sort.label)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
-              child: TextField(
-                onChanged: (value) => setState(() => _filter = value),
-                decoration: const InputDecoration(
-                  hintText: 'Filter your list',
-                  prefixIcon: Icon(Icons.search),
-                ),
-              ),
-            ),
-            const SizedBox(height: Insets.xs),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _FilterChip(
-                    label: 'All',
-                    selected: _group == null,
-                    onSelected: () => setState(() => _group = null),
-                  ),
-                  for (final MapEntry(key: group, value: count) in orderedGroups)
-                    _FilterChip(
-                      label: LifeGroup.of(group).label,
-                      count: count,
-                      selected: _group == group,
-                      onSelected: () => setState(() => _group = group),
-                    ),
-                  if (unidentified.isNotEmpty)
-                    _FilterChip(
-                      label: 'To identify',
-                      count: unidentified.length,
-                      selected: showingUnidentified,
-                      onSelected: () => setState(() => _group = _unidentified),
-                    ),
-                ],
-              ),
-            ),
-            if (entries.isNotEmpty || showingUnidentified) ...[
+        child: Measured(
+          builder: (context, extra) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Insets.screen,
-                  Insets.sm,
-                  Insets.screen,
+                padding: EdgeInsets.fromLTRB(
+                  Insets.screen + extra,
                   Insets.xs,
+                  Insets.xs + extra,
+                  0,
                 ),
-                child: Text(summary, style: text.bodyMedium?.copyWith(color: colors.muted)),
-              ),
-              const Divider(indent: Insets.screen, endIndent: Insets.screen),
-            ],
-            Expanded(
-              child: showingUnidentified
-                  ? ListView(
-                      padding: const EdgeInsets.only(bottom: Insets.xl),
-                      children: [
-                        RuledList(
-                          bottom: true,
-                          children: [
-                            for (final item in unidentified)
-                              SightingTile(item: item, ordinal: null),
-                          ],
-                        ),
-                      ],
-                    )
-                  : shown.isEmpty
-                  ? Center(
-                      child: MessageView(
-                        title: entries.isEmpty ? 'Nothing here yet' : 'No matches',
-                        message: entries.isEmpty
-                            ? 'Species you log appear here.'
-                            : 'Try another name or group.',
-                      ),
-                    )
-                  : _grid
-                  ? GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                        Insets.screen,
-                        Insets.md,
-                        Insets.screen,
-                        Insets.xl,
-                      ),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 140,
-                        mainAxisSpacing: Insets.md,
-                        crossAxisSpacing: Insets.sm,
-                        // A square photo, then two lines of name.
-                        childAspectRatio: 0.66,
-                      ),
-                      itemCount: shown.length,
-                      itemBuilder: (context, i) => _GridTile(entry: shown[i]),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: Insets.xl),
-                      itemCount: shown.length,
-                      separatorBuilder: (context, i) =>
-                          const Divider(indent: Insets.screen, endIndent: Insets.screen),
-                      itemBuilder: (context, i) => _Row(entry: shown[i]),
+                child: ScreenHeader(
+                  title: 'Life list',
+                  actions: [
+                    IconButton(
+                      tooltip: _grid ? 'Show as a list' : 'Show as a grid',
+                      onPressed: () => setState(() => _grid = !_grid),
+                      icon: Icon(_grid ? Icons.view_list_outlined : Icons.grid_view_outlined),
                     ),
-            ),
-          ],
+                    PopupMenuButton<_Sort>(
+                      tooltip: 'Sort',
+                      icon: const Icon(Icons.sort),
+                      initialValue: _sort,
+                      onSelected: (sort) => setState(() => _sort = sort),
+                      itemBuilder: (context) => [
+                        for (final sort in _Sort.values)
+                          PopupMenuItem(value: sort, child: Text(sort.label)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  Insets.screen + extra,
+                  Insets.xs,
+                  Insets.screen + extra,
+                  0,
+                ),
+                child: TextField(
+                  onChanged: (value) => setState(() => _filter = value),
+                  decoration: const InputDecoration(
+                    hintText: 'Filter your list',
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Insets.xs),
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _FilterChip(
+                      label: 'All',
+                      selected: _group == null,
+                      onSelected: () => setState(() => _group = null),
+                    ),
+                    for (final MapEntry(key: group, value: count) in orderedGroups)
+                      _FilterChip(
+                        label: LifeGroup.of(group).label,
+                        count: count,
+                        selected: _group == group,
+                        onSelected: () => setState(() => _group = group),
+                      ),
+                    if (unidentified.isNotEmpty)
+                      _FilterChip(
+                        label: 'To identify',
+                        count: unidentified.length,
+                        selected: showingUnidentified,
+                        onSelected: () => setState(() => _group = _unidentified),
+                      ),
+                  ],
+                ),
+              ),
+              if (entries.isNotEmpty || showingUnidentified) ...[
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Insets.screen + extra,
+                    Insets.sm,
+                    Insets.screen + extra,
+                    Insets.xs,
+                  ),
+                  child: Text(summary, style: text.bodyMedium?.copyWith(color: colors.muted)),
+                ),
+                Divider(indent: Insets.screen + extra, endIndent: Insets.screen + extra),
+              ],
+              Expanded(
+                child: showingUnidentified
+                    ? ListView(
+                        padding: EdgeInsets.fromLTRB(extra, 0, extra, Insets.xl),
+                        children: [
+                          RuledList(
+                            bottom: true,
+                            children: [
+                              for (final item in unidentified)
+                                SightingTile(item: item, ordinal: null),
+                            ],
+                          ),
+                        ],
+                      )
+                    : shown.isEmpty
+                    ? Center(
+                        child: MessageView(
+                          title: entries.isEmpty ? 'Nothing here yet' : 'No matches',
+                          message: entries.isEmpty
+                              ? 'Species you log appear here.'
+                              : 'Try another name or group.',
+                        ),
+                      )
+                    : _grid
+                    ? GridView.builder(
+                        padding: EdgeInsets.fromLTRB(
+                          Insets.screen + extra,
+                          Insets.md,
+                          Insets.screen + extra,
+                          Insets.xl,
+                        ),
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 140,
+                          mainAxisSpacing: Insets.md,
+                          crossAxisSpacing: Insets.sm,
+                          // A square photo, then two lines of name.
+                          childAspectRatio: 0.66,
+                        ),
+                        itemCount: shown.length,
+                        itemBuilder: (context, i) => _GridTile(entry: shown[i]),
+                      )
+                    : ListView.separated(
+                        padding: EdgeInsets.fromLTRB(extra, 0, extra, Insets.xl),
+                        itemCount: shown.length,
+                        separatorBuilder: (context, i) =>
+                            const Divider(indent: Insets.screen, endIndent: Insets.screen),
+                        itemBuilder: (context, i) => _Row(entry: shown[i]),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

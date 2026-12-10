@@ -275,152 +275,159 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
-          children: [
-            ScreenHeader(title: _editing ? 'Edit sighting' : 'New sighting'),
-            const SizedBox(height: Insets.xs),
-            _SpeciesBlock(
-              taxon: taxon,
-              photo: photo,
-              unidentifiedName: _unidentifiedName,
-              onChange: _changeSpecies,
-              status: _statusFor(taxon, check, rules),
+        child: Measured(
+          builder: (context, extra) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              Insets.screen + extra,
+              Insets.xs,
+              Insets.screen + extra,
+              Insets.xl,
             ),
-            const SizedBox(height: Insets.md),
-            const Divider(),
-            const SizedBox(height: Insets.lg),
-            _Field(
-              label: 'When',
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: _PickerButton(
-                      icon: Icons.calendar_today_outlined,
-                      label: _dateLabel(),
-                      semanticLabel:
-                          'Date: ${Format.longDate(_observedAt, DatePrecision.day)}. Change date',
-                      onPressed: _pickDate,
-                    ),
-                  ),
-                  const SizedBox(width: Insets.xs),
-                  Expanded(
-                    flex: 2,
-                    child: _PickerButton(
-                      icon: Icons.schedule,
-                      label: _precision == DatePrecision.minute
-                          ? Format.time(_observedAt)
-                          : 'Any time',
-                      semanticLabel: _precision == DatePrecision.minute
-                          ? 'Time: ${Format.time(_observedAt)}. Change time'
-                          : 'No time set. Add a time',
-                      onPressed: _pickTime,
-                    ),
-                  ),
-                ],
+            children: [
+              ScreenHeader(title: _editing ? 'Edit sighting' : 'New sighting'),
+              const SizedBox(height: Insets.xs),
+              _SpeciesBlock(
+                taxon: taxon,
+                photo: photo,
+                unidentifiedName: _unidentifiedName,
+                onChange: _changeSpecies,
+                status: _statusFor(taxon, check, rules),
               ),
-            ),
-            if (_precision == DatePrecision.minute)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: InlineLink(
-                  label: "I don't know the time",
-                  onPressed: () => setState(() => _precision = DatePrecision.day),
+              const SizedBox(height: Insets.md),
+              const Divider(),
+              const SizedBox(height: Insets.lg),
+              _Field(
+                label: 'When',
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: _PickerButton(
+                        icon: Icons.calendar_today_outlined,
+                        label: _dateLabel(),
+                        semanticLabel:
+                            'Date: ${Format.longDate(_observedAt, DatePrecision.day)}. Change date',
+                        onPressed: _pickDate,
+                      ),
+                    ),
+                    const SizedBox(width: Insets.xs),
+                    Expanded(
+                      flex: 2,
+                      child: _PickerButton(
+                        icon: Icons.schedule,
+                        label: _precision == DatePrecision.minute
+                            ? Format.time(_observedAt)
+                            : 'Any time',
+                        semanticLabel: _precision == DatePrecision.minute
+                            ? 'Time: ${Format.time(_observedAt)}. Change time'
+                            : 'No time set. Add a time',
+                        onPressed: _pickTime,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: Insets.lg),
-            _Field(
-              label: 'Where',
-              child: TextField(
-                controller: _place,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(hintText: 'A place name, such as Garden'),
+              if (_precision == DatePrecision.minute)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: InlineLink(
+                    label: "I don't know the time",
+                    onPressed: () => setState(() => _precision = DatePrecision.day),
+                  ),
+                ),
+              const SizedBox(height: Insets.lg),
+              _Field(
+                label: 'Where',
+                child: TextField(
+                  controller: _place,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(hintText: 'A place name, such as Garden'),
+                ),
               ),
-            ),
-            if (places.isNotEmpty) ...[
-              const SizedBox(height: Insets.xs),
-              Wrap(
-                spacing: Insets.xs,
-                children: [
-                  for (final place in places)
-                    ActionChip(
-                      label: Text(place),
-                      onPressed: () => setState(() => _place.text = place),
-                    ),
-                ],
+              if (places.isNotEmpty) ...[
+                const SizedBox(height: Insets.xs),
+                Wrap(
+                  spacing: Insets.xs,
+                  children: [
+                    for (final place in places)
+                      ActionChip(
+                        label: Text(place),
+                        onPressed: () => setState(() => _place.text = place),
+                      ),
+                  ],
+                ),
+              ],
+              if (_location case final location?)
+                _LocationRow(
+                  accuracy: location.accuracy,
+                  onRemove: () => setState(() => _location = null),
+                )
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: InlineLink(
+                    label: _locating ? 'Finding you…' : 'Use my location',
+                    onPressed: _locating ? null : _useLocation,
+                    icon: _locating
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.my_location, size: 18),
+                  ),
+                ),
+              const SizedBox(height: Insets.md),
+              _Field(
+                label: 'Recorded by',
+                child: Wrap(
+                  spacing: Insets.xs,
+                  children: [
+                    for (final evidence in Evidence.values)
+                      ChoiceChip(
+                        label: Text(evidenceLabel(evidence)),
+                        selected: _evidence == evidence,
+                        showCheckmark: false,
+                        onSelected: (_) => setState(() => _evidence = evidence),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Insets.lg),
+              const Divider(),
+              _CountStepper(count: _count, onChanged: (count) => setState(() => _count = count)),
+              const Divider(),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _isWild,
+                onChanged: (value) => setState(() => _isWild = value),
+                title: const Text('Wild'),
+                subtitle: const Text(
+                  'Turn off for pets, zoo animals and planted or cultivated plants.',
+                ),
+              ),
+              const Divider(),
+              const SizedBox(height: Insets.lg),
+              _Field(
+                label: 'Notes',
+                child: TextField(
+                  controller: _notes,
+                  minLines: 3,
+                  maxLines: 8,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Behaviour, habitat, who you were with',
+                  ),
+                ),
+              ),
+              const SizedBox(height: Insets.lg),
+              Text(
+                "Saved on this phone first. Names and photos refresh when you're online.",
+                style: text.bodySmall?.copyWith(color: colors.muted),
               ),
             ],
-            if (_location case final location?)
-              _LocationRow(
-                accuracy: location.accuracy,
-                onRemove: () => setState(() => _location = null),
-              )
-            else
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: InlineLink(
-                  label: _locating ? 'Finding you…' : 'Use my location',
-                  onPressed: _locating ? null : _useLocation,
-                  icon: _locating
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.my_location, size: 18),
-                ),
-              ),
-            const SizedBox(height: Insets.md),
-            _Field(
-              label: 'Recorded by',
-              child: Wrap(
-                spacing: Insets.xs,
-                children: [
-                  for (final evidence in Evidence.values)
-                    ChoiceChip(
-                      label: Text(evidenceLabel(evidence)),
-                      selected: _evidence == evidence,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _evidence = evidence),
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: Insets.lg),
-            const Divider(),
-            _CountStepper(count: _count, onChanged: (count) => setState(() => _count = count)),
-            const Divider(),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _isWild,
-              onChanged: (value) => setState(() => _isWild = value),
-              title: const Text('Wild'),
-              subtitle: const Text(
-                'Turn off for pets, zoo animals and planted or cultivated plants.',
-              ),
-            ),
-            const Divider(),
-            const SizedBox(height: Insets.lg),
-            _Field(
-              label: 'Notes',
-              child: TextField(
-                controller: _notes,
-                minLines: 3,
-                maxLines: 8,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Behaviour, habitat, who you were with',
-                ),
-              ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Text(
-              "Saved on this phone first. Names and photos refresh when you're online.",
-              style: text.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ],
+          ),
         ),
       ),
       // Always in reach: most sightings need nothing but the species.

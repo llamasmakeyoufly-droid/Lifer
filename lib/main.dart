@@ -19,10 +19,8 @@ Future<void> main() async {
 }
 
 Stream<LicenseEntry> _fontLicences() async* {
-  for (final (family, asset) in [
-    ('Vollkorn', 'assets/fonts/OFL-Vollkorn.txt'),
-    ('Hanken Grotesk', 'assets/fonts/OFL-HankenGrotesk.txt'),
-  ]) {
-    yield LicenseEntryWithLineBreaks([family], await rootBundle.loadString(asset));
-  }
+  yield LicenseEntryWithLineBreaks([
+    'Fira Sans',
+    'Fira Sans Condensed',
+  ], await rootBundle.loadString('assets/fonts/OFL-FiraSans.txt'));
 }

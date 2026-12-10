@@ -10,7 +10,7 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   testApp('find a species, then save it as a lifer', (app) async {
-    await app.tester.tap(find.bySemanticsLabel('Add a sighting'));
+    await app.tester.tap(find.text('Log sighting'));
     await app.tester.pumpAndSettle();
     await app.type('blackbird');
     expect(find.text('Matches'), findsOneWidget);
@@ -23,7 +23,7 @@ void main() {
     await app.tap(find.text('Heard only'));
     await app.tap(find.text('Save sighting'));
     expect(find.text('Lifer! Eurasian Blackbird is species number 1.'), findsOneWidget);
-    expect(find.text('Your life list'), findsOneWidget);
+    await app.scrollTo(find.text('Your life list'));
 
     final saved = await app.db.select(app.db.sightings).getSingle();
     expect(saved.taxonId, 'inat:12716');
@@ -44,9 +44,8 @@ void main() {
       await app.tap(find.text('Save sighting'));
       expect(find.text('Saved Eurasian Blackbird'), findsOneWidget);
       // On Home as the latest sighting, but not as a lifer.
-      expect(find.text('Latest sighting'), findsOneWidget);
       expect(find.text('Seen in captivity this afternoon.'), findsOneWidget);
-      expect(find.text('Lifer'), findsNothing);
+      expect(find.textContaining('on your list'), findsNothing);
     },
   );
 

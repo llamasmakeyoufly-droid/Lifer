@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @addSighting.
   ///
   /// In en, this message translates to:
-  /// **'Add a sighting'**
+  /// **'Log sighting'**
   String get addSighting;
 
   /// No description provided for @searchSpecies.

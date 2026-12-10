@@ -66,7 +66,7 @@ In use at the end of milestone 1 (versions as of 9 Dec 2026; `pubspec.lock` has 
 | Localisation | flutter_localizations, intl | SDK, 0.20.3 | ARB files, en-GB first |
 | Testing | flutter_test | SDK | Unit, widget, accessibility and screenshot (golden) tests, with real fonts loaded |
 | Lints | very_good_analysis | 11.1.0 | Strict static analysis |
-| Fonts | Vollkorn and Hanken Grotesk, bundled (SIL Open Font Licence) | n/a | Bundled rather than fetched at runtime, for offline use and privacy |
+| Fonts | Fira Sans and Fira Sans Condensed, bundled (SIL Open Font Licence) | n/a | Bundled rather than fetched at runtime, for offline use and privacy |
 
 Planned, for when their features arrive:
 

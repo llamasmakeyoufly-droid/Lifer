@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/services.dart';
 import 'package:lifer/app/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:lifer/app/theme/colors.dart';
 
-/// Spacing and sizes from the design system (docs/06-design.md): a 4 px
-/// rhythm, tight within a group and generous between groups.
+/// Spacing and sizes (see DESIGN.md): one 4 dp unit, used in whole
+/// multiples, tight within a group and generous between groups.
 abstract final class Insets {
   static const xxs = 4.0;
   static const xs = 8.0;
@@ -15,35 +19,47 @@ abstract final class Insets {
   static const xxl = 40.0;
 
   /// Horizontal screen margin.
-  static const screen = 20.0;
+  static const screen = 16.0;
 
   /// Minimum touch target.
   static const touch = 48.0;
+
+  /// The widest a column of content runs: about 70 characters of body
+  /// text. A wider screen centres the column.
+  static const measure = 600.0;
+
+  /// The margin to add at each side of content [width] wide, beyond
+  /// [screen], that holds its column to [measure]. Zero on a phone.
+  static double extra(double width) => math.max(0, (width - measure) / 2 - screen);
+
+  /// From this width the tabs move from the bar at the bottom to a rail at
+  /// the side: tablets, and phones on their side.
+  static const railFrom = 600.0;
 }
 
-/// One small radius for everything with corners (photos, wells, fields,
-/// buttons, chips) and a softer one for sheets and dialogs that rise over
-/// the page. Round things are circles.
+/// Corners: one small radius for everything that sits on the sheet (photos,
+/// fields, buttons, chips, labels), twice that for sheets and dialogs that
+/// rise over it. Round things are circles.
 abstract final class Radii {
   static const box = 4.0;
-  static const sheet = 12.0;
+  static const sheet = 8.0;
 }
 
-/// Motion is for state, never decoration: a press, a selection, a sheet
-/// rising. Durations stay short so the app keeps up with the person.
+/// Motion is for state, never decoration: a press, a selection, a page
+/// arriving. One curve, short durations, and nothing at all when the person
+/// has asked for less motion.
 abstract final class Motion {
   /// Small state changes, such as a thumbnail's photo arriving.
-  static const micro = Duration(milliseconds: 120);
+  static const micro = Duration(milliseconds: 100);
 
-  /// Selection, such as the tab marker; expanding a row; a value changing.
-  static const short = Duration(milliseconds: 220);
+  /// Selection, a tab opening, a value changing.
+  static const short = Duration(milliseconds: 200);
 
-  /// Larger changes: the species photo arriving, anything that crosses the
-  /// screen.
-  static const long = Duration(milliseconds: 420);
+  /// Larger changes: the species photo arriving, a page.
+  static const long = Duration(milliseconds: 300);
 
-  /// A strong ease-out: quick to answer, gentle to settle.
-  static const easeOut = Cubic(0.16, 1, 0.3, 1);
+  /// Material's standard ease: quick to answer, gentle to settle.
+  static const easeOut = Cubic(0.2, 0, 0, 1);
 
   /// For something moving from one place on screen to another.
   static const easeInOut = Cubic(0.65, 0, 0.35, 1);
@@ -53,14 +69,14 @@ abstract final class Motion {
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }
 
-/// Vollkorn: headings, species names and the life-list figure, in its
-/// lining figures: its own are old-style, where 0 reads as o and 1 as I.
-/// Its italic is kept for scientific names.
-const _serif = 'Vollkorn';
+/// Fira Sans: everything, from the wordmark to the credits. A humanist sans
+/// cut for small screens, close kin to the lettering of a walker's map.
+/// Its italic sets scientific names.
+const _sans = 'FiraSans';
 
-/// Hanken Grotesk: labels, controls and running text. Its figures are all
-/// one width, so counts line up in columns.
-const _sans = 'HankenGrotesk';
+/// Fira Sans Condensed: the map's own labels, where words must fit beside
+/// a mark: waypoints on a route, tabs down the sheet's edge, a scale.
+const _condensed = 'FiraSansCondensed';
 
 TextStyle _style(
   String family,
@@ -69,6 +85,7 @@ TextStyle _style(
   double lineHeight, {
   double tracking = 0,
   bool italic = false,
+  bool tabular = false,
 }) {
   return TextStyle(
     fontFamily: family,
@@ -78,37 +95,38 @@ TextStyle _style(
     height: lineHeight / size,
     letterSpacing: size * tracking,
     leadingDistribution: TextLeadingDistribution.even,
-    fontFeatures: family == _serif ? const [FontFeature.liningFigures()] : null,
+    fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
   );
 }
 
-/// The type scale: steps of about 1.2 from a 16 px body, fixed rather than
-/// fluid, and scaled with the system text size.
+/// The type scale. Hierarchy comes from size and weight alone, in steps
+/// big enough to see: 34, 30, 26, 22, 19, 16, 14, 12. Sizes are in sp, so
+/// they follow the system text size.
 TextTheme _textTheme(LiferColors c) {
   return TextTheme(
-    // The life-list figure.
-    displayLarge: _style(_serif, FontWeight.w600, 104, 100, tracking: -0.02),
-    // Large figures elsewhere, such as the count at the top of the tree.
-    displayMedium: _style(_serif, FontWeight.w600, 56, 56, tracking: -0.015),
-    displaySmall: _style(_serif, FontWeight.w600, 40, 44, tracking: -0.012),
-    // Titles: the home screen, the species name, screen headers.
-    headlineLarge: _style(_serif, FontWeight.w600, 33, 38, tracking: -0.012),
-    headlineMedium: _style(_serif, FontWeight.w600, 28, 32, tracking: -0.012),
-    headlineSmall: _style(_serif, FontWeight.w600, 23, 28, tracking: -0.008),
+    displayLarge: _style(_sans, FontWeight.w700, 48, 52, tracking: -0.02),
+    displayMedium: _style(_sans, FontWeight.w700, 40, 44, tracking: -0.015),
+    displaySmall: _style(_sans, FontWeight.w700, 34, 40, tracking: -0.01),
+    // The title on a cover band.
+    headlineLarge: _style(_sans, FontWeight.w700, 30, 36, tracking: -0.01),
+    // A species' name at the top of its page or your latest sighting.
+    headlineMedium: _style(_sans, FontWeight.w700, 26, 32, tracking: -0.005),
+    // Screen headers.
+    headlineSmall: _style(_sans, FontWeight.w600, 22, 28),
     // Section headings.
-    titleLarge: _style(_serif, FontWeight.w600, 19, 24, tracking: -0.004),
-    // Species names in rows.
-    titleMedium: _style(_serif, FontWeight.w600, 17, 22),
+    titleLarge: _style(_sans, FontWeight.w600, 19, 24),
+    // Names in rows.
+    titleMedium: _style(_sans, FontWeight.w600, 16, 22),
     // Small emphasis in running text.
     titleSmall: _style(_sans, FontWeight.w600, 14, 20),
     bodyLarge: _style(_sans, FontWeight.w400, 16, 24),
     bodyMedium: _style(_sans, FontWeight.w400, 14, 20),
     bodySmall: _style(_sans, FontWeight.w400, 13, 18),
     // Buttons.
-    labelLarge: _style(_sans, FontWeight.w500, 16, 20),
-    // Field labels, chips, tags and dates.
+    labelLarge: _style(_sans, FontWeight.w500, 15, 20, tracking: 0.005),
+    // Field labels, chips, status labels and dates.
     labelMedium: _style(_sans, FontWeight.w500, 14, 18),
-    // Captions, credits and tab labels.
+    // Captions, credits and navigation labels.
     labelSmall: _style(_sans, FontWeight.w500, 12, 16, tracking: 0.01),
   ).apply(bodyColor: c.ink, displayColor: c.ink);
 }
@@ -116,10 +134,39 @@ TextTheme _textTheme(LiferColors c) {
 /// Extra text styles that have no slot in [TextTheme].
 extension LiferTextStyles on TextTheme {
   /// A scientific name under a common name: italic, by convention.
-  TextStyle get scientific => _style(_serif, FontWeight.w400, 15, 20, italic: true);
+  TextStyle get scientific => _style(_sans, FontWeight.w400, 16, 22, italic: true);
 
   /// Counts in rows and tables, in figures of one width.
-  TextStyle get number => _style(_sans, FontWeight.w500, 16, 20);
+  TextStyle get number => _style(_sans, FontWeight.w500, 16, 20, tabular: true);
+
+  /// The wordmark on the home cover.
+  TextStyle get wordmark => _style(_sans, FontWeight.w800, 28, 32, tracking: -0.01);
+
+  /// A label set on the map: a waypoint's name, a tab, a scale's figures.
+  TextStyle get mapLabel => _style(_condensed, FontWeight.w500, 13, 16);
+
+  /// The smaller map label, for figures under a scale bar.
+  TextStyle get mapFigure => _style(_condensed, FontWeight.w500, 12, 14, tabular: true);
+}
+
+/// The platform's own page transitions, cut instantly when the person has
+/// turned animations off.
+class _Transitions extends PageTransitionsBuilder {
+  const new(this.inner);
+
+  final PageTransitionsBuilder inner;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return inner.buildTransitions(route, context, animation, secondaryAnimation, child);
+  }
 }
 
 ThemeData buildTheme(Brightness brightness) {
@@ -128,54 +175,44 @@ ThemeData buildTheme(Brightness brightness) {
   final other = isLight ? LiferColors.dark : LiferColors.light;
   final text = _textTheme(c);
   final box = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.box));
-  final error = isLight ? const Color(0xFFBE2323) : const Color(0xFFF6857A);
+  const clear = Color(0x00000000);
 
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: c.accent,
-    onPrimary: c.onAccent,
-    primaryContainer: c.accentSoft,
-    onPrimaryContainer: c.ink,
-    secondary: c.ink2,
-    onSecondary: c.paper,
-    // Material uses these for selected chips and segments.
-    secondaryContainer: c.accentSoft,
+    primary: c.action,
+    onPrimary: c.onAction,
+    primaryContainer: c.action,
+    onPrimaryContainer: c.onAction,
+    secondary: c.link,
+    onSecondary: c.sheet,
+    secondaryContainer: c.linkSoft,
     onSecondaryContainer: c.ink,
-    tertiary: c.muted,
-    onTertiary: c.paper,
-    tertiaryContainer: c.paper3,
+    tertiary: c.path,
+    onTertiary: c.sheet,
+    tertiaryContainer: c.access,
     onTertiaryContainer: c.ink,
-    error: error,
-    onError: c.paper,
-    errorContainer: isLight ? const Color(0xFFFFE6E2) : const Color(0xFF53211D),
-    onErrorContainer: isLight ? const Color(0xFF6F1916) : const Color(0xFFF8D9D5),
-    surface: c.paper,
+    error: c.error,
+    onError: isLight ? const Color(0xFFFFFFFF) : const Color(0xFF1C1B19),
+    errorContainer: isLight ? const Color(0xFFFDE3DF) : const Color(0xFF4E1B15),
+    onErrorContainer: isLight ? const Color(0xFF6E140C) : const Color(0xFFFFDAD4),
+    surface: c.sheet,
     onSurface: c.ink,
     onSurfaceVariant: c.muted,
-    surfaceDim: c.paper3,
-    surfaceBright: c.paper,
-    surfaceContainerLowest: c.paper,
-    surfaceContainerLow: c.paper,
-    surfaceContainer: c.paper2,
-    surfaceContainerHigh: c.paper2,
-    surfaceContainerHighest: c.paper3,
-    surfaceTint: const Color(0x00000000),
+    surfaceDim: c.sheet3,
+    surfaceBright: c.sheet,
+    surfaceContainerLowest: c.sheet,
+    surfaceContainerLow: c.sheet,
+    surfaceContainer: c.sheet2,
+    surfaceContainerHigh: c.sheet2,
+    surfaceContainerHighest: c.sheet3,
+    surfaceTint: clear,
     outline: c.rule2,
     outlineVariant: c.rule,
     shadow: const Color(0xFF000000),
     scrim: const Color(0xFF000000),
     inverseSurface: c.ink,
-    onInverseSurface: c.paper,
-    inversePrimary: other.accent,
-  );
-
-  // A pressed control darkens a step at once, with no ripple: paper takes a
-  // press the way a page takes a pen.
-  final press = WidgetStateProperty.resolveWith<Color?>(
-    (states) => states.contains(WidgetState.pressed) ? c.ink.withValues(alpha: 0.10) : null,
-  );
-  final pressOnAccent = WidgetStateProperty.resolveWith<Color?>(
-    (states) => states.contains(WidgetState.pressed) ? c.ink.withValues(alpha: 0.18) : null,
+    onInverseSurface: c.sheet,
+    inversePrimary: other.action,
   );
 
   OutlineInputBorder fieldBorder(Color color, [double width = 1]) => OutlineInputBorder(
@@ -183,31 +220,91 @@ ThemeData buildTheme(Brightness brightness) {
     borderSide: BorderSide(color: color, width: width),
   );
 
+  // Status-bar icons that read on the sheet.
+  final overlay = isLight ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light;
+
   return ThemeData(
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: c.paper,
-    canvasColor: c.paper,
+    scaffoldBackgroundColor: c.sheet,
+    canvasColor: c.sheet,
     dividerColor: c.rule,
     fontFamily: _sans,
     textTheme: text,
     extensions: [c],
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: c.ink.withValues(alpha: 0.07),
-    hoverColor: c.ink.withValues(alpha: 0.04),
-    focusColor: c.accent.withValues(alpha: 0.16),
+    splashFactory: InkRipple.splashFactory,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    focusColor: c.link.withValues(alpha: 0.16),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _Transitions(PredictiveBackPageTransitionsBuilder()),
+        // The iPhone keeps its own push and edge-swipe back.
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarThemeData(
-      backgroundColor: c.paper,
+      backgroundColor: c.sheet,
       foregroundColor: c.ink,
-      surfaceTintColor: const Color(0x00000000),
+      surfaceTintColor: clear,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: text.headlineSmall,
+      systemOverlayStyle: overlay,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.sheet2,
+      surfaceTintColor: clear,
+      elevation: 0,
+      height: 80,
+      indicatorColor: c.coverSoft,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => text.labelSmall?.copyWith(
+          fontSize: 13,
+          color: states.contains(WidgetState.selected) ? c.ink : c.muted,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) =>
+            IconThemeData(size: 24, color: states.contains(WidgetState.selected) ? c.ink : c.muted),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: c.sheet2,
+      elevation: 0,
+      indicatorColor: c.coverSoft,
+      labelType: NavigationRailLabelType.all,
+      groupAlignment: -1,
+      selectedLabelTextStyle: text.labelSmall?.copyWith(
+        fontSize: 13,
+        color: c.ink,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: text.labelSmall?.copyWith(
+        fontSize: 13,
+        color: c.muted,
+        fontWeight: FontWeight.w500,
+      ),
+      selectedIconTheme: IconThemeData(size: 24, color: c.ink),
+      unselectedIconTheme: IconThemeData(size: 24, color: c.muted),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: c.action,
+      foregroundColor: c.onAction,
+      elevation: 3,
+      focusElevation: 3,
+      hoverElevation: 4,
+      highlightElevation: 3,
+      extendedTextStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
+      extendedIconLabelSpacing: Insets.xs,
+      extendedPadding: const EdgeInsetsDirectional.only(start: Insets.md, end: Insets.lg),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     cardTheme: CardThemeData(
-      color: c.paper2,
-      surfaceTintColor: const Color(0x00000000),
+      color: c.sheet2,
+      surfaceTintColor: clear,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: box,
@@ -221,21 +318,22 @@ ThemeData buildTheme(Brightness brightness) {
       leadingAndTrailingTextStyle: text.bodyMedium?.copyWith(color: c.muted),
       minTileHeight: 56,
       contentPadding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+      selectedColor: c.link,
     ),
     chipTheme: ChipThemeData(
       color: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.accentSoft : c.paper,
+        (states) => states.contains(WidgetState.selected) ? c.linkSoft : c.sheet,
       ),
       side: WidgetStateBorderSide.resolveWith(
-        (states) => BorderSide(color: states.contains(WidgetState.selected) ? c.accent : c.rule2),
+        (states) => BorderSide(color: states.contains(WidgetState.selected) ? c.link : c.rule2),
       ),
       labelStyle: text.labelMedium?.copyWith(color: c.ink),
       secondaryLabelStyle: text.labelMedium?.copyWith(color: c.ink),
-      checkmarkColor: c.accent,
+      checkmarkColor: c.link,
       iconTheme: IconThemeData(color: c.ink, size: 18),
       shape: box,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 8),
       elevation: 0,
       pressElevation: 0,
     ),
@@ -245,13 +343,12 @@ ThemeData buildTheme(Brightness brightness) {
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Insets.lg)),
         shape: WidgetStatePropertyAll(box),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled) ? c.paper3 : c.accent,
+          (states) => states.contains(WidgetState.disabled) ? c.sheet3 : c.action,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled) ? c.muted : c.onAccent,
+          (states) => states.contains(WidgetState.disabled) ? c.muted : c.onAction,
         ),
-        overlayColor: pressOnAccent,
-        textStyle: WidgetStatePropertyAll(text.labelLarge),
+        textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
         elevation: const WidgetStatePropertyAll(0),
       ),
     ),
@@ -266,28 +363,19 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? c.muted : c.ink,
         ),
-        overlayColor: press,
         textStyle: WidgetStatePropertyAll(text.labelLarge),
       ),
     ),
-    // Text buttons read as links: ink, underlined, never coloured.
+    // Text buttons are links: grid blue.
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Insets.xs)),
         shape: WidgetStatePropertyAll(box),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled) ? c.muted : c.ink,
+          (states) => states.contains(WidgetState.disabled) ? c.muted : c.link,
         ),
-        overlayColor: press,
-        textStyle: WidgetStatePropertyAll(
-          text.labelLarge?.copyWith(
-            fontSize: 15,
-            decoration: TextDecoration.underline,
-            decorationColor: c.rule2,
-            decorationThickness: 1,
-          ),
-        ),
+        textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -295,9 +383,7 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? c.rule2 : c.ink,
         ),
-        overlayColor: press,
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
-        shape: WidgetStatePropertyAll(box),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
@@ -305,73 +391,82 @@ ThemeData buildTheme(Brightness brightness) {
         shape: WidgetStatePropertyAll(box),
         side: WidgetStatePropertyAll(BorderSide(color: c.rule2)),
         textStyle: WidgetStatePropertyAll(text.labelMedium),
-        overlayColor: press,
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? c.linkSoft : c.sheet,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? c.ink : c.ink2,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: c.paper,
+      fillColor: c.sheet,
       hintStyle: text.bodyLarge?.copyWith(color: c.muted),
       labelStyle: text.labelMedium?.copyWith(color: c.muted),
       floatingLabelStyle: text.labelMedium?.copyWith(color: c.ink2),
       helperStyle: text.bodySmall?.copyWith(color: c.muted),
-      errorStyle: text.bodySmall?.copyWith(color: error),
+      errorStyle: text.bodySmall?.copyWith(color: c.error),
       prefixIconColor: c.muted,
       suffixIconColor: c.muted,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       border: fieldBorder(c.rule2),
       enabledBorder: fieldBorder(c.rule2),
       disabledBorder: fieldBorder(c.rule),
-      focusedBorder: fieldBorder(c.accent, 2),
-      errorBorder: fieldBorder(error),
-      focusedErrorBorder: fieldBorder(error, 2),
+      focusedBorder: fieldBorder(c.link, 2),
+      errorBorder: fieldBorder(c.error),
+      focusedErrorBorder: fieldBorder(c.error, 2),
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: c.accent,
-      selectionColor: c.accent.withValues(alpha: 0.22),
-      selectionHandleColor: c.accent,
+      cursorColor: c.link,
+      selectionColor: c.link.withValues(alpha: 0.24),
+      selectionHandleColor: c.link,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.onAccent : c.rule2,
+        (states) => states.contains(WidgetState.selected) ? c.sheet : c.rule2,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.accent : c.paper3,
+        (states) => states.contains(WidgetState.selected) ? c.link : c.sheet3,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.accent : c.rule2,
+        (states) => states.contains(WidgetState.selected) ? c.link : c.rule2,
       ),
     ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.accent : c.rule2,
+        (states) => states.contains(WidgetState.selected) ? c.link : c.rule2,
       ),
     ),
     checkboxTheme: CheckboxThemeData(
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(2))),
       side: BorderSide(color: c.rule2, width: 1.5),
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.link : null,
+      ),
+      checkColor: WidgetStatePropertyAll(c.sheet),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: c.paper,
-      surfaceTintColor: const Color(0x00000000),
-      elevation: 0,
+      backgroundColor: c.sheet,
+      surfaceTintColor: clear,
+      elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
       titleTextStyle: text.headlineSmall,
-      contentTextStyle: text.bodyLarge,
+      contentTextStyle: text.bodyLarge?.copyWith(color: c.ink2),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: c.paper,
-      surfaceTintColor: const Color(0x00000000),
-      elevation: 0,
+      backgroundColor: c.sheet,
+      surfaceTintColor: clear,
+      elevation: 3,
       dragHandleColor: c.rule2,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: c.paper,
-      surfaceTintColor: const Color(0x00000000),
-      elevation: 2,
+      color: c.sheet,
+      surfaceTintColor: clear,
+      elevation: 3,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.box),
         side: BorderSide(color: c.rule),
@@ -380,39 +475,63 @@ ThemeData buildTheme(Brightness brightness) {
       labelTextStyle: WidgetStatePropertyAll(text.bodyLarge?.copyWith(color: c.ink)),
     ),
     datePickerTheme: DatePickerThemeData(
-      backgroundColor: c.paper,
-      surfaceTintColor: const Color(0x00000000),
+      backgroundColor: c.sheet,
+      surfaceTintColor: clear,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
-      headerForegroundColor: c.ink,
+      headerBackgroundColor: c.cover,
+      headerForegroundColor: c.onCover,
       headerHeadlineStyle: text.headlineMedium,
       headerHelpStyle: text.labelMedium,
       dividerColor: c.rule,
-      todayBorder: BorderSide(color: c.accent),
+      todayBorder: BorderSide(color: c.link),
+      todayForegroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.sheet : c.link,
+      ),
+      dayBackgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.link : null,
+      ),
+      dayForegroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.sheet : null,
+      ),
+      yearBackgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.link : null,
+      ),
+      yearForegroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.sheet : null,
+      ),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: c.link),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: c.link),
     ),
     timePickerTheme: TimePickerThemeData(
-      backgroundColor: c.paper,
+      backgroundColor: c.sheet,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
       hourMinuteShape: box,
       dayPeriodShape: box,
       helpTextStyle: text.labelMedium,
+      dialHandColor: c.link,
+      hourMinuteColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.linkSoft : c.sheet2,
+      ),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: c.link),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: c.link),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: c.ink,
-      contentTextStyle: text.bodyMedium?.copyWith(color: c.paper),
-      // The other theme's green, which reads on the inverted bar.
-      actionTextColor: other.accent,
+      contentTextStyle: text.bodyMedium?.copyWith(color: c.sheet),
+      // An orange that reads on the inverted bar.
+      actionTextColor: isLight ? const Color(0xFFFFB066) : const Color(0xFFA64F00),
       behavior: SnackBarBehavior.floating,
-      elevation: 0,
+      elevation: 3,
       shape: box,
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(color: c.ink, borderRadius: BorderRadius.circular(Radii.box)),
-      textStyle: text.labelSmall?.copyWith(color: c.paper),
+      textStyle: text.labelSmall?.copyWith(color: c.sheet),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: c.accent,
+      color: c.link,
       linearTrackColor: c.rule,
-      circularTrackColor: const Color(0x00000000),
+      circularTrackColor: clear,
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStatePropertyAll(c.muted.withValues(alpha: 0.5)),

@@ -23,7 +23,7 @@ class TaxonThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final placeholder = ColoredBox(
-      color: colors.paper2,
+      color: colors.sheet2,
       child: Center(child: GroupIcon(group, size: size * 0.5)),
     );
     final url = _urlFor(photo, size * MediaQuery.devicePixelRatioOf(context));
@@ -172,34 +172,48 @@ class NamesForDisplay {
   final String? secondary;
   final bool secondaryItalic;
 
-  /// Whether [secondary] is the scientific name, set in the serif.
+  /// Whether [secondary] is the scientific name, set in italic where the
+  /// rank calls for it.
   final bool secondaryScientific;
 }
 
-/// A word of status beside a name, such as "Lifer" or "To identify": the
-/// body face a step smaller, in sentence case, green only for good news.
+/// A word of status beside a record, such as "Lifer" or "To identify", set
+/// as a small map label: first-time ground on access-land yellow, anything
+/// else in a plain outline.
 class Tag extends StatelessWidget {
   const new(this.label, {super.key, this.good = false});
 
   final String label;
 
-  /// A lifer, rather than something to sort out.
+  /// First-time ground, such as a lifer, rather than something to sort out.
   final bool good;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Text(
-      label,
-      style: context.textStyles.labelMedium?.copyWith(
-        color: good ? colors.accent : colors.muted,
-        fontWeight: good ? FontWeight.w600 : FontWeight.w500,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: good ? colors.access : null,
+        borderRadius: BorderRadius.circular(Radii.box),
+        border: Border.all(color: good ? colors.accessEdge : colors.rule2, width: good ? 1.5 : 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        child: Text(
+          label,
+          style: context.textStyles.labelSmall?.copyWith(
+            fontSize: 13,
+            color: good ? colors.ink : colors.ink2,
+            fontWeight: good ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
 }
 
-/// A tick for species you have seen, as on a checklist.
+/// A tick for species you have seen, in footpath green: ground you have
+/// walked.
 class SeenMark extends StatelessWidget {
   const new({super.key});
 
@@ -207,7 +221,7 @@ class SeenMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'On your list',
-      child: Icon(Icons.check, size: 20, color: context.colors.accent),
+      child: Icon(Icons.check, size: 20, color: context.colors.path),
     );
   }
 }

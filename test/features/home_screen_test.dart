@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 
 import '../helpers/app.dart';
@@ -10,7 +12,11 @@ void main() {
 
   testApp('an empty list invites the first sighting', (app) async {
     expect(find.text('Start your list'), findsOneWidget);
-    await app.tap(find.text('Log a sighting'));
+    expect(find.text('Your first milestone is 10 species.'), findsOneWidget);
+    // One way in: the Log sighting button.
+    expect(find.text('Log sighting'), findsOneWidget);
+    await app.tester.tap(find.text('Log sighting'));
+    await app.tester.pumpAndSettle();
     expect(find.text('What did you see?'), findsOneWidget);
   });
 
@@ -27,25 +33,52 @@ void main() {
       await sightings.add(sightingOf(songThrush, at: DateTime(2026, 6, 3, 7, 30), place: 'Garden'));
     },
     (app) async {
-      expect(find.text('Good afternoon'), findsOneWidget);
+      expect(find.text('Lifer'), findsOneWidget);
       expect(find.text('Wednesday 9 December'), findsOneWidget);
 
-      // The song thrush was new: the second species on the list.
-      expect(find.text('Latest sighting'), findsOneWidget);
-      expect(find.text('Song Thrush'), findsOneWidget);
-      expect(find.text('No. 2'), findsOneWidget);
+      // The song thrush was new: the second species on the list, its name
+      // set over its route through the tree, which ends on new ground.
+      expect(find.text('Song Thrush'), findsWidgets);
+      expect(find.bySemanticsLabel('Species Song Thrush, new ground'), findsOneWidget);
+      expect(find.text('No. 2 on your list'), findsOneWidget);
       expect(find.text('Seen at Garden on Wednesday morning, 3\u00A0June.'), findsOneWidget);
+      // The blackbird had already walked the thrushes' route: nothing new
+      // above the species.
+      expect(find.textContaining('for you:'), findsNothing);
 
       await app.scrollTo(find.text('8 more to reach 10 species.'));
-      expect(find.text('species seen'), findsOneWidget);
-      expect(find.text('2 new in 2026'), findsOneWidget);
-      expect(find.text('Animals 2'), findsOneWidget);
+      expect(find.textContaining('2 species', findRichText: true), findsOneWidget);
+      expect(find.textContaining('2 new in 2026', findRichText: true), findsOneWidget);
 
       await app.scrollTo(find.text('Earlier sightings'));
       expect(find.text('Eurasian Blackbird'), findsNWidgets(2));
-      // The thrush's label, and the first blackbird's tag; the second
-      // blackbird was not new.
-      expect(find.text('Lifer'), findsNWidgets(2));
+      // The first blackbird's tag; the second blackbird was not new, and
+      // the thrush's own label gives its number.
+      expect(find.widgetWithText(Tag, 'Lifer'), findsOneWidget);
+    },
+  );
+
+  testApp(
+    'the groups on your list stand as tabs that open the tree',
+    seed: (db) async {
+      await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird', waterMintLineage: 'Water Mint'});
+      final sightings = SightingRepository(db);
+      await sightings.add(sightingOf(blackbird, at: DateTime(2026, 6)));
+      await sightings.add(sightingOf(waterMint, at: DateTime(2026, 7)));
+    },
+    (app) async {
+      final semantics = app.tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Birds, 1 species'), findsOneWidget);
+      expect(find.bySemanticsLabel('Plants, 1 species'), findsOneWidget);
+
+      // The rail takes the touch itself, and opens the tab under it.
+      await app.tester.tap(find.bySemanticsLabel('Birds, 1 species'), warnIfMissed: false);
+      await app.tester.pumpAndSettle();
+      expect(
+        app.router.routerDelegate.currentConfiguration.uri.toString(),
+        Routes.treeAt('inat:${aves.$1}'),
+      );
+      semantics.dispose();
     },
   );
 
@@ -60,7 +93,7 @@ void main() {
     (app) async {
       expect(find.text('Three birds seen early on Tuesday morning, 2\u00A0June.'), findsOneWidget);
       expect(find.text('Your 2nd sighting of this species'), findsOneWidget);
-      expect(find.text('No. 1'), findsNothing);
+      expect(find.text('No. 1 on your list'), findsNothing);
     },
   );
 

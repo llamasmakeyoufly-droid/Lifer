@@ -16,13 +16,22 @@ import '../helpers/wrens.dart';
 /// Loads the app's real fonts, so screenshots show text rather than boxes.
 Future<void> loadFonts() async {
   final families = {
-    'Vollkorn': [
-      'Vollkorn-Regular',
-      'Vollkorn-Italic',
-      'Vollkorn-SemiBold',
-      'Vollkorn-SemiBoldItalic',
+    'FiraSans': [
+      'FiraSans-Regular',
+      'FiraSans-Italic',
+      'FiraSans-Medium',
+      'FiraSans-SemiBold',
+      'FiraSans-SemiBoldItalic',
+      'FiraSans-Bold',
+      'FiraSans-BoldItalic',
+      'FiraSans-ExtraBold',
     ],
-    'HankenGrotesk': ['HankenGrotesk-Regular', 'HankenGrotesk-Medium', 'HankenGrotesk-SemiBold'],
+    'FiraSansCondensed': [
+      'FiraSansCondensed-Regular',
+      'FiraSansCondensed-Italic',
+      'FiraSansCondensed-Medium',
+      'FiraSansCondensed-SemiBold',
+    ],
   };
   for (final MapEntry(key: family, value: files) in families.entries) {
     final loader = FontLoader(family);

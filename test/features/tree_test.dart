@@ -139,7 +139,10 @@ void main() {
   testApp('an empty tree says how it grows', location: Routes.tree, (app) async {
     expect(find.text('Your tree starts with one species'), findsOneWidget);
     await app.tap(find.text('Explore all life'));
-    expect(find.text('of 1,139,702 species seen'), findsOneWidget);
+    expect(
+      find.textContaining('of the 1,139,702 iNaturalist knows', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testApp(
@@ -149,7 +152,10 @@ void main() {
     (app) async {
       await app.tap(find.text('All life'));
       expect(find.text('Tree of life'), findsOneWidget);
-      expect(find.text('of 1,139,702 species seen'), findsOneWidget);
+      expect(
+        find.textContaining('of the 1,139,702 iNaturalist knows', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text('2 of 777,422'), findsOneWidget); // Animals
       expect(find.text('1 of 285,352'), findsOneWidget); // Plants
       expect(find.text('0 of 64,698'), findsOneWidget); // Fungi
@@ -162,7 +168,10 @@ void main() {
       // The choice stays while you look around.
       await app.go(Routes.home);
       await app.go(Routes.tree);
-      expect(find.text('of 1,139,702 species seen'), findsOneWidget);
+      expect(
+        find.textContaining('of the 1,139,702 iNaturalist knows', findRichText: true),
+        findsOneWidget,
+      );
       await app.tap(find.text('Your tree'));
       expect(find.text('Water Mint'), findsOneWidget);
     },
@@ -183,7 +192,8 @@ void main() {
 
       await app.go(Routes.treeAt('inat:${aves.$1}'));
       expect(find.text('2 of 6,679'), findsOneWidget); // Perching birds
-      await app.tap(find.text('Animals'));
+      // Up by the route's first waymark.
+      await app.tap(find.bySemanticsLabel('Kingdom Animals'));
       expect(_location(app), '/tree/inat:${animalia.$1}');
     },
   );

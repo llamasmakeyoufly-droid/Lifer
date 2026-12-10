@@ -19,6 +19,7 @@ import 'package:lifer/features/add_sighting/find_species_screen.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/sighting/sighting_status.dart';
 import 'package:lifer/features/sighting/sighting_story.dart';
+import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One sighting, deleted or not, with its taxon and that taxon's photo.
@@ -182,7 +183,6 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
     final ordinal = ref.watch(sightingOrdinalsProvider).value?[sighting.id];
     final lifer = ordinal == 1;
     final place = taxon == null ? null : ref.watch(listPlaceProvider(taxon.id));
-    final newGroup = lifer ? ref.watch(newGroupProvider(sighting.id)).value : null;
     final reason = notCountedReason(
       taxon: taxon,
       isWild: sighting.isWild,
@@ -194,102 +194,100 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
     void edit() => unawaited(context.push(Routes.editSighting(_id)));
 
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.only(bottom: Insets.xxl + MediaQuery.paddingOf(context).bottom),
-        children: [
-          _Plate(
-            photo: photo,
-            group: group,
-            lifer: lifer,
-            number: lifer ? place?.number : null,
-            onEdit: edit,
-            onDelete: () => unawaited(_delete(item)),
-          ),
-          if (photo != null)
+      body: Measured(
+        builder: (context, extra) => ListView(
+          padding: EdgeInsets.only(bottom: Insets.xxl + MediaQuery.paddingOf(context).bottom),
+          children: [
+            _Plate(
+              photo: photo,
+              group: group,
+              lifer: lifer,
+              number: lifer ? place?.number : null,
+              onEdit: edit,
+              onDelete: () => unawaited(_delete(item)),
+              extra: extra,
+            ),
+            if (photo != null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
+                child: PhotoCredit(photo: photo),
+              ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-              child: PhotoCredit(photo: photo),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              Insets.screen,
-              photo == null ? Insets.lg : Insets.xxs,
-              Insets.screen,
-              0,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Names(item: item),
-                const SizedBox(height: Insets.md),
-                Text(
-                  sightingStory(sighting, group: group, now: ref.watch(clockProvider)()),
-                  style: text.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    height: 28 / 19,
-                    color: colors.ink2,
-                  ),
-                ),
-                if (newGroup != null) ...[
-                  const SizedBox(height: Insets.sm),
-                  StatusNote(_firstOf(newGroup), lifer: true),
-                ] else if (ordinal case final n? when n > 1) ...[
-                  const SizedBox(height: Insets.sm),
-                  Text(
-                    [
-                      'Your ${Format.ordinal(n)} sighting of this species.',
-                      if (place != null) 'The first was on ${Format.date(place.entry.firstSeen)}.',
-                    ].join(' '),
-                    style: text.bodyLarge?.copyWith(color: colors.ink2),
-                  ),
-                ] else if (reason != null && ordinal == null) ...[
-                  const SizedBox(height: Insets.sm),
-                  StatusNote(reason, lifer: false),
-                ],
-                if (taxon == null) ...[
+              padding: EdgeInsets.fromLTRB(
+                Insets.screen + extra,
+                photo == null ? Insets.lg : Insets.xxs,
+                Insets.screen + extra,
+                0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Names(item: item),
                   const SizedBox(height: Insets.md),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FilledButton(
-                      onPressed: () => unawaited(_identify(sighting)),
-                      child: const Text('Identify'),
+                  Text(
+                    sightingStory(sighting, group: group, now: ref.watch(clockProvider)()),
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w400,
+                      height: 28 / 19,
+                      color: colors.ink2,
                     ),
+                  ),
+                  if (ordinal case final n? when n > 1) ...[
+                    const SizedBox(height: Insets.sm),
+                    Text(
+                      [
+                        'Your ${Format.ordinal(n)} sighting of this species.',
+                        if (place != null)
+                          'The first was on ${Format.date(place.entry.firstSeen)}.',
+                      ].join(' '),
+                      style: text.bodyLarge?.copyWith(color: colors.ink2),
+                    ),
+                  ] else if (reason != null && ordinal == null) ...[
+                    const SizedBox(height: Insets.sm),
+                    StatusNote(reason, lifer: false),
+                  ],
+                  if (taxon == null) ...[
+                    const SizedBox(height: Insets.md),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton(
+                        onPressed: () => unawaited(_identify(sighting)),
+                        child: const Text('Identify'),
+                      ),
+                    ),
+                  ],
+                  // Its route through the tree, and the ground it broke.
+                  if (taxon != null) ...[
+                    const SizedBox(height: Insets.lg),
+                    TaxonRoute(taxon: taxon, sightingId: sighting.id),
+                  ],
+                  const SizedBox(height: Insets.lg),
+                  if (sighting.notes case final notes?)
+                    _Note(notes)
+                  else
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: InlineLink(
+                        label: 'Add a note',
+                        icon: const Icon(Icons.edit_note),
+                        onPressed: edit,
+                      ),
+                    ),
+                  const SizedBox(height: Insets.lg),
+                  const Divider(),
+                  _Details(sighting: sighting, taxon: taxon),
+                  const SizedBox(height: Insets.md),
+                  Text(
+                    'Logged on ${Format.date(logged)}',
+                    style: text.bodySmall?.copyWith(color: colors.muted),
                   ),
                 ],
-                const SizedBox(height: Insets.lg),
-                if (sighting.notes case final notes?)
-                  _Note(notes)
-                else
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: InlineLink(
-                      label: 'Add a note',
-                      icon: const Icon(Icons.edit_note),
-                      onPressed: edit,
-                    ),
-                  ),
-                const SizedBox(height: Insets.lg),
-                const Divider(),
-                _Details(sighting: sighting, taxon: taxon),
-                const SizedBox(height: Insets.md),
-                Text(
-                  'Logged on ${Format.date(logged)}',
-                  style: text.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
-  }
-
-  /// "A new family on your list: Thrushes (Turdidae)."
-  static String _firstOf(TaxonRow group) {
-    final name = group.hasCommonName
-        ? '${group.displayName} (${group.scientificName})'
-        : group.scientificName;
-    return 'A new ${rankLabel(group.rank).toLowerCase()} on your list: $name.';
   }
 }
 
@@ -303,6 +301,7 @@ class _Plate extends StatelessWidget {
     required this.number,
     required this.onEdit,
     required this.onDelete,
+    this.extra = 0,
   });
 
   final TaxonPhotoRow? photo;
@@ -311,6 +310,10 @@ class _Plate extends StatelessWidget {
   final int? number;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// The column's extra margin on a wide screen, which the label keeps to
+  /// while the photo runs to the edges.
+  final double extra;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +330,7 @@ class _Plate extends StatelessWidget {
             top: topInset + Insets.xs,
             start: Insets.sm,
             child: HeaderIconButton(
-              icon: Icons.arrow_back,
+              icon: Icons.adaptive.arrow_back,
               label: 'Back',
               overPhoto: true,
               onPressed: () => Navigator.of(context).maybePop(),
@@ -355,7 +358,7 @@ class _Plate extends StatelessWidget {
           ),
           if (lifer)
             PositionedDirectional(
-              start: Insets.screen,
+              start: Insets.screen + extra,
               bottom: Insets.md,
               child: LiferLabel(number: number),
             ),
@@ -414,7 +417,8 @@ class _Names extends StatelessWidget {
   }
 }
 
-/// Your note, set like a line copied from a notebook.
+/// Your note, in your own words: quoted, and set a size up from the
+/// details.
 class _Note extends StatelessWidget {
   const new(this.notes);
 
@@ -422,25 +426,15 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return Semantics(
       label: 'Notes: $notes',
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(start: BorderSide(color: colors.rule2, width: 2)),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: Insets.md, top: 2, bottom: 2),
-          child: Text(
-            notes,
-            style: context.textStyles.titleMedium?.copyWith(
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.w400,
-              height: 26 / 17,
-              color: colors.ink,
-            ),
-          ),
+      child: Text(
+        '\u201c$notes\u201d',
+        style: context.textStyles.titleMedium?.copyWith(
+          fontWeight: FontWeight.w400,
+          height: 26 / 16,
+          color: context.colors.ink,
         ),
       ),
     );

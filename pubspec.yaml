@@ -9,6 +9,7 @@ environment:
 dependencies:
   cached_network_image: ^4.1.1
   csv: ^8.0.2
+  cupertino_ui: ^1.1.8
   dio: ^5.11.1
   drift: ^2.35.4
   drift_flutter: ^0.3.1
@@ -41,29 +42,39 @@ flutter:
   generate: true
 
   assets:
-    - assets/fonts/OFL-Vollkorn.txt
-    - assets/fonts/OFL-HankenGrotesk.txt
+    - assets/fonts/OFL-FiraSans.txt
 
   # Bundled rather than fetched at runtime: works offline and keeps requests private.
-  # Static instances of the Google Fonts releases, so every weight renders the same
-  # everywhere (see docs/06-design.md).
+  # Google Fonts' static instances, cut to Latin, Greek and Cyrillic without hinting
+  # (see DESIGN.md).
   fonts:
-    # Headings, species names and the life-list figure; italic for scientific names.
-    - family: Vollkorn
+    # Everything: the wordmark, names, running text, controls and credits.
+    - family: FiraSans
       fonts:
-        - asset: assets/fonts/Vollkorn-Regular.ttf
-        - asset: assets/fonts/Vollkorn-Italic.ttf
+        - asset: assets/fonts/FiraSans-Regular.ttf
+        - asset: assets/fonts/FiraSans-Italic.ttf
           style: italic
-        - asset: assets/fonts/Vollkorn-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Vollkorn-SemiBoldItalic.ttf
-          weight: 600
-          style: italic
-    # Everything else: labels, controls, body text and figures in columns.
-    - family: HankenGrotesk
-      fonts:
-        - asset: assets/fonts/HankenGrotesk-Regular.ttf
-        - asset: assets/fonts/HankenGrotesk-Medium.ttf
+        - asset: assets/fonts/FiraSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/HankenGrotesk-SemiBold.ttf
+        - asset: assets/fonts/FiraSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/FiraSans-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/FiraSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/FiraSans-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/FiraSans-ExtraBold.ttf
+          weight: 800
+    # The map's labels: waypoints on a route, the tabs, a scale's figures.
+    - family: FiraSansCondensed
+      fonts:
+        - asset: assets/fonts/FiraSansCondensed-Regular.ttf
+        - asset: assets/fonts/FiraSansCondensed-Italic.ttf
+          style: italic
+        - asset: assets/fonts/FiraSansCondensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/FiraSansCondensed-SemiBold.ttf
           weight: 600

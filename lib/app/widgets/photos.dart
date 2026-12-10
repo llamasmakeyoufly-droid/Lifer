@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifer/app/format.dart';
 import 'package:lifer/app/links.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
@@ -24,7 +25,7 @@ class LargePhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     Widget blank({bool glyph = true}) => ColoredBox(
-      color: colors.paper2,
+      color: colors.sheet2,
       child: glyph ? Center(child: GroupIcon(group, size: glyphSize)) : null,
     );
     final photo = this.photo;
@@ -80,8 +81,9 @@ class PhotoCredit extends StatelessWidget {
   }
 }
 
-/// The paper tag pinned to a lifer's photo, like the label on a museum
-/// specimen: "Lifer", and its number on your list when that is known.
+/// The label on a lifer's photo, washed in access-land yellow like ground
+/// opened to you for the first time: its number on your list, or "Lifer"
+/// while that is still being worked out.
 class LiferLabel extends StatelessWidget {
   const new({required this.number, super.key});
 
@@ -91,33 +93,24 @@ class LiferLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final text = context.textStyles;
     final number = this.number;
     return Semantics(
       label: number == null ? 'Lifer' : 'Lifer, number $number on your list',
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.paper,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: colors.rule2),
+            color: colors.access,
+            borderRadius: BorderRadius.circular(Radii.box),
+            border: Border.all(color: colors.accessEdge, width: 1.5),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.sm, 6, Insets.md, Insets.xs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Lifer',
-                  style: text.labelSmall?.copyWith(
-                    color: colors.accent,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (number != null)
-                  Text('No. $number', style: text.headlineSmall?.copyWith(height: 1.1)),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: Insets.xs, vertical: Insets.xxs),
+            child: Text(
+              number == null ? 'Lifer' : 'No. ${Format.count(number)} on your list',
+              style: context.textStyles.labelMedium?.copyWith(
+                color: colors.ink,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),

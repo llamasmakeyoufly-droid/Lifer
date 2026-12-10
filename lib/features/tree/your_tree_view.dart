@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
+import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/tree/tree_providers.dart';
 import 'package:lifer/features/tree/your_tree.dart';
@@ -113,7 +115,8 @@ class YourTreeSliver extends ConsumerWidget {
             ),
           ),
         ],
-        const SliverToBoxAdapter(child: SizedBox(height: Insets.xl)),
+        // Clear of the Log sighting button.
+        const SliverToBoxAdapter(child: SizedBox(height: LogSightingButton.clearance)),
       ],
     );
   }
@@ -337,8 +340,10 @@ class _SpeciesRow extends StatelessWidget {
 /// from its parent, and for a group its node and the line down to what is
 /// beneath it.
 ///
-/// Branches inside a kingdom take the kingdom's colour; the trunk that
-/// joins the kingdoms at Life is the neutral of the controls.
+/// Each branch is drawn in the map ink of the group beneath it, such as the
+/// lake blue of the birds, where everything beneath belongs to one group;
+/// where it holds more than one, as Life and Animals do, it is drawn in the
+/// neutral of the controls.
 class _Branches extends CustomPainter {
   new({
     required this.line,
@@ -361,18 +366,18 @@ class _Branches extends CustomPainter {
   /// Radius of the bend where a branch leaves the line above it.
   static const double _bend = 6;
 
+  Color _ink(LifeGroup? group) => group == null ? colors.rule2 : colors.groupLine(group);
+
   @override
   void paint(Canvas canvas, Size size) {
     double x(double from) => rtl ? size.width - from : from;
-    final kingdom = colors.kingdom(line.kingdom);
-    Color colourOf(int column) => column == 0 ? colors.rule2 : kingdom;
     final pen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 2;
 
     for (final (column, carriesOn) in line.trail.indexed) {
       if (!carriesOn) continue;
-      pen.color = colourOf(column);
+      pen.color = _ink(line.lineage[column]);
       final at = x(_column(column));
       canvas.drawLine(Offset(at, 0), Offset(at, size.height), pen);
     }
@@ -380,30 +385,38 @@ class _Branches extends CustomPainter {
     final depth = line.depth;
     if (depth > 0) {
       final from = _column(depth - 1);
-      pen.color = colourOf(depth - 1);
+      // The parent's line comes down to this one, and on past it unless
+      // this is the last line beneath the parent…
+      pen.color = _ink(line.lineage[depth - 1]);
+      canvas.drawLine(
+        Offset(x(from), 0),
+        Offset(x(from), line.last ? nodeY - _bend : size.height),
+        pen,
+      );
+      // …and the branch into this line takes this line's own ink.
+      pen.color = _ink(line.group);
       canvas.drawPath(
         Path()
-          ..moveTo(x(from), 0)
-          ..lineTo(x(from), nodeY - _bend)
+          ..moveTo(x(from), nodeY - _bend)
           ..quadraticBezierTo(x(from), nodeY, x(from + _bend), nodeY)
           ..lineTo(x(reach), nodeY),
         pen,
       );
-      if (!line.last) canvas.drawLine(Offset(x(from), 0), Offset(x(from), size.height), pen);
     }
 
     if (line case final GroupLine group) {
       final centre = Offset(x(_column(depth)), nodeY);
-      final colour = group.isRoot ? colors.ink : kingdom;
+      final own = group.group;
+      final colour = own == null ? colors.ink : colors.groupLine(own);
       if (group.open) {
-        pen.color = colourOf(depth);
+        pen.color = _ink(own);
         canvas.drawLine(centre, Offset(centre.dx, size.height), pen);
       }
       // A folded group's node is hollow: there is more inside.
       canvas.drawCircle(
         centre,
         _dot,
-        Paint()..color = group.collapsible && !group.open ? colors.paper : colour,
+        Paint()..color = group.collapsible && !group.open ? colors.sheet : colour,
       );
       if (group.collapsible && !group.open) {
         canvas.drawCircle(centre, _dot, pen..color = colour);

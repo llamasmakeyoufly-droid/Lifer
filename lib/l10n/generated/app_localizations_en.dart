@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
-  String get addSighting => 'Add a sighting';
+  String get addSighting => 'Log sighting';
 
   @override
   String get searchSpecies => 'Search species';

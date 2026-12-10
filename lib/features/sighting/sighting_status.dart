@@ -40,8 +40,9 @@ String evidenceLabel(Evidence evidence) => switch (evidence) {
   Evidence.other => 'Other',
 };
 
-/// A line under the species. A lifer is said in green and nothing else; a
-/// sighting that will not count gets a muted mark and the reason.
+/// A line under the species. A lifer is marked as new ground, in the yellow
+/// the map gives open access land; a sighting that will not count gets a
+/// muted mark and the reason.
 class StatusNote extends StatelessWidget {
   const new(this.message, {required this.lifer, super.key});
 
@@ -52,7 +53,22 @@ class StatusNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final colors = context.colors;
-    if (lifer) return Text(message, style: text.titleSmall?.copyWith(color: colors.accent));
+    if (lifer) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.access,
+            borderRadius: BorderRadius.circular(Radii.box),
+            border: Border.all(color: colors.accessEdge, width: 1.5),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.xs, vertical: Insets.xxs),
+            child: Text(message, style: text.titleSmall?.copyWith(color: colors.ink)),
+          ),
+        ),
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

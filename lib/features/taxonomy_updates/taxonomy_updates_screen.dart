@@ -39,53 +39,55 @@ class TaxonomyUpdatesScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.xl),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const ScreenHeader(title: 'Taxonomy updates'),
-                  const SizedBox(height: Insets.xs),
-                  Text(
-                    'Scientists rename, split and merge species as they learn more. Lifer '
-                    'follows iNaturalist, and always keeps the name you recorded.',
-                    style: text.bodyMedium?.copyWith(color: colors.ink2),
-                  ),
-                  const SizedBox(height: Insets.lg),
-                  const Divider(),
-                  const _CheckRow(),
-                  const Divider(),
-                  if (waiting.isNotEmpty) ...[
-                    const SizedBox(height: Insets.xl),
-                    const SectionHeader('Waiting for you'),
-                    for (final change in waiting) ...[
-                      const SizedBox(height: Insets.xs),
-                      const Divider(),
-                      const SizedBox(height: Insets.md),
-                      _Review(key: ValueKey(change.id), change: change),
-                    ],
-                  ],
-                  const SizedBox(height: Insets.xl),
-                  const SectionHeader('Recent changes'),
-                  const SizedBox(height: Insets.xs),
-                  if (past.isEmpty)
+        child: Measured(
+          builder: (context, extra) => ListView(
+            padding: EdgeInsets.fromLTRB(extra, Insets.xs, extra, Insets.xl),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const ScreenHeader(title: 'Taxonomy updates'),
+                    const SizedBox(height: Insets.xs),
                     Text(
-                      'Nothing has changed on your list yet.',
+                      'Scientists rename, split and merge species as they learn more. Lifer '
+                      'follows iNaturalist, and always keeps the name you recorded.',
                       style: text.bodyMedium?.copyWith(color: colors.ink2),
                     ),
-                ],
+                    const SizedBox(height: Insets.lg),
+                    const Divider(),
+                    const _CheckRow(),
+                    const Divider(),
+                    if (waiting.isNotEmpty) ...[
+                      const SizedBox(height: Insets.xl),
+                      const SectionHeader('Waiting for you'),
+                      for (final change in waiting) ...[
+                        const SizedBox(height: Insets.xs),
+                        const Divider(),
+                        const SizedBox(height: Insets.md),
+                        _Review(key: ValueKey(change.id), change: change),
+                      ],
+                    ],
+                    const SizedBox(height: Insets.xl),
+                    const SectionHeader('Recent changes'),
+                    const SizedBox(height: Insets.xs),
+                    if (past.isEmpty)
+                      Text(
+                        'Nothing has changed on your list yet.',
+                        style: text.bodyMedium?.copyWith(color: colors.ink2),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (past.isNotEmpty)
-              RuledList(
-                top: true,
-                bottom: true,
-                children: [for (final change in past) _ChangeRow(change: change)],
-              ),
-          ],
+              if (past.isNotEmpty)
+                RuledList(
+                  top: true,
+                  bottom: true,
+                  children: [for (final change in past) _ChangeRow(change: change)],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -410,7 +412,7 @@ class _SightingChoice extends StatelessWidget {
                     hint: Text('Choose', style: text.bodyLarge?.copyWith(color: colors.muted)),
                     style: text.bodyLarge,
                     icon: Icon(Icons.arrow_drop_down, color: colors.muted),
-                    dropdownColor: colors.paper,
+                    dropdownColor: colors.sheet,
                     borderRadius: BorderRadius.circular(Radii.box),
                     items: [
                       for (final c in candidates)

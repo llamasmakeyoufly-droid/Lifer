@@ -8,6 +8,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/core/config.dart';
 import 'package:lifer/data/repositories/backup_service.dart';
 import 'package:lifer/data/sources/inaturalist/inat_client.dart';
@@ -31,156 +32,154 @@ class SettingsScreen extends ConsumerWidget {
     void count(CountingRules next) => save(settings.copyWith(rules: next));
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.xl),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(header: true, child: Text('Profile', style: text.headlineLarge)),
-                  const SizedBox(height: Insets.xxs),
-                  Text(
-                    'Your settings and your data, all kept on this phone.',
-                    style: text.bodyMedium?.copyWith(color: colors.ink2),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: Insets.xl),
-            _Section(
-              title: 'Names',
-              footer:
-                  'Common names follow your region and language. Names already on your '
-                  'list update in the background.',
-              children: [
-                _ChoiceTile(
-                  title: 'Region',
-                  value: settings.region.name,
-                  onTap: () => unawaited(_chooseRegion(context, ref, settings)),
-                ),
-                _ChoiceTile(
-                  title: 'Language of common names',
-                  value: settings.language.name,
-                  onTap: () => unawaited(_chooseLanguage(context, ref, settings)),
-                ),
-                SwitchListTile(
-                  title: const Text('Scientific names first'),
-                  subtitle: const _WithName('Turdus merula', after: ' above Blackbird'),
-                  value: settings.scientificNamesFirst,
-                  onChanged: (on) => save(settings.copyWith(scientificNamesFirst: on)),
-                ),
-              ],
-            ),
-            _Section(
-              title: 'What counts',
-              footer:
-                  'Every sighting is kept either way. These only change which ones add '
-                  'species to your list.',
-              children: [
-                SwitchListTile(
-                  title: const Text('Heard-only sightings'),
-                  subtitle: const Text("Species you heard but didn't see"),
-                  value: rules.countHeardOnly,
-                  onChanged: (on) => count(
-                    CountingRules(
-                      countHeardOnly: on,
-                      countCaptive: rules.countCaptive,
-                      countHybrids: rules.countHybrids,
-                    ),
-                  ),
-                ),
-                SwitchListTile(
-                  title: const Text('Captive and cultivated'),
-                  subtitle: const Text('Pets, zoo animals, and planted or garden plants'),
-                  value: rules.countCaptive,
-                  onChanged: (on) => count(
-                    CountingRules(
-                      countHeardOnly: rules.countHeardOnly,
-                      countCaptive: on,
-                      countHybrids: rules.countHybrids,
-                    ),
-                  ),
-                ),
-                SwitchListTile(
-                  title: const Text('Hybrids'),
-                  subtitle: const _WithName(
-                    'Mentha × piperita',
-                    before: 'A hybrid such as ',
-                    after: ' as a species',
-                  ),
-                  value: rules.countHybrids,
-                  onChanged: (on) => count(
-                    CountingRules(
-                      countHeardOnly: rules.countHeardOnly,
-                      countCaptive: rules.countCaptive,
-                      countHybrids: on,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            _Section(
-              title: 'Theme',
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Insets.screen,
-                    vertical: Insets.sm,
-                  ),
-                  child: SegmentedButton<ThemePreference>(
-                    segments: const [
-                      ButtonSegment(value: ThemePreference.system, label: Text('System')),
-                      ButtonSegment(value: ThemePreference.light, label: Text('Light')),
-                      ButtonSegment(value: ThemePreference.dark, label: Text('Dark')),
-                    ],
-                    selected: {settings.theme},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (choice) => save(settings.copyWith(theme: choice.single)),
-                  ),
-                ),
-              ],
-            ),
-            _Section(
-              title: 'Your data',
-              footer:
-                  'Lifer keeps everything on this phone. Back up now and then, and before '
-                  'you change phones.',
-              children: [
-                _ActionTile(
-                  title: 'Export a spreadsheet',
-                  subtitle: 'Every sighting as CSV, with Darwin Core columns',
-                  onTap: () => unawaited(_exportCsv(context, ref)),
-                ),
-                _ActionTile(
-                  title: 'Back up',
-                  subtitle: 'Everything in one file, to restore on any phone',
-                  onTap: () => unawaited(_backUp(context, ref)),
-                ),
-                _ActionTile(
-                  title: 'Restore a backup',
-                  subtitle: 'Adds the sightings from a Lifer backup',
-                  onTap: () => unawaited(_restore(context, ref)),
-                ),
-              ],
-            ),
-            const _Section(title: 'Taxonomy', children: [_TaxonomyTile()]),
-            _Section(
-              title: 'About',
-              children: [
-                _ActionTile(
-                  title: 'Sources and credits',
-                  opensPage: true,
-                  onTap: () => unawaited(context.push(Routes.credits)),
-                ),
-                const ListTile(title: Text('Version'), trailing: Text(AppConfig.version)),
-              ],
+      body: CoverPage(
+        band: TitleBand(
+          title: 'Profile',
+          below: [
+            Text(
+              'Your settings and your data, all kept on this phone.',
+              style: text.bodyMedium?.copyWith(color: colors.onCover),
             ),
           ],
         ),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.only(top: Insets.lg),
+            sliver: SliverList.list(
+              children: [
+                _Section(
+                  title: 'Names',
+                  footer:
+                      'Common names follow your region and language. Names already on your '
+                      'list update in the background.',
+                  children: [
+                    _ChoiceTile(
+                      title: 'Region',
+                      value: settings.region.name,
+                      onTap: () => unawaited(_chooseRegion(context, ref, settings)),
+                    ),
+                    _ChoiceTile(
+                      title: 'Language of common names',
+                      value: settings.language.name,
+                      onTap: () => unawaited(_chooseLanguage(context, ref, settings)),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Scientific names first'),
+                      subtitle: const _WithName('Turdus merula', after: ' above Blackbird'),
+                      value: settings.scientificNamesFirst,
+                      onChanged: (on) => save(settings.copyWith(scientificNamesFirst: on)),
+                    ),
+                  ],
+                ),
+                _Section(
+                  title: 'What counts',
+                  footer:
+                      'Every sighting is kept either way. These only change which ones add '
+                      'species to your list.',
+                  children: [
+                    SwitchListTile(
+                      title: const Text('Heard-only sightings'),
+                      subtitle: const Text("Species you heard but didn't see"),
+                      value: rules.countHeardOnly,
+                      onChanged: (on) => count(
+                        CountingRules(
+                          countHeardOnly: on,
+                          countCaptive: rules.countCaptive,
+                          countHybrids: rules.countHybrids,
+                        ),
+                      ),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Captive and cultivated'),
+                      subtitle: const Text('Pets, zoo animals, and planted or garden plants'),
+                      value: rules.countCaptive,
+                      onChanged: (on) => count(
+                        CountingRules(
+                          countHeardOnly: rules.countHeardOnly,
+                          countCaptive: on,
+                          countHybrids: rules.countHybrids,
+                        ),
+                      ),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Hybrids'),
+                      subtitle: const _WithName(
+                        'Mentha × piperita',
+                        before: 'A hybrid such as ',
+                        after: ' as a species',
+                      ),
+                      value: rules.countHybrids,
+                      onChanged: (on) => count(
+                        CountingRules(
+                          countHeardOnly: rules.countHeardOnly,
+                          countCaptive: rules.countCaptive,
+                          countHybrids: on,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                _Section(
+                  title: 'Theme',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Insets.screen,
+                        vertical: Insets.sm,
+                      ),
+                      child: SegmentedButton<ThemePreference>(
+                        segments: const [
+                          ButtonSegment(value: ThemePreference.system, label: Text('System')),
+                          ButtonSegment(value: ThemePreference.light, label: Text('Light')),
+                          ButtonSegment(value: ThemePreference.dark, label: Text('Dark')),
+                        ],
+                        selected: {settings.theme},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (choice) =>
+                            save(settings.copyWith(theme: choice.single)),
+                      ),
+                    ),
+                  ],
+                ),
+                _Section(
+                  title: 'Your data',
+                  footer:
+                      'Lifer keeps everything on this phone. Back up now and then, and before '
+                      'you change phones.',
+                  children: [
+                    _ActionTile(
+                      title: 'Export a spreadsheet',
+                      subtitle: 'Every sighting as CSV, with Darwin Core columns',
+                      onTap: () => unawaited(_exportCsv(context, ref)),
+                    ),
+                    _ActionTile(
+                      title: 'Back up',
+                      subtitle: 'Everything in one file, to restore on any phone',
+                      onTap: () => unawaited(_backUp(context, ref)),
+                    ),
+                    _ActionTile(
+                      title: 'Restore a backup',
+                      subtitle: 'Adds the sightings from a Lifer backup',
+                      onTap: () => unawaited(_restore(context, ref)),
+                    ),
+                  ],
+                ),
+                const _Section(title: 'Taxonomy', children: [_TaxonomyTile()]),
+                _Section(
+                  title: 'About',
+                  children: [
+                    _ActionTile(
+                      title: 'Sources and credits',
+                      opensPage: true,
+                      onTap: () => unawaited(context.push(Routes.credits)),
+                    ),
+                    const ListTile(title: Text('Version'), trailing: Text(AppConfig.version)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -473,7 +472,7 @@ class _TaxonomyTile extends ConsumerWidget {
             if (open > 0)
               TextSpan(
                 text: ', $open waiting for you',
-                style: TextStyle(color: colors.accent, fontWeight: FontWeight.w600),
+                style: TextStyle(color: colors.ink, fontWeight: FontWeight.w600),
               ),
           ],
         ),

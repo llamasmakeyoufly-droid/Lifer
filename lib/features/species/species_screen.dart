@@ -19,6 +19,7 @@ import 'package:lifer/domain/credits.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/species/species_providers.dart';
+import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -80,28 +81,35 @@ class _SpeciesPage extends ConsumerWidget {
     final sightings = ref.watch(taxonSightingsProvider(id)).value ?? const [];
     final heroHeight = 300 + MediaQuery.paddingOf(context).top * 0.5;
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: _Hero(taxon: taxon, photos: photos, height: heroHeight),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, Insets.xxl),
-            sliver: SliverList.list(
-              children: [
-                _TitleBlock(taxon: taxon, sightingCount: sightings.length),
-                if (!taxon.isActive) ...[
-                  const SizedBox(height: Insets.lg),
-                  _InactiveNotice(taxon: taxon),
-                ],
-                _YourSightings(taxon: taxon, sightings: sightings),
-                _Classification(taxon: taxon),
-                _About(taxon: taxon),
-                _Sources(taxon: taxon),
-              ],
+      body: Measured(
+        builder: (context, extra) => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: _Hero(taxon: taxon, photos: photos, height: heroHeight),
             ),
-          ),
-        ],
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                Insets.screen + extra,
+                Insets.md,
+                Insets.screen + extra,
+                Insets.xxl,
+              ),
+              sliver: SliverList.list(
+                children: [
+                  _TitleBlock(taxon: taxon, sightingCount: sightings.length),
+                  if (!taxon.isActive) ...[
+                    const SizedBox(height: Insets.lg),
+                    _InactiveNotice(taxon: taxon),
+                  ],
+                  _YourSightings(taxon: taxon, sightings: sightings),
+                  _Classification(taxon: taxon),
+                  _About(taxon: taxon),
+                  _Sources(taxon: taxon),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -109,10 +117,9 @@ class _SpeciesPage extends ConsumerWidget {
 
 /// A part of the page: a rule, a title, then what it holds.
 class _Section extends StatelessWidget {
-  const new({required this.title, required this.children, this.subtitle, this.action});
+  const new({required this.title, required this.children, this.action});
 
   final String title;
-  final String? subtitle;
 
   /// Set at the end of the title line, such as "Log sighting".
   final Widget? action;
@@ -136,10 +143,6 @@ class _Section extends StatelessWidget {
               ?action,
             ],
           ),
-          if (subtitle case final subtitle?) ...[
-            const SizedBox(height: Insets.xxs),
-            Text(subtitle, style: text.bodySmall?.copyWith(color: context.colors.muted)),
-          ],
           const SizedBox(height: Insets.sm),
           ...children,
         ],
@@ -173,7 +176,7 @@ class _HeroState extends State<_Hero> {
     final topInset = MediaQuery.paddingOf(context).top;
     final current = photos.isEmpty ? null : photos[_page.clamp(0, photos.length - 1)];
     Widget blank({double? icon}) => ColoredBox(
-      color: colors.paper2,
+      color: colors.sheet2,
       child: icon == null ? null : Center(child: GroupIcon(group, size: icon)),
     );
 
@@ -206,7 +209,7 @@ class _HeroState extends State<_Hero> {
                 top: topInset + Insets.xs,
                 start: Insets.sm,
                 child: HeaderIconButton(
-                  icon: Icons.arrow_back,
+                  icon: Icons.adaptive.arrow_back,
                   label: 'Back',
                   overPhoto: true,
                   onPressed: () => Navigator.of(context).maybePop(),
@@ -355,14 +358,14 @@ class _TitleBlock extends ConsumerWidget {
         Row(
           children: [
             if (seen) ...[
-              Icon(Icons.check, size: 20, color: colors.accent),
+              Icon(Icons.check, size: 20, color: colors.path),
               const SizedBox(width: Insets.xxs),
             ],
             Flexible(
               child: Text(
                 status,
                 style: text.labelLarge?.copyWith(
-                  color: seen ? colors.accent : colors.muted,
+                  color: seen ? colors.ink : colors.muted,
                   fontWeight: seen ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -423,6 +426,8 @@ class _Fact extends StatelessWidget {
   }
 }
 
+/// Said in place of the usual status when iNaturalist has retired the
+/// name: what it is called now, if anything.
 class _InactiveNotice extends ConsumerWidget {
   const new({required this.taxon});
 
@@ -432,32 +437,40 @@ class _InactiveNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final successors = taxon.successors;
-    return Well(
-      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('No longer in use', style: context.textStyles.titleMedium),
-          const SizedBox(height: Insets.xxs),
-          Text(
-            successors.isEmpty
-                ? 'iNaturalist has retired this name.'
-                : 'iNaturalist now treats this as ${successors.length == 1 ? 'a different taxon' : '${successors.length} taxa'}:',
-            style: context.textStyles.bodyMedium?.copyWith(color: colors.ink2),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(Icons.history, size: 20, color: colors.muted),
+        ),
+        const SizedBox(width: Insets.xs),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('No longer in use', style: context.textStyles.titleMedium),
+              const SizedBox(height: Insets.xxs),
+              Text(
+                successors.isEmpty
+                    ? 'iNaturalist has retired this name.'
+                    : 'iNaturalist now treats this as ${successors.length == 1 ? 'a different taxon' : '${successors.length} taxa'}:',
+                style: context.textStyles.bodyMedium?.copyWith(color: colors.ink2),
+              ),
+              for (final id in successors)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final successor = ref.watch(taxonProvider(id)).value;
+                    return InlineLink(
+                      label: successor?.displayName ?? id,
+                      onPressed: () => context.push(Routes.taxon(id)),
+                    );
+                  },
+                ),
+            ],
           ),
-          for (final id in successors)
-            Consumer(
-              builder: (context, ref, _) {
-                final successor = ref.watch(taxonProvider(id)).value;
-                return InlineLink(
-                  label: successor?.displayName ?? id,
-                  onPressed: () => context.push(Routes.taxon(id)),
-                );
-              },
-            ),
-          if (successors.isEmpty) const SizedBox(height: Insets.xs),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -510,26 +523,25 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
             style: text.bodyMedium?.copyWith(color: colors.ink2),
           )
         else ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Stat(label: 'First seen', value: day(oldest!)),
-              _Stat(label: 'Last seen', value: day(newest!)),
-              _Stat(label: 'Places', value: Format.count(places.length)),
-            ],
+          Text(
+            _summary(
+              first: day(oldest!),
+              last: day(newest!),
+              count: sightings.length,
+              places: places,
+            ),
+            style: text.bodyLarge?.copyWith(color: colors.ink2),
           ),
           if (latestNote != null) ...[
             const SizedBox(height: Insets.md),
-            Well(
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Latest note', style: text.labelMedium?.copyWith(color: colors.muted)),
-                    const SizedBox(height: Insets.xxs),
-                    Text(latestNote, style: text.bodyMedium),
-                  ],
-                ),
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Your latest note', style: text.labelMedium?.copyWith(color: colors.muted)),
+                  const SizedBox(height: Insets.xxs),
+                  Text('\u201c$latestNote\u201d', style: text.bodyLarge),
+                ],
               ),
             ),
           ],
@@ -557,28 +569,25 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const new({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.textStyles;
-    return Expanded(
-      child: MergeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: text.labelMedium?.copyWith(color: context.colors.muted)),
-            const SizedBox(height: 2),
-            Text(value, style: text.titleMedium),
-          ],
-        ),
-      ),
-    );
+/// "First seen 14 Mar, last seen 20 May, at 2 places." or, for one
+/// sighting, "Seen once, on 14 Mar at Garden."
+String _summary({
+  required String first,
+  required String last,
+  required int count,
+  required Set<String> places,
+}) {
+  if (count == 1) {
+    return places.length == 1
+        ? 'Seen once, on $first at ${places.single}.'
+        : 'Seen once, on $first.';
   }
+  final where = switch (places.length) {
+    0 => '',
+    1 => ', always at ${places.single}',
+    final n => ', at ${Format.count(n)} places',
+  };
+  return 'First seen $first, last seen $last$where.';
 }
 
 /// One sighting as a line: the date in the first column, then where and how.
@@ -655,8 +664,16 @@ class _ClassificationState extends ConsumerState<_Classification> {
 
     return _Section(
       title: 'Where it sits in the tree',
-      subtitle: "How many species you've seen at each level",
       children: [
+        if (ancestors.isNotEmpty) ...[
+          TaxonRoute(taxon: widget.taxon, onOwnPage: true),
+          const SizedBox(height: Insets.lg),
+          Text(
+            "How many species you've seen at each level",
+            style: text.bodySmall?.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: Insets.xs),
+        ],
         if (ancestors.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Insets.xs),
@@ -679,7 +696,7 @@ class _ClassificationState extends ConsumerState<_Classification> {
           current: true,
           trailing: Text(
             'This one',
-            style: text.labelMedium?.copyWith(color: colors.accent, fontWeight: FontWeight.w600),
+            style: text.labelMedium?.copyWith(color: colors.ink, fontWeight: FontWeight.w600),
           ),
         ),
         const Divider(),
@@ -732,7 +749,7 @@ class _LevelRow extends StatelessWidget {
               child: Text(
                 rankLabel(taxon.rank),
                 style: text.bodyMedium?.copyWith(
-                  color: current ? colors.accent : colors.muted,
+                  color: current ? colors.ink : colors.muted,
                   fontWeight: current ? FontWeight.w600 : null,
                 ),
                 maxLines: 1,

@@ -1,18 +1,31 @@
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
-import 'package:lifer/domain/kingdom.dart';
+import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 
 /// A group in your tree: a taxon at one of the [treeRanks] with species of
 /// yours beneath it, or the root, Life.
 class Clade {
-  new(this.taxon, this.kingdom);
+  new(this.taxon);
 
   /// Null for the root.
   final TaxonRow? taxon;
 
-  /// Colours the branches; [Kingdom.other] for the root.
-  final Kingdom kingdom;
+  LifeGroup? _group;
+  bool _mixed = false;
+
+  /// The everyday group every species beneath it belongs to, such as birds,
+  /// which colours its branches; null when they belong to more than one.
+  LifeGroup? get group => _mixed ? null : _group;
+
+  void _include(LifeGroup group) {
+    if (_mixed || _group == group) return;
+    if (_group == null) {
+      _group = group;
+    } else {
+      _mixed = true;
+    }
+  }
 
   /// Groups beneath this one, most species first once the tree is built.
   final List<Clade> clades = [];
@@ -25,8 +38,8 @@ class Clade {
 
   final Map<String, Clade> _byId = {};
 
-  Clade _child(TaxonRow taxon, Kingdom kingdom) => _byId.putIfAbsent(taxon.id, () {
-    final clade = Clade(taxon, kingdom);
+  Clade _child(TaxonRow taxon) => _byId.putIfAbsent(taxon.id, () {
+    final clade = Clade(taxon);
     clades.add(clade);
     return clade;
   });
@@ -54,7 +67,7 @@ class YourTree {
   /// [treeRanks], highest rank first. A species missing a level hangs from
   /// the nearest level above that it has.
   factory build(List<LifeListEntry> entries, Map<String, List<TaxonRow>> lineages) {
-    final root = Clade(null, Kingdom.other);
+    final root = Clade(null);
     final unplaced = <LifeListEntry>[];
     for (final entry in entries) {
       final lineage = lineages[entry.species.id] ?? const [];
@@ -62,12 +75,12 @@ class YourTree {
         unplaced.add(entry);
         continue;
       }
-      final kingdom = lineage.first.rank == 'kingdom'
-          ? Kingdom.fromTaxonId(lineage.first.id)
-          : entry.species.group.kingdom;
+      final group = entry.species.group;
       var node = root..count += 1;
       for (final taxon in lineage) {
-        node = node._child(taxon, kingdom)..count += 1;
+        node = node._child(taxon)
+          ..count += 1
+          .._include(group);
       }
       node.species.add(entry);
     }
@@ -113,7 +126,13 @@ class YourTree {
   List<TreeLine> lines({Set<String> collapsed = const {}}) {
     final out = <TreeLine>[];
 
-    void visit(Clade clade, {required int depth, required List<bool> trail, required bool last}) {
+    void visit(
+      Clade clade, {
+      required int depth,
+      required List<bool> trail,
+      required List<LifeGroup?> lineage,
+      required bool last,
+    }) {
       final chain = <TaxonRow>[];
       var node = clade;
       if (node.taxon case final taxon?) {
@@ -131,7 +150,8 @@ class YourTree {
           depth: depth,
           trail: trail,
           last: last,
-          kingdom: clade.kingdom,
+          group: depth == 0 ? null : node.group,
+          lineage: lineage,
           chain: chain,
           count: node.count,
           key: key,
@@ -142,10 +162,11 @@ class YourTree {
       if (!open && depth > 0) return;
 
       final below = depth == 0 ? const <bool>[] : [...trail, !last];
+      final beneath = [...lineage, if (depth == 0) null else node.group];
       var i = 0;
       for (final child in node.clades) {
         i++;
-        visit(child, depth: depth + 1, trail: below, last: i == children);
+        visit(child, depth: depth + 1, trail: below, lineage: beneath, last: i == children);
       }
       for (final entry in node.species) {
         i++;
@@ -154,21 +175,28 @@ class YourTree {
             depth: depth + 1,
             trail: below,
             last: i == children,
-            kingdom: clade.kingdom == Kingdom.other ? entry.species.group.kingdom : clade.kingdom,
+            group: entry.species.group,
+            lineage: beneath,
             entry: entry,
           ),
         );
       }
     }
 
-    if (root.count > 0) visit(root, depth: 0, trail: const [], last: true);
+    if (root.count > 0) visit(root, depth: 0, trail: const [], lineage: const [], last: true);
     return out;
   }
 }
 
 /// One line of the tree as drawn.
 sealed class TreeLine {
-  const new({required this.depth, required this.trail, required this.last, required this.kingdom});
+  const new({
+    required this.depth,
+    required this.trail,
+    required this.last,
+    required this.group,
+    required this.lineage,
+  });
 
   /// Steps in from the root, which is 0.
   final int depth;
@@ -181,8 +209,13 @@ sealed class TreeLine {
   /// Whether this is the last line under its parent, where the branch stops.
   final bool last;
 
-  /// Colours the branch into this line.
-  final Kingdom kingdom;
+  /// The everyday group of everything on and beneath this line, which
+  /// colours its branch; null when that is more than one, or for the root.
+  final LifeGroup? group;
+
+  /// The group of each line above this one, from the root (whose own is
+  /// always null) down to its parent: they colour the branches passing by.
+  final List<LifeGroup?> lineage;
 }
 
 /// A group, or a run of groups with nothing else branching off.
@@ -191,7 +224,8 @@ final class GroupLine extends TreeLine {
     required super.depth,
     required super.trail,
     required super.last,
-    required super.kingdom,
+    required super.group,
+    required super.lineage,
     required this.chain,
     required this.count,
     required this.key,
@@ -222,7 +256,8 @@ final class SpeciesLine extends TreeLine {
     required super.depth,
     required super.trail,
     required super.last,
-    required super.kingdom,
+    required super.group,
+    required super.lineage,
     required this.entry,
   });
 

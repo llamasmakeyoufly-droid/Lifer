@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/routes.dart';
@@ -34,14 +35,16 @@ void main() {
   testApp('shows everything you recorded', location: Routes.sighting('s2'), seed: _seed, (
     app,
   ) async {
-    expect(find.text('Eurasian Blackbird'), findsOneWidget);
+    // Its name, and the end of its route through the tree: the species is
+    // the only new ground, as the song thrush walked the rest.
+    expect(find.text('Eurasian Blackbird'), findsWidgets);
+    expect(find.bySemanticsLabel('Species Eurasian Blackbird, new ground'), findsOneWidget);
     // The second species on the list, after the song thrush.
-    expect(find.text('Lifer'), findsOneWidget);
-    expect(find.text('No. 2'), findsOneWidget);
+    expect(find.text('No. 2 on your list'), findsOneWidget);
     expect(find.text('Three birds heard at Garden this morning.'), findsOneWidget);
     // Thrushes, and everything above them, came with the song thrush.
-    expect(find.textContaining('on your list:'), findsNothing);
-    expect(find.text('Singing from the holly.'), findsOneWidget);
+    expect(find.textContaining('for you:'), findsNothing);
+    expect(find.text('\u201cSinging from the holly.\u201d'), findsOneWidget);
     await app.scrollTo(find.text('Logged on 9 Dec 2026'));
     expect(find.text('Wednesday 9 December 2026, 08:15'), findsOneWidget);
     expect(find.text('Garden'), findsOneWidget);
@@ -122,6 +125,12 @@ void main() {
       expect(find.text('Recorded as'), findsOneWidget);
       expect(find.text('The name has changed since you logged this.'), findsOneWidget);
 
+      // Back up to the photo, and its edit button.
+      await app.tester.dragUntilVisible(
+        find.byTooltip('Edit sighting').hitTestable(),
+        find.byType(ListView),
+        const Offset(0, 300),
+      );
       await app.tester.tap(find.byTooltip('Edit sighting'));
       await app.tester.pumpAndSettle();
       await app.tap(find.text('Heard only'));
@@ -135,21 +144,23 @@ void main() {
 
   testApp('delete a sighting, then undo', seed: _seed, (app) async {
     // From the latest sighting on Home.
-    await app.tap(find.text('Eurasian Blackbird'));
-    expect(find.text('No. 2'), findsOneWidget);
+    await app.tap(find.text('Three birds heard at Garden this morning.'));
+    expect(find.text('No. 2 on your list'), findsOneWidget);
 
     await app.tester.tap(find.byTooltip('Delete sighting'));
     await app.tester.pumpAndSettle();
     expect(find.text('Deleted your sighting of Eurasian Blackbird'), findsOneWidget);
-    // Home, with the song thrush as the latest sighting now.
-    expect(find.text('Latest sighting'), findsOneWidget);
-    expect(find.text('Song Thrush'), findsOneWidget);
+    // Home, with the song thrush as the latest sighting now: its name, and
+    // the end of its route.
+    expect(find.text('Song Thrush'), findsWidgets);
+    expect(find.bySemanticsLabel('Species Song Thrush, new ground'), findsOneWidget);
     expect(find.text('Eurasian Blackbird'), findsNothing);
     expect((await stored(app, 's2')).deletedAt, isNotNull);
 
     await app.tester.tap(find.text('Undo'));
     await app.tester.pumpAndSettle();
-    expect(find.text('Eurasian Blackbird'), findsOneWidget);
+    expect(find.text('Eurasian Blackbird'), findsWidgets);
+    expect(find.bySemanticsLabel('Species Eurasian Blackbird, new ground'), findsOneWidget);
     expect((await stored(app, 's2')).deletedAt, isNull);
   });
 
@@ -172,8 +183,11 @@ void main() {
       await app.tap(find.text('Eurasian Blackbird'));
 
       expect(find.text('Lifer! Eurasian Blackbird is species number 1.'), findsOneWidget);
-      expect(find.text('Eurasian Blackbird'), findsOneWidget);
-      expect(find.text('No. 1'), findsOneWidget);
+      expect(find.text('Eurasian Blackbird'), findsWidgets);
+      // The first species: its whole route is new ground.
+      expect(find.bySemanticsLabel('Species Eurasian Blackbird, new ground'), findsOneWidget);
+      expect(find.text('No. 1 on your list'), findsOneWidget);
+      expect(find.text('New kingdom for you: Animals.'), findsOneWidget);
       final saved = await stored(app, 's1');
       expect(saved.taxonId, 'inat:${blackbird.$1}');
       expect(saved.recordedName, 'Turdus merula');

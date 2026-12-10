@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
-import 'package:lifer/domain/kingdom.dart';
+import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/tree/your_tree.dart';
 import 'package:lifer/features/tree/your_tree_view.dart';
@@ -43,10 +43,34 @@ final TaxonRow _magnoliopsida = _taxon(47124, 'Magnoliopsida', 'class', common: 
 final TaxonRow _lamiales = _taxon(48623, 'Lamiales', 'order');
 final TaxonRow _lamiaceae = _taxon(53538, 'Lamiaceae', 'family', common: 'Mint Family');
 
-final TaxonRow _blackbird = _taxon(12716, 'Turdus merula', 'species', common: 'Eurasian Blackbird');
-final TaxonRow _songThrush = _taxon(12748, 'Turdus philomelos', 'species', common: 'Song Thrush');
-final TaxonRow _robin = _taxon(13094, 'Erithacus rubecula', 'species', common: 'European Robin');
-final TaxonRow _waterMint = _taxon(53327, 'Mentha aquatica', 'species', common: 'Water Mint');
+final TaxonRow _blackbird = _taxon(
+  12716,
+  'Turdus merula',
+  'species',
+  common: 'Eurasian Blackbird',
+  group: 'Aves',
+);
+final TaxonRow _songThrush = _taxon(
+  12748,
+  'Turdus philomelos',
+  'species',
+  common: 'Song Thrush',
+  group: 'Aves',
+);
+final TaxonRow _robin = _taxon(
+  13094,
+  'Erithacus rubecula',
+  'species',
+  common: 'European Robin',
+  group: 'Aves',
+);
+final TaxonRow _waterMint = _taxon(
+  53327,
+  'Mentha aquatica',
+  'species',
+  common: 'Water Mint',
+  group: 'Plantae',
+);
 final TaxonRow _wren = _taxon(
   145363,
   'Troglodytes troglodytes',
@@ -111,8 +135,11 @@ void main() {
     expect(lines[6].last, isTrue);
     // Water mint: the last of everything.
     expect(lines[8].trail, [false]);
-    expect(lines[8].kingdom, Kingdom.plants);
-    expect(lines[1].kingdom, Kingdom.animals);
+    // Each branch knows its group, and Life, which holds two, has none.
+    expect(lines[0].group, isNull);
+    expect(lines[1].group, LifeGroup.birds);
+    expect(lines[8].group, LifeGroup.plants);
+    expect(lines[8].lineage, [null, LifeGroup.plants]);
   });
 
   test('a folded group hides what is beneath it', () {
