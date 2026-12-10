@@ -68,10 +68,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      # Caching Gradle's downloads keeps builds off Maven Central, which
+      # turns runners away with 429 Too Many Requests when it is busy.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
