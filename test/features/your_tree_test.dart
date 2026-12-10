@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
-import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/tree/your_tree.dart';
 import 'package:lifer/features/tree/your_tree_view.dart';
@@ -20,18 +19,18 @@ TaxonRow _taxon(int id, String name, String rank, {String? common, String? group
   fetchedAt: 0,
 );
 
-LifeListEntry _entry(TaxonRow species) => LifeListEntry(
+LifeListEntry _entry(TaxonRow species, {DateTime? firstSeen}) => LifeListEntry(
   species: species,
   photo: null,
-  firstSeen: DateTime(2026),
-  lastSeen: DateTime(2026),
+  firstSeen: firstSeen ?? DateTime(2026),
+  lastSeen: DateTime(2026, 12),
   sightingCount: 1,
 );
 
 final TaxonRow _animalia = _taxon(1, 'Animalia', 'kingdom', common: 'Animals');
 final TaxonRow _aves = _taxon(3, 'Aves', 'class', common: 'Birds');
 final TaxonRow _passeriformes = _taxon(7251, 'Passeriformes', 'order', common: 'Perching Birds');
-final TaxonRow _turdidae = _taxon(12704, 'Turdidae', 'family', common: 'Thrushes');
+final TaxonRow _turdidae = _taxon(15977, 'Turdidae', 'family', common: 'Thrushes');
 final TaxonRow _muscicapidae = _taxon(
   12880,
   'Muscicapidae',
@@ -135,11 +134,41 @@ void main() {
     expect(lines[6].last, isTrue);
     // Water mint: the last of everything.
     expect(lines[8].trail, [false]);
-    // Each branch knows its group, and Life, which holds two, has none.
-    expect(lines[0].group, isNull);
-    expect(lines[1].group, LifeGroup.birds);
-    expect(lines[8].group, LifeGroup.plants);
-    expect(lines[8].lineage, [null, LifeGroup.plants]);
+  });
+
+  test("your latest lifer's new ground is the groups it was your first of", () {
+    final tree = YourTree.build(
+      [
+        _entry(_blackbird, firstSeen: DateTime(2026, 1, 10)),
+        _entry(_songThrush, firstSeen: DateTime(2026, 2)),
+        _entry(_robin, firstSeen: DateTime(2026, 4)),
+        _entry(_waterMint, firstSeen: DateTime(2026, 3)),
+      ],
+      {
+        _blackbird.id: [_animalia, _aves, _passeriformes, _turdidae],
+        _songThrush.id: [_animalia, _aves, _passeriformes, _turdidae],
+        _robin.id: [_animalia, _aves, _passeriformes, _muscicapidae],
+        _waterMint.id: [_plantae, _magnoliopsida, _lamiales, _lamiaceae],
+      },
+    );
+    expect(tree.latest?.species, _robin);
+    final drawn = _drawn(tree.lines());
+    final fresh = [
+      for (final (i, line) in tree.lines().indexed)
+        if (line.isNew) drawn[i].trim(),
+    ];
+    // The robin was your first flycatcher, but not your first perching bird.
+    expect(fresh, ['Muscicapidae', 'European Robin']);
+  });
+
+  test('a first species breaks new ground all the way from Life', () {
+    final tree = YourTree.build(
+      [_entry(_waterMint)],
+      {
+        _waterMint.id: [_plantae, _magnoliopsida, _lamiales, _lamiaceae],
+      },
+    );
+    expect([for (final line in tree.lines()) line.isNew], [false, true, true]);
   });
 
   test('a folded group hides what is beneath it', () {

@@ -198,11 +198,11 @@ class _GroupScreen extends ConsumerWidget {
           if (shown.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   Insets.screen,
                   0,
                   Insets.screen,
-                  LogSightingButton.clearance,
+                  LogSightingButton.clearanceOf(context),
                 ),
                 child: switch ((refresh, members.isEmpty)) {
                   (AsyncLoading(), true) => const Padding(
@@ -229,7 +229,7 @@ class _GroupScreen extends ConsumerWidget {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.only(bottom: LogSightingButton.clearance),
+              padding: EdgeInsets.only(bottom: LogSightingButton.clearanceOf(context)),
               // Ruled rows, with a rule above the first and below the last.
               sliver: SliverList.separated(
                 itemCount: shown.length + 2,
@@ -462,12 +462,6 @@ class _MemberTile extends ConsumerWidget {
                       ],
                     ],
                   ),
-                  // How far into the group you have walked: drawn only once
-                  // you have set foot in it.
-                  if (total != null && total > 0 && seen > 0) ...[
-                    const SizedBox(height: Insets.xs),
-                    ProgressTrack(value: seen / total),
-                  ],
                 ],
               ),
             ),

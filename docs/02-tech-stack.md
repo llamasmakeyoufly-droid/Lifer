@@ -10,7 +10,7 @@
 |---|---|
 | One codebase for two platforms | A small team ships each feature to both platforms at once |
 | A strong offline relational database | The life list, tree counts and search all run on the device, over thousands of taxa |
-| Custom drawing | The tree browser, progress bars and, later, a phylogenetic tree view |
+| Custom drawing | The map marks: waymarked routes, the scale bar, the tab rail and your tree |
 | Smooth image-heavy lists | Nearly every row shows a photo |
 | UI tests that run without a device | Screens get checked automatically in CI and in cloud sessions, which have no emulator |
 | A mature, stable ecosystem | A long-lived personal-data app should avoid churn |

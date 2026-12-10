@@ -117,8 +117,11 @@ void main() {
     'points to sightings still waiting for a name',
     seed: (db) => SightingRepository(db).add(sightingOf(null)),
     (app) async {
-      expect(find.text('1 sighting is waiting for a name'), findsOneWidget);
-      await app.tap(find.text('1 sighting is waiting for a name'));
+      // A link set in the count's line, which a screen reader reads in full.
+      final link = find.semantics.byLabel('1 sighting to identify');
+      expect(link, findsOne);
+      app.tester.semantics.tap(link);
+      await app.tester.pumpAndSettle();
       expect(find.text('wren sp.'), findsOneWidget);
     },
   );

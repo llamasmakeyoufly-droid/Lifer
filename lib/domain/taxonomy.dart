@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/domain/life_group.dart';
@@ -36,6 +37,17 @@ const mainRanks = {'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'sp
 /// The levels your own tree branches at, and the groups a lifer can be your
 /// first of: the ones people name, such as birds, perching birds, thrushes.
 const treeRanks = {'kingdom', 'class', 'order', 'family'};
+
+/// Species seen beneath each taxon of [line], a lineage from its highest
+/// rank down, by the counts in [seen]. A rank never shows fewer than a rank
+/// beneath it, even while part of a cached classification is out of date.
+List<int> seenAlong(List<TaxonRow> line, Map<String, int> seen) {
+  final counts = [for (final taxon in line) seen[taxon.id] ?? 0];
+  for (var i = counts.length - 2; i >= 0; i--) {
+    counts[i] = math.max(counts[i], counts[i + 1]);
+  }
+  return counts;
+}
 
 extension TaxonRowX on TaxonRow {
   /// Scientific names are italic from genus down; family and above stay upright.

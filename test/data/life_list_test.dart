@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/data/repositories/taxon_repository.dart';
 import 'package:lifer/domain/kingdom.dart';
 import 'package:lifer/domain/settings.dart';
 import 'package:lifer/domain/taxonomy.dart';
@@ -126,6 +127,35 @@ void main() {
     expect(seen['inat:3'], 2); // Aves
     expect(seen['inat:12716'], 1);
     expect(seen['inat:47126'], isNull);
+  });
+
+  test('no rank counts fewer species than a rank beneath it', () async {
+    await sightings.add(sightingOf(blackbird));
+    await sightings.add(sightingOf(songThrush));
+    await sightings.add(sightingOf(waterMint));
+    // The blackbird's full record, as its species page fetches it, with
+    // ranks the seeded lineages leave out.
+    final clients = fixtureClients();
+    await TaxonRepository(
+      db,
+      clients.inat,
+      clients.gbif,
+    ).refreshDetails('inat:${blackbird.$1}', names: ukNames, force: true);
+
+    final seen = await lifeList.watchSeenCounts(defaults).first;
+    final taxa = TaxonRepository(db, clients.inat, clients.gbif);
+    for (final species in [blackbird, songThrush, waterMint]) {
+      final lineage = await taxa.watchAncestors('inat:${species.$1}').first;
+      final counts = [for (final rank in lineage) seen[rank.id] ?? 0];
+      for (var i = 1; i < counts.length; i++) {
+        expect(
+          counts[i - 1],
+          greaterThanOrEqualTo(counts[i]),
+          reason: '${lineage[i - 1].scientificName} above ${lineage[i].scientificName}',
+        );
+      }
+    }
+    expect(seen['inat:${turdidae.$1}'], 2);
   });
 
   test('numbers each sighting within its species, the lifer first', () async {

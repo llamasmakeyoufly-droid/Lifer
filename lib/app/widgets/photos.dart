@@ -44,34 +44,52 @@ class LargePhoto extends StatelessWidget {
   }
 }
 
-/// Who took a photo, its licence and where it is from, on one line. Opens
-/// the photo's page when it has one.
+/// Who took a photo, its licence and where it is from, in full: it wraps
+/// rather than cut the credit short. Opens the photo's page when it has one.
 class PhotoCredit extends StatelessWidget {
-  const new({required this.photo, super.key});
+  const new({required this.photo, super.key, this.linked = true});
 
   final TaxonPhotoRow photo;
+
+  /// Opens the photo's page, at a full touch height. Off under a photo that
+  /// is itself a link, where the credit is a plain caption.
+  final bool linked;
 
   @override
   Widget build(BuildContext context) {
     final credit = Credits.photo(attribution: photo.attribution, license: photo.license);
-    final source = photo.sourceUrl;
+    final source = linked ? photo.sourceUrl : null;
+    final caption = Text(
+      credit,
+      style: context.textStyles.bodySmall?.copyWith(color: context.colors.muted),
+    );
+    if (source == null) {
+      return Semantics(
+        container: true,
+        label: 'Photo credit: $credit',
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(top: Insets.xxs, bottom: Insets.xs),
+            child: caption,
+          ),
+        ),
+      );
+    }
     return Semantics(
       container: true,
-      link: source != null,
+      link: true,
       label: 'Photo credit: $credit',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: source == null ? null : () => unawaited(openLink(context, source)),
+        onTap: () => unawaited(openLink(context, source)),
         child: ExcludeSemantics(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: Insets.touch),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                credit,
-                style: context.textStyles.bodySmall?.copyWith(color: context.colors.muted),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.xxs),
+                child: caption,
               ),
             ),
           ),

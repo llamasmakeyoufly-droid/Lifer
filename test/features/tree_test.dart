@@ -16,9 +16,10 @@ Future<void> _seed(LiferDatabase db) async {
     waterMintLineage: 'Water Mint',
   });
   final sightings = SightingRepository(db);
-  await sightings.add(sightingOf(blackbird));
-  await sightings.add(sightingOf(songThrush));
-  await sightings.add(sightingOf(waterMint));
+  await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3, 14)));
+  await sightings.add(sightingOf(songThrush, at: DateTime(2026, 4, 2)));
+  // The latest lifer, and the first plant.
+  await sightings.add(sightingOf(waterMint, at: DateTime(2026, 7, 9)));
 }
 
 TaxonRow _group(String name, {String? common, int? total, int? observations}) => TaxonRow(
@@ -85,17 +86,33 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Life'), findsOneWidget);
-      // Nothing else branches off between Animalia and the thrushes, so
-      // they share a line.
-      expect(
-        find.text('Animalia › Aves › Passeriformes › Turdidae', findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Plantae › Magnoliopsida › Lamiales › Lamiaceae', findRichText: true),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Life, 3 species of yours'), findsOneWidget);
+      // Nothing else branches off between the animals and the thrushes:
+      // one path runs down through a waymark for each.
+      for (final group in [
+        'Animals, kingdom Animalia',
+        'Birds, class Aves',
+        'Perching Birds, order Passeriformes',
+        'Thrushes, family Turdidae',
+      ]) {
+        final row = find.bySemanticsLabel('$group, 2 species of yours');
+        await app.scrollTo(row);
+        expect(row, findsOneWidget);
+      }
+      // The water mint broke new ground from its kingdom down.
+      for (final group in [
+        'Plants, kingdom Plantae',
+        'Dicots, class Magnoliopsida',
+        'Mints, Plantains, Olives, and Allies, order Lamiales',
+        'Mint Family, family Lamiaceae',
+      ]) {
+        final row = find.bySemanticsLabel('$group, 1 species of yours, new ground');
+        await app.scrollTo(row);
+        expect(row, findsOneWidget);
+      }
+      final lifer = find.bySemanticsLabel('Water Mint, Mentha aquatica, your latest lifer');
+      await app.scrollTo(lifer);
+      expect(lifer, findsOneWidget);
       expect(find.text('Eurasian Blackbird'), findsOneWidget);
       expect(find.text('Song Thrush'), findsOneWidget);
       expect(find.text('Water Mint'), findsOneWidget);
@@ -110,12 +127,12 @@ void main() {
   testApp('folds a group away, and opens it again', location: Routes.tree, seed: _seed, (
     app,
   ) async {
-    await app.tap(find.byTooltip('Collapse Turdidae'));
+    await app.tap(find.byTooltip('Collapse Thrushes'));
     expect(find.text('Eurasian Blackbird'), findsNothing);
     expect(find.text('Song Thrush'), findsNothing);
     expect(find.text('Water Mint'), findsOneWidget);
 
-    await app.tap(find.byTooltip('Expand Turdidae'));
+    await app.tap(find.byTooltip('Expand Thrushes'));
     expect(find.text('Eurasian Blackbird'), findsOneWidget);
   });
 
@@ -124,9 +141,13 @@ void main() {
     location: Routes.tree,
     seed: _seed,
     (app) async {
-      await app.tap(
-        find.text('Plantae › Magnoliopsida › Lamiales › Lamiaceae', findRichText: true),
-      );
+      // Each waymark opens its own group.
+      await app.tap(find.bySemanticsLabel(RegExp('^Birds, class Aves')));
+      expect(_location(app), '/tree/inat:${aves.$1}');
+      app.router.pop();
+      await app.tester.pumpAndSettle();
+
+      await app.tap(find.bySemanticsLabel(RegExp('^Mint Family, family Lamiaceae')));
       expect(_location(app), '/tree/inat:${lamiaceae.$1}');
       app.router.pop();
       await app.tester.pumpAndSettle();
@@ -173,7 +194,7 @@ void main() {
         findsOneWidget,
       );
       await app.tap(find.text('Your tree'));
-      expect(find.text('Water Mint'), findsOneWidget);
+      expect(find.bySemanticsLabel('Life, 3 species of yours'), findsOneWidget);
     },
   );
 

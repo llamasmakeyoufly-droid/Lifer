@@ -64,7 +64,7 @@ void main() {
 
     await app.tap(find.text('Save sighting'));
     expect(find.text('Saved little brown bird sp.'), findsOneWidget);
-    expect(find.text('1 sighting is waiting for a name'), findsOneWidget);
+    expect(find.semantics.byLabel('1 sighting to identify'), findsOne);
 
     final saved = await app.db.select(app.db.sightings).getSingle();
     expect(saved.taxonId, isNull);

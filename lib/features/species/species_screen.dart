@@ -18,6 +18,7 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 import 'package:lifer/domain/credits.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
+import 'package:lifer/features/sighting/sighting_status.dart';
 import 'package:lifer/features/species/species_providers.dart';
 import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,7 +97,7 @@ class _SpeciesPage extends ConsumerWidget {
               ),
               sliver: SliverList.list(
                 children: [
-                  _TitleBlock(taxon: taxon, sightingCount: sightings.length),
+                  _TitleBlock(taxon: taxon, sightings: sightings),
                   if (!taxon.isActive) ...[
                     const SizedBox(height: Insets.lg),
                     _InactiveNotice(taxon: taxon),
@@ -272,10 +273,10 @@ class _HeroState extends State<_Hero> {
 
 /// The names, whether you have seen it, and a few facts in two columns.
 class _TitleBlock extends ConsumerWidget {
-  const new({required this.taxon, required this.sightingCount});
+  const new({required this.taxon, required this.sightings});
 
   final TaxonRow taxon;
-  final int sightingCount;
+  final List<SightingWithTaxon> sightings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -299,10 +300,9 @@ class _TitleBlock extends ConsumerWidget {
     final iucn = Credits.iucnLabel(taxon.iucnStatus);
     final establishment = Credits.establishment(taxon.establishmentMeans, regionName);
 
-    final seen = taxon.isSpeciesOrBelow ? sightingCount > 0 : seenBeneath > 0;
+    final seen = taxon.isSpeciesOrBelow ? sightings.isNotEmpty : seenBeneath > 0;
     final status = switch (taxon.isSpeciesOrBelow) {
-      true when sightingCount == 1 => 'Seen once',
-      true when sightingCount > 1 => 'Seen $sightingCount times',
+      true when sightings.isNotEmpty => sightingsLine([for (final s in sightings) s.sighting]),
       true => 'Not seen yet',
       false when taxon.speciesTotal == null => '$seenBeneath species seen',
       false => '$seenBeneath of ${Format.count(taxon.speciesTotal!)} species seen',
@@ -525,8 +525,9 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
         else ...[
           Text(
             _summary(
-              first: day(oldest!),
-              last: day(newest!),
+              first: oldest!,
+              last: newest!,
+              day: day,
               count: sightings.length,
               places: places,
             ),
@@ -569,25 +570,31 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
   }
 }
 
-/// "First seen 14 Mar, last seen 20 May, at 2 places." or, for one
-/// sighting, "Seen once, on 14 Mar at Garden."
+/// "First seen 14 Mar, last heard 20 May, at 2 places." or, for one
+/// sighting, "Seen once, on 14 Mar at Garden.", each verb true to how the
+/// sighting was made.
 String _summary({
-  required String first,
-  required String last,
+  required SightingRow first,
+  required SightingRow last,
+  required String Function(SightingRow) day,
   required int count,
   required Set<String> places,
 }) {
+  String how(SightingRow s) => switch (s.evidenceKind) {
+    Evidence.seen => 'seen',
+    Evidence.heard => 'heard',
+    Evidence.sign || Evidence.other => 'recorded',
+  };
   if (count == 1) {
-    return places.length == 1
-        ? 'Seen once, on $first at ${places.single}.'
-        : 'Seen once, on $first.';
+    final once = '${capitaliseFirst(how(first))} once, on ${day(first)}';
+    return places.length == 1 ? '$once at ${places.single}.' : '$once.';
   }
   final where = switch (places.length) {
     0 => '',
     1 => ', always at ${places.single}',
     final n => ', at ${Format.count(n)} places',
   };
-  return 'First seen $first, last seen $last$where.';
+  return 'First ${how(first)} ${day(first)}, last ${how(last)} ${day(last)}$where.';
 }
 
 /// One sighting as a line: the date in the first column, then where and how.
@@ -660,6 +667,8 @@ class _ClassificationState extends ConsumerState<_Classification> {
         if (a.id != TaxonIds.life && (_allLevels || mainRanks.contains(a.rank))) a,
     ];
     final hidden = ancestors.where((a) => a.id != TaxonIds.life).length - visible.length;
+    final along = seenAlong([...ancestors, widget.taxon], seen);
+    final seenAt = {for (final (i, a) in ancestors.indexed) a.id: along[i]};
     final count = text.labelMedium?.copyWith(color: colors.muted);
 
     return _Section(
@@ -686,7 +695,7 @@ class _ClassificationState extends ConsumerState<_Classification> {
         for (final ancestor in visible) ...[
           _LevelRow(
             taxon: ancestor,
-            trailing: Text('${seen[ancestor.id] ?? 0}', style: count),
+            trailing: Text(Format.count(seenAt[ancestor.id] ?? 0), style: count),
             onTap: () => context.push(Routes.taxon(ancestor.id)),
           ),
           const Divider(),

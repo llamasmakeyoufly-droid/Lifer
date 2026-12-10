@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The tab shell: Home, Tree and Profile in a Material navigation bar, or
 /// in a rail at the side on a wide screen, and one button to log a
-/// sighting on Home and Tree.
+/// sighting: floating on Home and Tree, or at the head of the rail.
 ///
 /// "Nearby" joins the tabs with local packs in milestone 2.
 class AppShell extends StatelessWidget {
@@ -33,7 +33,8 @@ class AppShell extends StatelessWidget {
       (icon: Icons.account_tree_outlined, selected: Icons.account_tree, label: l10n.tabTree),
       (icon: Icons.person_outline, selected: Icons.person, label: l10n.tabProfile),
     ];
-    final wide = MediaQuery.sizeOf(context).width >= Insets.railFrom;
+    final wide = !LogSightingButton.floats(context);
+    void log() => unawaited(context.push(Routes.add));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The same tree at any width, so the tabs keep their place when the
     // screen turns.
@@ -44,6 +45,11 @@ class AppShell extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(border: BorderDirectional(end: rule)),
               child: NavigationRail(
+                // Material's place for a rail's main action, on every tab.
+                leading: Padding(
+                  padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.md),
+                  child: LogSightingButton(onPressed: log, inRail: true),
+                ),
                 selectedIndex: shell.currentIndex,
                 onDestinationSelected: _goBranch,
                 destinations: [
@@ -67,9 +73,9 @@ class AppShell extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: shell.currentIndex == _profile
+      floatingActionButton: wide || shell.currentIndex == _profile
           ? null
-          : LogSightingButton(onPressed: () => unawaited(context.push(Routes.add))),
+          : LogSightingButton(onPressed: log),
       bottomNavigationBar: wide
           ? null
           : DecoratedBox(
@@ -91,12 +97,15 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// The app's one main action, an extended floating action button in
-/// Explorer orange.
+/// The app's one main action in Explorer orange: an extended floating
+/// action button over the screen, or a flat one at the head of the rail.
 class LogSightingButton extends StatelessWidget {
-  const new({required this.onPressed, super.key});
+  const new({required this.onPressed, super.key, this.inRail = false});
 
   final VoidCallback onPressed;
+
+  /// Sits in the navigation rail, flat and without its label.
+  final bool inRail;
 
   /// Its height, and the gap Material keeps below it, so that screens can
   /// keep their own content clear of it.
@@ -106,13 +115,33 @@ class LogSightingButton extends StatelessWidget {
   /// The room to leave at the end of a screen it floats over.
   static const double clearance = height + margin * 2;
 
+  /// Whether it floats over the screens, as it does below 600 dp. From
+  /// there up it sits in the rail, clear of them.
+  static bool floats(BuildContext context) => MediaQuery.sizeOf(context).width < Insets.railFrom;
+
+  /// The room to leave at the end of a screen: clear of the button where
+  /// it floats, and an ordinary margin where it does not.
+  static double clearanceOf(BuildContext context) => floats(context) ? clearance : Insets.xl;
+
   @override
   Widget build(BuildContext context) {
+    final label = context.l10n.addSighting;
+    if (inRail) {
+      return FloatingActionButton(
+        onPressed: onPressed,
+        tooltip: label,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        child: const Icon(Icons.add),
+      );
+    }
     // Its label says what it does, so it needs no tooltip.
     return FloatingActionButton.extended(
       onPressed: onPressed,
       icon: const Icon(Icons.add),
-      label: Text(context.l10n.addSighting),
+      label: Text(label),
     );
   }
 }

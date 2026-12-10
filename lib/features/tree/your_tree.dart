@@ -1,6 +1,5 @@
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
-import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 
 /// A group in your tree: a taxon at one of the [treeRanks] with species of
@@ -10,22 +9,6 @@ class Clade {
 
   /// Null for the root.
   final TaxonRow? taxon;
-
-  LifeGroup? _group;
-  bool _mixed = false;
-
-  /// The everyday group every species beneath it belongs to, such as birds,
-  /// which colours its branches; null when they belong to more than one.
-  LifeGroup? get group => _mixed ? null : _group;
-
-  void _include(LifeGroup group) {
-    if (_mixed || _group == group) return;
-    if (_group == null) {
-      _group = group;
-    } else {
-      _mixed = true;
-    }
-  }
 
   /// Groups beneath this one, most species first once the tree is built.
   final List<Clade> clades = [];
@@ -61,7 +44,7 @@ class Clade {
 /// Your species as a phylogenetic tree: Life, then kingdom, class, order and
 /// family, with the species at the tips.
 class YourTree {
-  const new({required this.root, required this.unplaced});
+  const new({required this.root, required this.unplaced, this.latest});
 
   /// Builds the tree from your list and each species' cached ancestors at
   /// [treeRanks], highest rank first. A species missing a level hangs from
@@ -69,24 +52,23 @@ class YourTree {
   factory build(List<LifeListEntry> entries, Map<String, List<TaxonRow>> lineages) {
     final root = Clade(null);
     final unplaced = <LifeListEntry>[];
+    LifeListEntry? latest;
     for (final entry in entries) {
       final lineage = lineages[entry.species.id] ?? const [];
       if (lineage.isEmpty) {
         unplaced.add(entry);
         continue;
       }
-      final group = entry.species.group;
+      if (latest == null || entry.firstSeen.isAfter(latest.firstSeen)) latest = entry;
       var node = root..count += 1;
       for (final taxon in lineage) {
-        node = node._child(taxon)
-          ..count += 1
-          .._include(group);
+        node = node._child(taxon)..count += 1;
       }
       node.species.add(entry);
     }
     root._sort();
     unplaced.sort((a, b) => Clade._name(a.species).compareTo(Clade._name(b.species)));
-    return YourTree(root: root, unplaced: unplaced);
+    return YourTree(root: root, unplaced: unplaced, latest: latest);
   }
 
   /// Life, with every species whose classification is cached beneath it.
@@ -94,6 +76,10 @@ class YourTree {
 
   /// Species whose classification hasn't downloaded yet, by name.
   final List<LifeListEntry> unplaced;
+
+  /// Your latest lifer in the tree: the species you first saw most recently.
+  /// The groups it was the first of are its new ground.
+  final LifeListEntry? latest;
 
   bool get isEmpty => root.count == 0 && unplaced.isEmpty;
 
@@ -126,13 +112,14 @@ class YourTree {
   List<TreeLine> lines({Set<String> collapsed = const {}}) {
     final out = <TreeLine>[];
 
-    void visit(
-      Clade clade, {
-      required int depth,
-      required List<bool> trail,
-      required List<LifeGroup?> lineage,
-      required bool last,
-    }) {
+    final latest = this.latest?.species.id;
+
+    /// Whether [species] is beneath [clade].
+    bool holds(Clade clade, String species) =>
+        clade.species.any((e) => e.species.id == species) ||
+        clade.clades.any((c) => holds(c, species));
+
+    void visit(Clade clade, {required int depth, required List<bool> trail, required bool last}) {
       final chain = <TaxonRow>[];
       var node = clade;
       if (node.taxon case final taxon?) {
@@ -150,23 +137,23 @@ class YourTree {
           depth: depth,
           trail: trail,
           last: last,
-          group: depth == 0 ? null : node.group,
-          lineage: lineage,
           chain: chain,
           count: node.count,
           key: key,
           open: open,
           collapsible: children > 0 && depth > 0,
+          // Nothing else of yours is beneath it: the latest lifer was the
+          // first of it.
+          isNew: depth > 0 && node.count == 1 && latest != null && holds(node, latest),
         ),
       );
       if (!open && depth > 0) return;
 
       final below = depth == 0 ? const <bool>[] : [...trail, !last];
-      final beneath = [...lineage, if (depth == 0) null else node.group];
       var i = 0;
       for (final child in node.clades) {
         i++;
-        visit(child, depth: depth + 1, trail: below, lineage: beneath, last: i == children);
+        visit(child, depth: depth + 1, trail: below, last: i == children);
       }
       for (final entry in node.species) {
         i++;
@@ -175,28 +162,21 @@ class YourTree {
             depth: depth + 1,
             trail: below,
             last: i == children,
-            group: entry.species.group,
-            lineage: beneath,
             entry: entry,
+            isNew: entry.species.id == latest,
           ),
         );
       }
     }
 
-    if (root.count > 0) visit(root, depth: 0, trail: const [], lineage: const [], last: true);
+    if (root.count > 0) visit(root, depth: 0, trail: const [], last: true);
     return out;
   }
 }
 
 /// One line of the tree as drawn.
 sealed class TreeLine {
-  const new({
-    required this.depth,
-    required this.trail,
-    required this.last,
-    required this.group,
-    required this.lineage,
-  });
+  const new({required this.depth, required this.trail, required this.last, required this.isNew});
 
   /// Steps in from the root, which is 0.
   final int depth;
@@ -209,13 +189,9 @@ sealed class TreeLine {
   /// Whether this is the last line under its parent, where the branch stops.
   final bool last;
 
-  /// The everyday group of everything on and beneath this line, which
-  /// colours its branch; null when that is more than one, or for the root.
-  final LifeGroup? group;
-
-  /// The group of each line above this one, from the root (whose own is
-  /// always null) down to its parent: they colour the branches passing by.
-  final List<LifeGroup?> lineage;
+  /// Whether it is new ground broken by your latest lifer: the lifer
+  /// itself, and the groups it was your first of.
+  final bool isNew;
 }
 
 /// A group, or a run of groups with nothing else branching off.
@@ -224,8 +200,7 @@ final class GroupLine extends TreeLine {
     required super.depth,
     required super.trail,
     required super.last,
-    required super.group,
-    required super.lineage,
+    required super.isNew,
     required this.chain,
     required this.count,
     required this.key,
@@ -256,8 +231,7 @@ final class SpeciesLine extends TreeLine {
     required super.depth,
     required super.trail,
     required super.last,
-    required super.group,
-    required super.lineage,
+    required super.isNew,
     required this.entry,
   });
 

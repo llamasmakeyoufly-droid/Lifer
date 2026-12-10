@@ -6,14 +6,17 @@ import 'package:lifer/data/sources/inaturalist/inat_client.dart';
 import 'fakes.dart';
 
 /// A rank in a synthetic lineage: (iNaturalist ID, name, rank, rank level).
+/// The birds' IDs are iNaturalist's own, so that a lineage seeded here
+/// agrees with the blackbird's recorded API answer.
 typedef Node = (int, String, String, double);
 
 const life = (48460, 'Life', 'stateofmatter', 100.0);
 const animalia = (1, 'Animalia', 'kingdom', 70.0);
 const chordata = (2, 'Chordata', 'phylum', 60.0);
+const vertebrata = (355675, 'Vertebrata', 'subphylum', 57.0);
 const aves = (3, 'Aves', 'class', 50.0);
 const passeriformes = (7251, 'Passeriformes', 'order', 40.0);
-const turdidae = (12704, 'Turdidae', 'family', 30.0);
+const turdidae = (15977, 'Turdidae', 'family', 30.0);
 const turdus = (12705, 'Turdus', 'genus', 20.0);
 const blackbird = (12716, 'Turdus merula', 'species', 10.0);
 const blackbirdNominate = (900001, 'Turdus merula merula', 'subspecies', 5.0);
@@ -31,6 +34,7 @@ const List<(int, String, String, double)> blackbirdLineage = [
   life,
   animalia,
   chordata,
+  vertebrata,
   aves,
   passeriformes,
   turdidae,
@@ -45,6 +49,7 @@ const List<(int, String, String, double)> songThrushLineage = [
   life,
   animalia,
   chordata,
+  vertebrata,
   aves,
   passeriformes,
   turdidae,
@@ -55,6 +60,7 @@ const List<(int, String, String, double)> turdusLineage = [
   life,
   animalia,
   chordata,
+  vertebrata,
   aves,
   passeriformes,
   turdidae,
@@ -72,8 +78,26 @@ const List<(int, String, String, double)> menthaLineage = [
 const List<(int, String, String, double)> peppermintLineage = [...menthaLineage, peppermint];
 const List<(int, String, String, double)> waterMintLineage = [...menthaLineage, waterMint];
 
+/// The English names iNaturalist gives the ranks above the species.
+const ancestorNames = {
+  1: 'Animals',
+  2: 'Chordates',
+  355675: 'Vertebrates',
+  3: 'Birds',
+  7251: 'Perching Birds',
+  15977: 'Thrushes',
+  12705: 'Typical Thrushes',
+  47126: 'Plants',
+  211194: 'Vascular Plants',
+  47124: 'Dicots',
+  48623: 'Mints, Plantains, Olives, and Allies',
+  48623001: 'Mint Family',
+  53328: 'Mints',
+};
+
 /// An API-shaped taxon for the last node of [lineage], with full ancestor
-/// records the way the detail endpoint returns them (root first, no Life).
+/// records the way the detail endpoint returns them (root first, no Life,
+/// each with its English name).
 INatTaxon taxonFor(List<Node> lineage, {String? common, String? iconic}) {
   final group = iconic ?? (lineage.contains(plantae) ? 'Plantae' : 'Aves');
   INatTaxon make(int end, {String? commonName}) {
@@ -98,7 +122,10 @@ INatTaxon taxonFor(List<Node> lineage, {String? common, String? iconic}) {
     ancestorIds: self.ancestorIds,
     preferredCommonName: common,
     iconicTaxonName: group,
-    ancestors: [for (var i = 1; i < lineage.length - 1; i++) make(i)],
+    ancestors: [
+      for (var i = 1; i < lineage.length - 1; i++)
+        make(i, commonName: ancestorNames[lineage[i].$1]),
+    ],
   );
 }
 

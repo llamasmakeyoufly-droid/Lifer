@@ -18,7 +18,7 @@ void main() {
     },
     (app) async {
       expect(find.text('Eurasian Blackbird'), findsWidgets);
-      expect(find.text('Seen once'), findsOneWidget);
+      expect(find.text('1 sighting'), findsOneWidget);
       // From the full record: conservation status, native range, subspecies.
       expect(find.text('Least Concern'), findsOneWidget);
       expect(find.text('Native to the United Kingdom'), findsOneWidget);

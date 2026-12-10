@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,8 +9,8 @@ import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
-import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
@@ -18,10 +19,16 @@ import 'package:lifer/features/tree/your_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Room for each level of the tree, from one branch to the next.
-const double _step = 18;
+const double _step = 20;
 
-/// The middle of the column where a line at [depth] has its node.
+/// The middle of the column where a line at [depth] has its waymark.
 double _column(int depth) => depth * _step + _step / 2;
+
+/// Space above and below a group's name.
+const double _padding = 14;
+
+/// The height of a group's name, one line of it, before text scaling.
+const double _nameLine = 20;
 
 /// The line under the Tree tab's title when it shows your tree.
 String yourTreeIntro(YourTree? tree) {
@@ -45,8 +52,9 @@ String _plural(String rank) => switch (rank) {
 };
 
 /// Your tree, as slivers to go under the Tree tab's title: Life at the root,
-/// a branch for each kingdom, class, order and family you have seen
-/// something in, and your species at the tips.
+/// and from it a waymarked footpath to each species you have seen, through
+/// its kingdom, class, order and family. Your latest lifer's new ground is
+/// washed in access-land yellow, with orange waymarks, as on its route.
 class YourTreeSliver extends ConsumerWidget {
   const new({super.key});
 
@@ -72,20 +80,34 @@ class YourTreeSliver extends ConsumerWidget {
     }
     if (tree.isEmpty) return const SliverToBoxAdapter(child: _EmptyTree());
 
-    final lines = tree.lines(collapsed: ref.watch(collapsedGroupsProvider));
+    // A row for each group on a line, so each has its own waymark.
+    final rows = [
+      for (final line in tree.lines(collapsed: ref.watch(collapsedGroupsProvider)))
+        if (line case GroupLine(isRoot: false, :final chain))
+          for (var i = 0; i < chain.length; i++) (line: line, index: i)
+        else
+          (line: line, index: 0),
+    ];
+    bool isNew(int i) => i >= 0 && i < rows.length && rows[i].line.isNew;
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
           padding: const EdgeInsetsDirectional.fromSTEB(Insets.screen, Insets.md, Insets.xs, 0),
           sliver: SliverList.builder(
-            itemCount: lines.length,
-            itemBuilder: (context, i) => switch (lines[i]) {
-              final GroupLine line => _GroupRow(line: line),
-              final SpeciesLine line => _SpeciesRow(
-                entry: line.entry,
-                depth: line.depth,
-                branches: line,
-              ),
+            itemCount: rows.length,
+            itemBuilder: (context, i) {
+              final (:line, :index) = rows[i];
+              final wash = isNew(i) ? (above: isNew(i - 1), below: isNew(i + 1)) : null;
+              return switch (line) {
+                final GroupLine line when line.isRoot => _LifeRow(line: line),
+                final GroupLine line => _GroupRow(line: line, index: index, wash: wash),
+                final SpeciesLine line => _SpeciesRow(
+                  entry: line.entry,
+                  depth: line.depth,
+                  line: line,
+                  wash: wash,
+                ),
+              };
             },
           ),
         ),
@@ -97,7 +119,7 @@ class YourTreeSliver extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const GroupLabel('Not in the tree yet'),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: Insets.xxs),
                   Text(
                     'They take their place once their classification has downloaded, '
                     'the next time Lifer is online.',
@@ -116,189 +138,257 @@ class YourTreeSliver extends ConsumerWidget {
           ),
         ],
         // Clear of the Log sighting button.
-        const SliverToBoxAdapter(child: SizedBox(height: LogSightingButton.clearance)),
+        SliverToBoxAdapter(child: SizedBox(height: LogSightingButton.clearanceOf(context))),
       ],
     );
   }
 }
 
-/// A group, or a run of groups where nothing else branches off: tapping it
-/// folds away what is beneath it, or opens it again.
-class _GroupRow extends ConsumerWidget {
+/// How a new-ground row joins the yellow wash: whether the wash runs on
+/// from the row above, and on to the row below.
+typedef _Wash = ({bool above, bool below});
+
+/// Where a group's waymark sits down its row: level with the middle of the
+/// name's first line.
+double _nodeY(BuildContext context) =>
+    _padding + MediaQuery.textScalerOf(context).scale(_nameLine) / 2;
+
+/// The name style of the groups on the tree: the map's condensed face, the
+/// lowest group on a line set firmer, as the end of a route is.
+TextStyle _nameStyle(BuildContext context, {required bool firm}) {
+  final colors = context.colors;
+  return context.textStyles.mapLabel.copyWith(
+    fontSize: 16,
+    height: _nameLine / 16,
+    fontWeight: firm ? FontWeight.w600 : FontWeight.w500,
+    color: firm ? colors.ink : colors.ink2,
+  );
+}
+
+/// The count of species of yours beneath a line.
+Widget _count(BuildContext context, int count) => Text(
+  Format.count(count),
+  style: context.textStyles.labelMedium?.copyWith(
+    color: context.colors.ink2,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  ),
+);
+
+/// The root of the tree, Life, where every path starts.
+class _LifeRow extends StatelessWidget {
   const new({required this.line});
 
   final GroupLine line;
 
-  /// Space above and below the label.
-  static const double _padding = 13;
+  @override
+  Widget build(BuildContext context) {
+    final nodeY = _nodeY(context);
+    return Semantics(
+      label: 'Life, ${Format.count(line.count)} species of yours',
+      excludeSemantics: true,
+      child: CustomPaint(
+        painter: _PathPainter(
+          line: line,
+          first: true,
+          continues: line.open,
+          mark: const _Life(),
+          nodeY: nodeY,
+          reach: 0,
+          colors: context.colors,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+        child: FootpathRow(
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: _column(0) + Footpath.waymark + Insets.xs,
+              top: _padding,
+              bottom: _padding,
+              end: _foldButton,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text('Life', style: _nameStyle(context, firm: true))),
+                const SizedBox(width: Insets.xs),
+                Padding(padding: const EdgeInsets.only(top: 1), child: _count(context, line.count)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One group on a line of the tree: its waymark, its name in the map's
+/// condensed face and its rank. A line holds a run of groups where nothing
+/// else branches off, a row each; the lowest carries the count of species
+/// beneath it and the button that folds them away.
+///
+/// Tapping a group opens it in All life, with everything in it you have not
+/// seen yet.
+class _GroupRow extends ConsumerWidget {
+  const new({required this.line, required this.index, this.wash});
+
+  final GroupLine line;
+
+  /// Which group of the line's [GroupLine.chain] this row is.
+  final int index;
+  final _Wash? wash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = context.textStyles;
     final colors = context.colors;
     final scientificFirst = ref.watch(settingsProvider.select((s) => s.scientificNamesFirst));
-    String name(TaxonRow taxon) => scientificFirst ? taxon.scientificName : taxon.displayName;
-
-    final chain = line.chain;
-    final lowest = chain.lastOrNull;
-    final other = lowest == null || !lowest.hasCommonName
+    final taxon = line.chain[index];
+    final lowest = index == line.chain.length - 1;
+    final name = scientificFirst ? taxon.scientificName : taxon.displayName;
+    final other = !taxon.hasCommonName
         ? null
         : scientificFirst
-        ? lowest.displayName
-        : lowest.scientificName;
-    final nameStyle = text.titleMedium;
-    final title = Text.rich(
-      TextSpan(
-        children: [
-          if (lowest == null) const TextSpan(text: 'Life'),
-          if (lowest != null)
-            for (final taxon in chain.take(chain.length - 1)) ...[
-              TextSpan(
-                text: name(taxon),
-                style: TextStyle(fontWeight: FontWeight.w400, color: colors.muted),
-              ),
-              TextSpan(
-                text: ' › ',
-                style: TextStyle(fontWeight: FontWeight.w400, color: colors.muted),
-              ),
-            ],
-          if (lowest != null) TextSpan(text: name(lowest)),
-        ],
-      ),
-      style: nameStyle,
-    );
-    final rank = lowest == null ? null : rankLabel(lowest.rank);
+        ? taxon.displayName
+        : taxon.scientificName;
+    final rank = rankLabel(taxon.rank);
     final count = Format.count(line.count);
     final label = [
-      if (lowest == null) 'Life' else chain.map(name).join(', '),
-      ?rank?.toLowerCase(),
+      name,
+      [rank.toLowerCase(), ?other].join(' '),
       '$count species of yours',
+      if (line.isNew) 'new ground',
     ].join(', ');
+    final nodeY = _nodeY(context);
+    final group = LifeGroup.values.where((g) => g.taxonId == taxon.id && _marksGroup(g));
 
-    // The node sits level with the middle of the name's first line.
-    final nodeY = _padding + MediaQuery.textScalerOf(context).scale(22) / 2;
-    final content = Padding(
-      padding: EdgeInsetsDirectional.only(
-        start: _column(line.depth) + _dot + 10,
-        top: _padding,
-        bottom: _padding,
-        // Keeps every count in one column, beside the fold buttons.
-        end: lowest == null ? _foldButton : 0,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                title,
-                if (rank != null)
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: rank),
-                        if (other != null) ...[
-                          const TextSpan(text: ' '),
-                          TextSpan(text: other, style: text.scientific.copyWith(fontSize: 14)),
-                        ],
-                      ],
-                    ),
-                    style: text.labelMedium?.copyWith(color: colors.muted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Insets.xs),
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(count, style: text.labelMedium?.copyWith(color: colors.ink2)),
-          ),
-        ],
-      ),
-    );
-    final branches = _Branches(
-      line: line,
-      nodeY: nodeY,
-      reach: _column(line.depth) - _dot,
-      colors: colors,
-      rtl: Directionality.of(context) == TextDirection.rtl,
-    );
-
-    if (lowest == null) {
-      return Semantics(
-        label: label,
-        excludeSemantics: true,
-        child: CustomPaint(painter: branches, child: content),
-      );
-    }
-    // The name opens the group in All life, with everything in it you have
-    // not seen yet; the chevron folds it away here.
     return CustomPaint(
-      painter: branches,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: PressableSurface(
-              label: label,
-              onTap: () => unawaited(context.push(Routes.treeAt(lowest.id))),
-              child: content,
-            ),
-          ),
-          if (line.collapsible)
-            Padding(
-              padding: EdgeInsets.only(top: nodeY - _foldButton / 2),
-              child: Semantics(
-                expanded: line.open,
-                child: IconButton(
-                  onPressed: () => ref.read(collapsedGroupsProvider.notifier).toggle(line.key),
-                  tooltip: '${line.open ? 'Collapse' : 'Expand'} ${name(lowest)}',
-                  icon: Icon(line.open ? Icons.expand_less : Icons.expand_more, size: 20),
-                  color: colors.muted,
-                  constraints: const BoxConstraints.tightFor(
-                    width: _foldButton,
-                    height: _foldButton,
+      painter: _PathPainter(
+        line: line,
+        first: index == 0,
+        continues: !lowest || line.open,
+        mark: switch (group.firstOrNull) {
+          _ when line.isNew => const _NewGround(),
+          final group? => _GroupRoot(group),
+          null => const _Walked(),
+        },
+        nodeY: nodeY,
+        reach: _column(line.depth) - Footpath.waymark,
+        wash: wash,
+        colors: colors,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+      child: FootpathRow(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: PressableSurface(
+                label: label,
+                onTap: () => unawaited(context.push(Routes.treeAt(taxon.id))),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: _column(line.depth) + Footpath.waymark + Insets.xs,
+                    top: _padding,
+                    bottom: _padding,
                   ),
-                  padding: EdgeInsets.zero,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: name,
+                                style: _nameStyle(context, firm: lowest).copyWith(
+                                  fontStyle: taxon.isItalic && (scientificFirst || other == null)
+                                      ? FontStyle.italic
+                                      : null,
+                                ),
+                              ),
+                              TextSpan(text: '  $rank'),
+                              if (other != null)
+                                TextSpan(
+                                  text: ' $other',
+                                  style: TextStyle(
+                                    fontStyle: taxon.isItalic && !scientificFirst
+                                        ? FontStyle.italic
+                                        : null,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          style: text.labelSmall?.copyWith(color: colors.muted),
+                        ),
+                      ),
+                      if (lowest) ...[
+                        const SizedBox(width: Insets.xs),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: _count(context, line.count),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            )
-          else
-            const SizedBox(width: _foldButton),
-        ],
+            ),
+            if (lowest && line.collapsible)
+              Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(top: math.max(0, nodeY - _foldButton / 2)),
+                  child: Semantics(
+                    expanded: line.open,
+                    child: IconButton(
+                      onPressed: () => ref.read(collapsedGroupsProvider.notifier).toggle(line.key),
+                      tooltip: '${line.open ? 'Collapse' : 'Expand'} $name',
+                      icon: Icon(line.open ? Icons.expand_less : Icons.expand_more, size: 20),
+                      color: colors.muted,
+                      constraints: const BoxConstraints.tightFor(
+                        width: _foldButton,
+                        height: _foldButton,
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(width: _foldButton),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Whether a group's own waymark takes its colour: the groups with a tab of
+/// their own, not the catch-alls.
+bool _marksGroup(LifeGroup group) => group != LifeGroup.otherAnimals && group != LifeGroup.other;
+
 /// The width of the button that folds a group, and the touch target it fills.
 const double _foldButton = Insets.touch;
 
-/// Radius of a group's node.
-const double _dot = 4.5;
-
 /// A species at a tip of the tree, which opens its page.
 class _SpeciesRow extends StatelessWidget {
-  const new({required this.entry, required this.depth, this.branches});
+  const new({required this.entry, required this.depth, this.line, this.wash});
 
   final LifeListEntry entry;
   final int depth;
 
-  /// Where it sits in the tree, to draw the branch to it. Null for a
-  /// species shown outside the tree.
-  final TreeLine? branches;
+  /// Where it sits in the tree, to draw the path to it. Null for a species
+  /// shown outside the tree.
+  final SpeciesLine? line;
+  final _Wash? wash;
 
   static const double _thumb = 40;
-  static const double _padding = 6;
+  static const double _padding = 4;
 
   @override
   Widget build(BuildContext context) {
     final species = entry.species;
-    final branches = this.branches;
-    final start = branches == null ? 0.0 : _column(depth) - 2;
+    final line = this.line;
+    final start = line == null ? 0.0 : _column(depth) - 2;
     final row = Padding(
       padding: EdgeInsetsDirectional.only(
         start: start,
@@ -314,121 +404,180 @@ class _SpeciesRow extends StatelessWidget {
         ],
       ),
     );
+    final names = species.hasCommonName
+        ? '${species.displayName}, ${species.scientificName}'
+        : species.scientificName;
     return PressableSurface(
-      label: species.hasCommonName
-          ? '${species.displayName}, ${species.scientificName}'
-          : species.scientificName,
+      label: line?.isNew ?? false ? '$names, your latest lifer' : names,
       onTap: () => unawaited(context.push(Routes.taxon(species.id))),
-      child: branches == null
+      child: line == null
           ? row
           : CustomPaint(
-              painter: _Branches(
-                line: branches,
-                nodeY: _padding + _thumb / 2,
+              painter: _PathPainter(
+                line: line,
+                first: true,
+                continues: false,
+                mark: null,
+                nodeY: null,
                 reach: start,
+                wash: wash,
                 colors: context.colors,
                 rtl: Directionality.of(context) == TextDirection.rtl,
               ),
-              child: row,
+              child: FootpathRow(child: row),
             ),
     );
   }
 }
 
-/// The branches through one line of the tree, drawn in the margin before
-/// it: the lines passing by to later relatives, the branch into this line
-/// from its parent, and for a group its node and the line down to what is
-/// beneath it.
-///
-/// Each branch is drawn in the map ink of the group beneath it, such as the
-/// lake blue of the birds, where everything beneath belongs to one group;
-/// where it holds more than one, as Life and Animals do, it is drawn in the
-/// neutral of the controls.
-class _Branches extends CustomPainter {
+/// What marks a group's place on the path.
+sealed class _Mark {
+  const new();
+}
+
+/// Life, where every path starts: a solid disc in ink.
+final class _Life extends _Mark {
+  const new();
+}
+
+/// A group you had walked before your latest lifer: a white waymark.
+final class _Walked extends _Mark {
+  const new();
+}
+
+/// A group your latest lifer was your first of: an orange waymark.
+final class _NewGround extends _Mark {
+  const new();
+}
+
+/// An everyday group's own taxon, such as the birds' class: a waymark in the
+/// group's colour, the colour of its tab on Home.
+final class _GroupRoot extends _Mark {
+  const new(this.group);
+
+  final LifeGroup group;
+}
+
+/// The path through one row of the tree, drawn in the margin before it:
+/// the paths passing by to later relatives, the path into this row from
+/// its parent, and for a group its waymark and the path on down to what
+/// is beneath it. A new-ground row lies on the yellow wash.
+class _PathPainter extends CustomPainter {
   new({
     required this.line,
+    required this.first,
+    required this.continues,
+    required this.mark,
     required this.nodeY,
     required this.reach,
     required this.colors,
     required this.rtl,
+    this.wash,
   });
 
   final TreeLine line;
 
-  /// How far down the row the node and the branch into it sit.
-  final double nodeY;
+  /// Whether this is the line's first row, which the path from the parent
+  /// comes into.
+  final bool first;
 
-  /// Where the branch into this line ends: the node's edge, or the photo's.
+  /// Whether the path goes on down from this row's waymark.
+  final bool continues;
+
+  /// This row's waymark; null for a species, whose photo ends the path.
+  final _Mark? mark;
+
+  /// How far down the row the waymark, and the path into it, sit; null for
+  /// halfway.
+  final double? nodeY;
+
+  /// Where the path into this row ends: the waymark's edge, or the photo's.
   final double reach;
+  final _Wash? wash;
   final LiferColors colors;
   final bool rtl;
-
-  /// Radius of the bend where a branch leaves the line above it.
-  static const double _bend = 6;
-
-  Color _ink(LifeGroup? group) => group == null ? colors.rule2 : colors.groupLine(group);
 
   @override
   void paint(Canvas canvas, Size size) {
     double x(double from) => rtl ? size.width - from : from;
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+    final y = nodeY ?? size.height / 2;
+    final path = colors.path;
+    final depth = line.depth;
+
+    final wash = this.wash;
+    if (wash != null) {
+      // The wash starts at the new ground's column: this row's, or for the
+      // lifer itself, its parent's.
+      final column = line is SpeciesLine ? depth - 1 : depth;
+      final start = _column(column) - Footpath.waymark - Insets.xs;
+      final rect = Rect.fromLTRB(
+        rtl ? 2 : start,
+        wash.above ? -Insets.md : Insets.xxs,
+        rtl ? size.width - start : size.width - 2,
+        wash.below ? size.height + Insets.md : size.height - Insets.xxs,
+      );
+      final shape = RRect.fromRectAndRadius(rect, const Radius.circular(Insets.sm));
+      canvas
+        ..save()
+        ..clipRect(Offset.zero & size)
+        ..drawRRect(shape, Paint()..color = colors.access)
+        ..drawRRect(
+          shape,
+          Paint()
+            ..color = colors.accessEdge
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        )
+        ..restore();
+    }
 
     for (final (column, carriesOn) in line.trail.indexed) {
-      if (!carriesOn) continue;
-      pen.color = _ink(line.lineage[column]);
-      final at = x(_column(column));
-      canvas.drawLine(Offset(at, 0), Offset(at, size.height), pen);
+      if (carriesOn) Footpath.down(canvas, x(_column(column)), 0, size.height, path);
     }
 
-    final depth = line.depth;
     if (depth > 0) {
-      final from = _column(depth - 1);
-      // The parent's line comes down to this one, and on past it unless
-      // this is the last line beneath the parent…
-      pen.color = _ink(line.lineage[depth - 1]);
-      canvas.drawLine(
-        Offset(x(from), 0),
-        Offset(x(from), line.last ? nodeY - _bend : size.height),
-        pen,
-      );
-      // …and the branch into this line takes this line's own ink.
-      pen.color = _ink(line.group);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x(from), nodeY - _bend)
-          ..quadraticBezierTo(x(from), nodeY, x(from + _bend), nodeY)
-          ..lineTo(x(reach), nodeY),
-        pen,
-      );
+      final from = x(_column(depth - 1));
+      if (first) {
+        // The parent's path comes down to this row and turns into it, and
+        // goes on past it unless this is the last row beneath the parent.
+        Footpath.down(canvas, from, 0, line.last ? y : size.height, path);
+        Footpath.paint(canvas, Offset(from, y), Offset(x(reach), y), path);
+        // A square corner, so the turn joins wherever it falls in the dashes.
+        canvas.drawRect(
+          Rect.fromCenter(center: Offset(from, y), width: Footpath.width, height: Footpath.width),
+          Paint()..color = path,
+        );
+      } else if (!line.last) {
+        Footpath.down(canvas, from, 0, size.height, path);
+      }
     }
 
-    if (line case final GroupLine group) {
-      final centre = Offset(x(_column(depth)), nodeY);
-      final own = group.group;
-      final colour = own == null ? colors.ink : colors.groupLine(own);
-      if (group.open) {
-        pen.color = _ink(own);
-        canvas.drawLine(centre, Offset(centre.dx, size.height), pen);
-      }
-      // A folded group's node is hollow: there is more inside.
-      canvas.drawCircle(
-        centre,
-        _dot,
-        Paint()..color = group.collapsible && !group.open ? colors.sheet : colour,
-      );
-      if (group.collapsible && !group.open) {
-        canvas.drawCircle(centre, _dot, pen..color = colour);
-      }
+    final mark = this.mark;
+    if (mark == null) return;
+    final at = Offset(x(_column(depth)), y);
+    if (!first) Footpath.down(canvas, at.dx, 0, y, path);
+    if (continues) Footpath.down(canvas, at.dx, y, size.height, path);
+    switch (mark) {
+      case _Life():
+        Footpath.disc(canvas, at, fill: colors.ink, ring: colors.ink);
+      case _Walked():
+        Footpath.mark(canvas, at, colors);
+      case _NewGround():
+        Footpath.mark(canvas, at, colors, isNew: true);
+      case _GroupRoot(:final group):
+        Footpath.disc(canvas, at, fill: colors.groupFill(group), ring: colors.groupLine(group));
     }
   }
 
   @override
-  bool shouldRepaint(_Branches old) =>
+  bool shouldRepaint(_PathPainter old) =>
       old.line != line ||
+      old.first != first ||
+      old.continues != continues ||
+      old.mark.runtimeType != mark.runtimeType ||
       old.nodeY != nodeY ||
       old.reach != reach ||
+      old.wash != wash ||
       old.colors != colors ||
       old.rtl != rtl;
 }

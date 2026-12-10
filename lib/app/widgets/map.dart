@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/theme/theme.dart';
@@ -64,7 +65,11 @@ class CoverPage extends StatelessWidget {
                           child: Padding(padding: side, child: band),
                         ),
                       ),
-                      for (final sliver in slivers) SliverPadding(padding: side, sliver: sliver),
+                      for (final sliver in slivers)
+                        if (sliver is SheetBleed)
+                          sliver
+                        else
+                          SliverPadding(padding: side, sliver: sliver),
                     ],
                   );
                 },
@@ -75,6 +80,18 @@ class CoverPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A sliver of a [CoverPage]'s sheet that runs edge to edge even on a wide
+/// screen, such as a row you scroll sideways: it keeps its content to the
+/// column with padding of its own, using [Measured]'s margin.
+class SheetBleed extends StatelessWidget {
+  const new({required this.sliver, super.key});
+
+  final Widget sliver;
+
+  @override
+  Widget build(BuildContext context) => sliver;
 }
 
 /// The band itself: a block of the cover's colour holding a screen's title
@@ -346,24 +363,31 @@ class RouteLine extends StatelessWidget {
                 colors: colors,
                 rtl: Directionality.of(context) == TextDirection.rtl,
               ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 36, top: 6, bottom: 6, end: 8),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: Insets.touch - 12),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${waypoint.rank}  ',
-                            style: text.labelSmall?.copyWith(color: colors.muted),
-                          ),
-                          TextSpan(
-                            text: waypoint.label,
-                            style: _labelStyle(context, waypoint, last: i == waypoints.length - 1),
-                          ),
-                        ],
+              // Whole dashes tall, so the path runs on from row to row.
+              child: FootpathRow(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 36, top: 6, bottom: 6, end: 8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Insets.touch - 12),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${waypoint.rank}  ',
+                              style: text.labelSmall?.copyWith(color: colors.muted),
+                            ),
+                            TextSpan(
+                              text: waypoint.label,
+                              style: _labelStyle(
+                                context,
+                                waypoint,
+                                last: i == waypoints.length - 1,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -583,9 +607,9 @@ class _RoutePainter extends CustomPainter {
             ..strokeWidth = 1.5,
         );
     }
-    _dashed(canvas, Offset(xs.first, centre), Offset(xs.last, centre), colors.path);
+    Footpath.paint(canvas, Offset(xs.first, centre), Offset(xs.last, centre), colors.path);
     for (final (i, x) in xs.indexed) {
-      _waymark(canvas, Offset(x, centre), isNew: newFrom != null && i >= newFrom, colors: colors);
+      Footpath.mark(canvas, Offset(x, centre), colors, isNew: newFrom != null && i >= newFrom);
     }
   }
 
@@ -628,8 +652,8 @@ class _DownPainter extends CustomPainter {
       );
       canvas.drawRRect(wash, Paint()..color = colors.access);
     }
-    _dashed(canvas, Offset(x, first ? y : 0), Offset(x, last ? y : size.height), colors.path);
-    _waymark(canvas, Offset(x, y), isNew: isNew, colors: colors);
+    Footpath.down(canvas, x, first ? y : 0, last ? y : size.height, colors.path);
+    Footpath.mark(canvas, Offset(x, y), colors, isNew: isNew);
   }
 
   @override
@@ -642,35 +666,126 @@ class _DownPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A footpath: green dashes, as rights of way are drawn on a walker's map.
-void _dashed(Canvas canvas, Offset from, Offset to, Color color) {
-  final pen = Paint()
-    ..color = color
-    ..strokeWidth = 3
-    ..strokeCap = StrokeCap.butt;
-  const dash = 7.0;
-  const space = 4.0;
-  final length = (to - from).distance;
-  if (length == 0) return;
-  final direction = (to - from) / length;
-  for (var d = 0.0; d < length; d += dash + space) {
-    canvas.drawLine(from + direction * d, from + direction * math.min(d + dash, length), pen);
+/// The footpath's marks, on the 4 dp unit: dashes 3 dp thick, 8 long with
+/// gaps of 4, as rights of way are drawn on a walker's map, and waymarks
+/// 12 across.
+abstract final class Footpath {
+  static const double width = 3;
+  static const double dash = 8;
+  static const double gap = 4;
+
+  /// One dash and the gap after it.
+  static const double period = dash + gap;
+
+  /// A waymark's radius, to the middle of its ring.
+  static const double waymark = 6;
+
+  /// A path from [from] to [to] in green dashes.
+  ///
+  /// The dashes fall on a grid along the line, a dash starting every
+  /// [period]; [start] is where [from] falls on it, 0 being the start of a
+  /// dash. Pieces of one path drawn apart, such as down successive rows,
+  /// meet in step when they agree on the grid.
+  static void paint(Canvas canvas, Offset from, Offset to, Color color, {double start = 0}) {
+    final length = (to - from).distance;
+    if (length == 0) return;
+    final direction = (to - from) / length;
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.butt;
+    for (var d = -(start % period); d < length; d += period) {
+      final double a = math.max(0, d);
+      final b = math.min(length, d + dash);
+      if (b > a) canvas.drawLine(from + direction * a, from + direction * b, pen);
+    }
+  }
+
+  /// A path down a row from [top] to [bottom] at [x], with its dashes
+  /// centred on every [period] from the row's top: rows whose heights are
+  /// whole periods (see [FootpathRow]) join into one unbroken path.
+  static void down(Canvas canvas, double x, double top, double bottom, Color color) =>
+      paint(canvas, Offset(x, top), Offset(x, bottom), color, start: top + dash / 2);
+
+  /// A waymark: a white disc ringed in path green where you have walked
+  /// before, an orange one ringed in ink on new ground.
+  static void mark(Canvas canvas, Offset at, LiferColors colors, {bool isNew = false}) {
+    disc(
+      canvas,
+      at,
+      fill: isNew ? colors.action : colors.sheet,
+      ring: isNew ? colors.ink : colors.path,
+      ringWidth: isNew ? 2 : 2.5,
+    );
+  }
+
+  /// A waymark in colours of its own, such as a group's.
+  static void disc(
+    Canvas canvas,
+    Offset at, {
+    required Color fill,
+    required Color ring,
+    double ringWidth = 2.5,
+  }) {
+    canvas
+      ..drawCircle(at, waymark, Paint()..color = fill)
+      ..drawCircle(
+        at,
+        waymark,
+        Paint()
+          ..color = ring
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = ringWidth,
+      );
   }
 }
 
-/// A waymark: a white disc ringed in path green where you have walked, an
-/// orange disc ringed in ink on new ground.
-void _waymark(Canvas canvas, Offset at, {required bool isNew, required LiferColors colors}) {
-  canvas
-    ..drawCircle(at, 6, Paint()..color = isNew ? colors.action : colors.sheet)
-    ..drawCircle(
-      at,
-      6,
-      Paint()
-        ..color = isNew ? colors.ink : colors.path
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = isNew ? 2 : 2.5,
-    );
+/// A row of a path drawn down the page, such as a line of your tree: as
+/// tall as its child, rounded up to whole dashes of the path, so that the
+/// path runs on unbroken from one row into the next.
+///
+/// The child is measured, then laid out at the rounded height, so it should
+/// fill it: a [Row] that stretches, say. It must be able to answer for its
+/// intrinsic height.
+class FootpathRow extends SingleChildRenderObjectWidget {
+  const new({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFootpathRow();
+}
+
+class _RenderFootpathRow extends RenderProxyBox {
+  static double _rounded(double height) =>
+      math.max(1, ((height - 0.01) / Footpath.period).ceil()) * Footpath.period;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _rounded(super.computeMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _rounded(super.computeMaxIntrinsicHeight(width));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final width = constraints.maxWidth;
+    return constraints.constrain(Size(width, _rounded(child.getMaxIntrinsicHeight(width))));
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    final width = constraints.maxWidth;
+    final height = constraints.constrainHeight(_rounded(child.getMaxIntrinsicHeight(width)));
+    child.layout(BoxConstraints.tightFor(width: width, height: height), parentUsesSize: true);
+    size = child.size;
+  }
 }
 
 /// Your list measured against its milestones, drawn as a map's scale bar:
@@ -839,8 +954,8 @@ class RailTab {
 List<double> railHeights(
   List<int> counts,
   double height, {
-  double gap = 2,
-  double least = 14,
+  double gap = TabRail.gap,
+  double least = 16,
   double most = 160,
 }) {
   final n = counts.length;
@@ -901,8 +1016,11 @@ class TabRail extends StatefulWidget {
   static const double width = Insets.touch;
 
   /// How far a tab reaches in from the edge, and the pulled-out tab.
-  static const double _tab = 30;
+  static const double _tab = 32;
   static const double _out = 40;
+
+  /// The gap between tabs.
+  static const double gap = 4;
 
   @override
   State<TabRail> createState() => _TabRailState();
@@ -920,7 +1038,7 @@ class _TabRailState extends State<TabRail> {
 
   int? _tabAt(double y) {
     for (var i = 0; i < _tops.length; i++) {
-      if (y < _tops[i] + _heights[i] + 1) return i;
+      if (y < _tops[i] + _heights[i] + TabRail.gap / 2) return i;
     }
     return _tops.isEmpty ? null : _tops.length - 1;
   }
@@ -953,7 +1071,7 @@ class _TabRailState extends State<TabRail> {
       builder: (context, constraints) {
         final height = constraints.maxHeight;
         _heights = railHeights([for (final tab in tabs) tab.count], height);
-        _tops = [for (var i = 0, y = 0.0; i < tabs.length; y += _heights[i] + 2, i++) y];
+        _tops = [for (var i = 0, y = 0.0; i < tabs.length; y += _heights[i] + TabRail.gap, i++) y];
         final used = _tops.isEmpty ? 0.0 : _tops.last + _heights.last;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         // The rail is only as tall as its tabs, so the sheet below it still
@@ -1055,6 +1173,9 @@ class _Tab extends StatelessWidget {
   final bool out;
   final LiferColors colors;
 
+  /// The room across a tab for its label's line.
+  static const double _across = TabRail._tab - Insets.xs;
+
   @override
   Widget build(BuildContext context) {
     final group = tab.group;
@@ -1064,7 +1185,11 @@ class _Tab extends StatelessWidget {
       builder: (context, constraints) {
         final height = constraints.maxHeight;
         final style = context.textStyles.mapLabel.copyWith(color: ink, fontWeight: FontWeight.w600);
-        final scaler = MediaQuery.textScalerOf(context);
+        // The label grows with the text size until its line fills the tab's
+        // width. Past that, a held tab's callout says it at full size, as a
+        // tab bar's large-content viewer does.
+        final scaler = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: _across / (style.fontSize! * style.height!));
         String? fits(String text) {
           final painter = TextPainter(
             text: TextSpan(text: text, style: style),
@@ -1072,14 +1197,14 @@ class _Tab extends StatelessWidget {
             textScaler: scaler,
             maxLines: 1,
           )..layout();
-          final ok = painter.width + 12 <= height && painter.height + 8 <= TabRail._tab;
+          final ok = painter.width + 12 <= height;
           painter.dispose();
           return ok ? text : null;
         }
 
         final label =
             fits('${group.label} ${Format.count(tab.count)}') ?? fits(Format.count(tab.count));
-        final radius = Radius.circular(height < 20 ? 3 : 6);
+        const radius = Radius.circular(Radii.box);
         // A tab too pale to stand out on the sheet takes an edge of its
         // darker ink.
         final faint = (fill.computeLuminance() - colors.sheet.computeLuminance()).abs() < 0.3;
@@ -1089,7 +1214,7 @@ class _Tab extends StatelessWidget {
           width: out ? TabRail._out : TabRail._tab,
           decoration: BoxDecoration(
             color: fill,
-            borderRadius: BorderRadiusDirectional.horizontal(start: radius)
+            borderRadius: const BorderRadiusDirectional.horizontal(start: radius)
                 .resolve(Directionality.of(context)),
             border: faint ? Border.all(color: colors.groupLine(group)) : null,
           ),
@@ -1098,7 +1223,13 @@ class _Tab extends StatelessWidget {
               ? null
               : RotatedBox(
                   quarterTurns: 1,
-                  child: Text(label, style: style, maxLines: 1, softWrap: false),
+                  child: Text(
+                    label,
+                    style: style,
+                    textScaler: scaler,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
                 ),
         );
       },

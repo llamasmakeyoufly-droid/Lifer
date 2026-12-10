@@ -1,3 +1,4 @@
+import 'package:lifer/app/format.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
@@ -30,6 +31,27 @@ String? notCountedReason({
         'It adds a species once you choose one.';
   }
   return null;
+}
+
+/// How many times you have logged a species, and how many of those were
+/// heard only, signs or captive: "2 sightings, 1 heard only".
+String sightingsLine(List<SightingRow> sightings) {
+  final n = sightings.length;
+  String share(int k, String what) => switch (k) {
+    _ when k == n && n == 1 => what,
+    _ when k == n && n == 2 => 'both $what',
+    _ when k == n => 'all $what',
+    _ => '${Format.count(k)} $what',
+  };
+  final heard = sightings.where((s) => s.evidenceKind == Evidence.heard).length;
+  final signs = sightings.where((s) => s.evidenceKind == Evidence.sign).length;
+  final captive = sightings.where((s) => !s.isWild).length;
+  return [
+    if (n == 1) '1 sighting' else '${Format.count(n)} sightings',
+    if (heard > 0) share(heard, 'heard only'),
+    if (signs > 0) share(signs, 'signs only'),
+    if (captive > 0) share(captive, 'captive'),
+  ].join(', ');
 }
 
 /// "Seen", "Heard only", "Signs" or "Other".

@@ -51,6 +51,10 @@ class TaxonRoute extends ConsumerWidget {
     ];
     // A kingdom has no route to walk.
     if (stops.length < 2) return const SizedBox.shrink();
+    final along = seenAlong([...ancestors, taxon], seen);
+    final seenAt = {
+      for (final (i, t) in [...ancestors, taxon].indexed) t.id: along[i],
+    };
 
     final sightingId = this.sightingId;
     int? newFrom;
@@ -64,10 +68,10 @@ class TaxonRoute extends ConsumerWidget {
         // The main ranks hold nothing new; the genus may, if this is the only
         // species of yours in it.
         final genus = stops.lastIndexWhere((t) => t.rank == 'genus');
-        newFrom = genus >= 0 && (seen[stops[genus].id] ?? 0) <= 1 ? genus : stops.length - 1;
+        newFrom = genus >= 0 && (seenAt[stops[genus].id] ?? 0) <= 1 ? genus : stops.length - 1;
       }
     } else {
-      final at = stops.indexWhere((t) => (seen[t.id] ?? 0) == 0);
+      final at = stops.indexWhere((t) => (seenAt[t.id] ?? 0) == 0);
       if (at >= 0) newFrom = at;
     }
 

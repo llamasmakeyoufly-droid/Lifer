@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -64,14 +66,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               : '$reviews taxonomy changes need your choice',
           onTap: () => unawaited(context.push(Routes.updates)),
         ),
-      if (unidentified > 0)
-        _Notice(
-          icon: Icons.help_outline,
-          text: unidentified == 1
-              ? '1 sighting is waiting for a name'
-              : '$unidentified sightings are waiting for a name',
-          onTap: () => unawaited(context.push(Routes.list(group: 'unidentified'))),
-        ),
     ];
 
     final sheet = <Widget>[
@@ -81,34 +75,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const _StartList()
       else ...[
         _LatestSighting(item: latest.first, ordinal: ordinals[latest.first.sighting.id], now: now),
-        const SizedBox(height: Insets.xxl),
-        _ListSummary(summary: summary, year: now.year),
+        // With the heading's own touch-height padding, 32 between the route
+        // and the heading's text.
+        const SizedBox(height: Insets.lg),
+        _ListSummary(summary: summary, year: now.year, unidentified: unidentified),
         if (latest.length > 1) ...[
           const SizedBox(height: Insets.xxl),
           const SectionHeader('Earlier sightings'),
           const SizedBox(height: Insets.xs),
-          _SightingStrip(items: latest.sublist(1), ordinals: ordinals, now: now),
         ],
       ],
     ];
+    final earlier = latest.length > 1 ? latest.sublist(1) : const <SightingWithTaxon>[];
 
-    Widget page(double extra) => CoverPage(
-      controller: _scroll,
-      band: _HomeBand(now: now),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsetsDirectional.only(
-            start: Insets.screen,
-            // Clear of the rail: on a wide screen the column's own margin
-            // gives it room.
-            end: rail ? math.max(Insets.screen, TabRail.width + Insets.sm - extra) : Insets.screen,
-            // Clear of the Log sighting button.
-            bottom: LogSightingButton.clearance + Insets.md,
+    Widget page(double extra) {
+      // Clear of the rail: on a wide screen the column's own margin gives
+      // it room.
+      final end = rail ? math.max(Insets.screen, TabRail.width + Insets.sm - extra) : Insets.screen;
+      // Clear of the Log sighting button.
+      final bottom = LogSightingButton.clearanceOf(context) + Insets.md;
+      return CoverPage(
+        controller: _scroll,
+        band: _HomeBand(now: now),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsetsDirectional.only(
+              start: Insets.screen,
+              end: end,
+              bottom: earlier.isEmpty ? bottom : 0,
+            ),
+            sliver: SliverList.list(children: sheet),
           ),
-          sliver: SliverList.list(children: sheet),
-        ),
-      ],
-    );
+          // The strip runs off the screen's edge, so the tile cut short
+          // there says the row goes on.
+          if (earlier.isNotEmpty)
+            SheetBleed(
+              sliver: SliverPadding(
+                padding: EdgeInsets.only(bottom: bottom),
+                sliver: SliverToBoxAdapter(
+                  child: _SightingStrip(
+                    items: earlier,
+                    ordinals: ordinals,
+                    now: now,
+                    padding: EdgeInsetsDirectional.only(
+                      start: Insets.screen + extra,
+                      end: end + extra,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
     // One tree with or without the rail, so the sheet keeps its scroll
     // position when the rail arrives.
     return Scaffold(
@@ -128,7 +148,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 return PositionedDirectional(
                   end: 0,
                   top: top,
-                  bottom: LogSightingButton.height + LogSightingButton.margin + Insets.xs,
+                  bottom: LogSightingButton.floats(context)
+                      ? LogSightingButton.height + LogSightingButton.margin + Insets.xs
+                      : Insets.md,
                   child: child!,
                 );
               },
@@ -271,7 +293,8 @@ class _LatestSighting extends ConsumerWidget {
             ],
           ),
         ),
-        if (photo != null) PhotoCredit(photo: photo),
+        // The photo opens the sighting, so its credit is a caption here.
+        if (photo != null) PhotoCredit(photo: photo, linked: false),
         PressableSurface(
           radius: Radii.box,
           onTap: () => unawaited(context.push(Routes.sighting(sighting.id))),
@@ -317,20 +340,40 @@ class _LatestSighting extends ConsumerWidget {
   }
 }
 
-/// Your total, this year's lifers, and the distance to the next milestone
-/// on a scale bar.
-class _ListSummary extends StatelessWidget {
-  const new({required this.summary, required this.year});
+/// Your total, this year's lifers and the sightings still to name; then the
+/// distance to the next milestone on a scale bar, with its sentence beneath
+/// as a map prints a scale's caption.
+class _ListSummary extends StatefulWidget {
+  const new({required this.summary, required this.year, required this.unidentified});
 
   final LifeListSummary summary;
 
   /// The year that [LifeListSummary.thisYear] counts.
   final int year;
 
+  /// Sightings still waiting for a name.
+  final int unidentified;
+
+  @override
+  State<_ListSummary> createState() => _ListSummaryState();
+}
+
+class _ListSummaryState extends State<_ListSummary> {
+  late final _identify = TapGestureRecognizer()
+    ..onTap = () => unawaited(context.push(Routes.list(group: 'unidentified')));
+
+  @override
+  void dispose() {
+    _identify.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final colors = context.colors;
+    final summary = widget.summary;
+    final unidentified = widget.unidentified;
     final total = summary.total;
     final next = Milestones.next(total);
     final previous = Milestones.previous(total);
@@ -348,6 +391,8 @@ class _ListSummary extends StatelessWidget {
           action: 'See your list',
           onAction: () => unawaited(context.push(Routes.list())),
         ),
+        // The sightings still to name end the count's line as a link set in
+        // the text, so they take no row of their own.
         Text.rich(
           TextSpan(
             children: [
@@ -356,15 +401,27 @@ class _ListSummary extends StatelessWidget {
                 style: text.titleMedium,
               ),
               if (summary.thisYear > 0)
-                TextSpan(text: ' · ${Format.count(summary.thisYear)} new in $year'),
+                TextSpan(text: ' · ${Format.count(summary.thisYear)} new in ${widget.year}'),
+              if (unidentified > 0) ...[
+                const TextSpan(text: ' · '),
+                TextSpan(
+                  // Kept together when the line wraps.
+                  text: '${Format.count(unidentified)}\u00A0to\u00A0identify',
+                  semanticsLabel: unidentified == 1
+                      ? '1 sighting to identify'
+                      : '${Format.count(unidentified)} sightings to identify',
+                  style: text.labelLarge?.copyWith(color: colors.link, fontWeight: FontWeight.w600),
+                  recognizer: _identify,
+                ),
+              ],
             ],
           ),
           style: text.bodyLarge?.copyWith(color: colors.ink2),
         ),
-        const SizedBox(height: Insets.xxs),
-        Text(milestone, style: text.bodyMedium?.copyWith(color: colors.ink2)),
         const SizedBox(height: Insets.sm),
         ScaleBar(from: previous, to: next, value: total),
+        const SizedBox(height: Insets.xs),
+        Text(milestone, style: text.bodyMedium?.copyWith(color: colors.ink2)),
       ],
     );
   }
@@ -372,11 +429,19 @@ class _ListSummary extends StatelessWidget {
 
 /// The sightings before the latest, as photos in a row you can scroll.
 class _SightingStrip extends ConsumerWidget {
-  const new({required this.items, required this.ordinals, required this.now});
+  const new({
+    required this.items,
+    required this.ordinals,
+    required this.now,
+    required this.padding,
+  });
 
   final List<SightingWithTaxon> items;
   final Map<String, int> ordinals;
   final DateTime now;
+
+  /// Around the row, inside the scrolling: the row itself runs edge to edge.
+  final EdgeInsetsGeometry padding;
 
   static const double _width = 128;
 
@@ -387,6 +452,7 @@ class _SightingStrip extends ConsumerWidget {
     // item at any text size.
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Insets.sm,

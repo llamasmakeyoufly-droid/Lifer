@@ -9,10 +9,10 @@
 Lifer looks like an Ordnance Survey Explorer map of the tree of life, made for one naturalist. A white map sheet sits under an Explorer-orange cover band. Each species' lineage is walked as a waymarked footpath, and the groups you have seen stand as tabs down the sheet's edge. It avoids the usual look of nature apps, with green photo cards, progress rings and badges. It also replaces the cream-and-serif "field register" that came before it, which read as a template.
 
 - **Cover and sheet.** The main screens (Home, Tree, Profile) open under a band in Explorer orange (`#F28A1E`), with a white sheet beneath. A group's page in the tree takes its group's colour for its band: Birds in lake blue, Plants in woodland green.
-- **The route.** A species' place in the tree is drawn as a footpath from its kingdom through class, order, family and genus to the species, with names set alternately above and below. The ground a sighting broke for you (a first bird, a new family) is washed in access-land yellow with an orange edge, and a line names the highest of it: "New kingdom for you: Plantae." Tap a waymark to open that group in the tree.
-- **The tab rail.** On Home, each group on your list stands as a tab down the right edge, its height in proportion to how many species you have seen in it. The latest sighting's group stands proud. Tap a tab, or slide a finger along the rail and let go, to open that group in the tree.
+- **The route.** A species' place in the tree is drawn as a footpath from its kingdom through class, order, family and genus to the species, with names set alternately above and below. The ground a sighting broke for you (a first bird, a new family) is washed in access-land yellow with an orange edge, and a line names the highest of it: "New kingdom for you: Plants." Tap a waymark to open that group in the tree. "Your tree" is drawn the same way: one footpath per branch, a waymark at every rank.
+- **The tab rail.** On Home, each group on your list stands as a tab down the right edge, its height in proportion to how many species you have seen in it. The latest sighting's group stands proud. Tap a tab, or slide a finger along the rail and let go, to open that group in the tree. Tabs sit on the 4 dp unit: 32 dp deep (40 when proud), 4 dp apart, at least 16 dp tall, with 4 dp corners.
 - **Type does the work.** Fira Sans sets everything: bold for names, italic for scientific names. Fira Sans Condensed sets the map's own labels: the route, the tabs and the scale bar. Hierarchy comes from size and weight, never from cards.
-- **Marks mean numbers.** The scale bar measures your list against the next milestone, and a tab's height is a species count. There are no decorative badges, rings or confetti.
+- **Marks mean numbers.** The scale bar measures your list against the next milestone, with its sentence printed beneath it as a map prints a scale's caption, and a tab's height is a species count. There are no decorative badges, rings, progress bars or confetti.
 - **Every record states its status where it sits:** "No. 3 on your list", "Lifer", "To identify", "Captive".
 - **Standard controls.** The navigation, buttons, fields, lists and dialogs are Material 3's, so the app works the way an Android or iPhone user expects. The map lends its look to the content, not to the controls.
 
@@ -44,7 +44,7 @@ avoid-ai-design's checker still runs after every file Claude Code edits in this 
 ## Navigation
 
 - **Tabs:** Home, Tree and Profile, in a Material 3 navigation bar. On a screen 600 dp or wider (a tablet, or a phone on its side) the same tabs stand in a navigation rail at the side instead. Nearby joins them with the local packs of milestone 2.
-- **Log sighting:** one extended button, bottom right, on Home and Tree.
+- **Log sighting:** one extended button, bottom right, on Home and Tree. From 600 dp it moves to the head of the navigation rail, as a flat button that stays on every tab.
 - **Pushed screens:** species page, tree levels, the full life list, sighting detail and edit, taxonomy updates, settings pages.
 - **Modal flow:** log a sighting = find the species → log the details.
 - **Wide screens:** every screen keeps its content to one centred column 600 dp wide. Cover bands and photos still run to the edges.
@@ -54,10 +54,10 @@ avoid-ai-design's checker still runs after every file Claude Code edits in this 
 
 | Screen | Purpose | In mockups | Built in milestone 1 |
 |---|---|---|---|
-| Home | The cover band with the wordmark, search and the date. Notices (taxonomy changes, sightings waiting for a name). The latest sighting: its photo, with "No. N on your list" on a lifer; its names; the sighting told as a sentence; its route through the tree. Your life list: the count, new this year, and the scale bar to the next milestone. A strip of earlier sightings. The tab rail down the right edge | Yes, as the earlier life list home | Yes |
-| Tree: Your tree | The default view, under a "Tree of life" band. A cladogram of only the species you have seen: Life, then kingdom, class, order and family, with your species at the tips. A run of groups where nothing else branches off shares one line ("Animals › Birds › Perching Birds › Thrushes"). Each branch takes its group's colour. Tapping a group opens it in All life; its chevron folds it | No, designed in the app | Yes |
-| Tree: All life | Behind a "Your tree / All life" switch. Each group's page opens under a band in the group's colour, with its rank, other name and "N of T species seen", and its route from the kingdom. Then its members with "seen of total" and a bar where you have seen any. Sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
-| Species page | Full-width photo with its credit, names and authority, whether you have seen it ("First seen 14 Mar 2026, last seen 20 May, always at Garden."), your latest note, your sightings, its route through the tree and your count at each level, Wikipedia summary, cross-reference IDs | Yes | Yes |
+| Home | The cover band with the wordmark, search and the date. A notice when a taxonomy change needs your choice. The latest sighting: its photo, with "No. N on your list" on a lifer and the photo's credit as a caption; its names; the sighting told as a sentence; its route through the tree. Your life list: the count and new this year, with any sightings still to name as a "1 to identify" link at the end of that line; then the scale bar to the next milestone, its sentence beneath it. A strip of earlier sightings that runs off the screen's edge. The tab rail down the right edge | Yes, as the earlier life list home | Yes |
+| Tree: Your tree | The default view, under a "Tree of life" band. A cladogram of only the species you have seen, drawn as waymarked footpaths: Life, then a row for every rank on the way (kingdom, class, order, family), with your species at the tips. Each rank is a hollow path-green waymark with its name, rank and other name in the condensed map face; a group's root (Birds, Plants) is filled with its group colour, the only colour on the tree. The ground your latest lifer broke takes orange waymarks and the access-land wash. The last group before a branch splits carries your count there and a chevron that folds what lies beneath it. Tapping a waymark's row opens that group in All life | No, designed in the app | Yes |
+| Tree: All life | Behind a "Your tree / All life" switch. Each group's page opens under a band in the group's colour, with its rank, other name and "N of T species seen", and its route from the kingdom. Then its members, each with "seen of total" as a figure; no progress bars. Sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
+| Species page | Full-width photo with its credit, names and authority, whether you have seen it ("2 sightings, 1 heard only"; "First seen 14 Mar, last heard 20 May, always at Garden."), your latest note, your sightings, its route through the tree and your count at each level (never fewer at a rank than at the rank beneath it), Wikipedia summary, cross-reference IDs | Yes | Yes |
 | Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes, except "Near you", which needs the local packs of milestone 2 |
 | Add 2 · log the sighting | Lifer line; when, where, how many; how you detected it (seen / heard only / signs / other); wild or not; notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
 | Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board | Partly: filter by group or name; sort by newest or oldest lifer, A–Z or most seen; list or grid. Year and evidence filters and taxonomic order are still to come |
@@ -102,7 +102,7 @@ The tokens live in `lib/app/theme/` (`colors.dart` and `theme.dart`). `DESIGN.md
 | Cover | `#F28A1E` | `#3D2408` | The cover band, under ink (light) or pale orange (dark) | 6.9 / 12.1 |
 | Action | `#F28A1E` | `#FF9E3D` | The Log sighting button and the main button on a screen, under ink | 6.9 / 8.4 |
 | Link | `#1F64B4` | `#8DB8F2` | Links, selection, focus | 5.9 / 9.1 |
-| Path | `#2F8F3A` | `#6CC77A` | Route lines, ticks, progress (marks only) | 4.1 / 8.9 (marks need 3:1) |
+| Path | `#2F8F3A` | `#6CC77A` | Route lines, ticks and waymark rings (marks only) | 4.1 / 8.9 (marks need 3:1) |
 | Access | `#FFF0A6`, edge `#CC6E00` | `#4A4012`, edge `#E0A040` | New ground and the lifer label | ink on it 15.0 / 9.1 |
 | Error | `#C8281A` | `#FF8A7A` | Errors | 5.6 / 8.1 |
 
@@ -134,9 +134,9 @@ All sizes scale with the system text size.
 
 - **Spacing:** one 4 dp unit in whole multiples: 4, 8, 12, 16, 20, 24 and 40. Screen margins are 16, touch targets at least 48, and a column of content at most 600 wide.
 - **Radii:** 4 for everything on the sheet (photos, fields, chips, buttons, labels); 8 for sheets and dialogs that rise over it.
-- **Depth:** flat. Rules separate rows. Only what floats over the sheet casts a shadow: the Log sighting button, menus, dialogs, sheets and messages.
+- **Depth:** flat. Rules separate rows. Only what floats over the sheet casts a shadow: the Log sighting button (flat in the navigation rail), menus, dialogs, sheets and messages.
 - **Icons:** Material's outlined icons for the interface, filled for the selected tab. Birds, fish, reptiles, amphibians, spiders and fungi have line glyphs drawn in `group_icon.dart`, because the icon font has no bird but Flutter's mascot, and its fish is a meal on a plate. The other groups use the icon font.
-- **Photos:** cropped and never stretched, always with a credit. Until a photo loads, its slot is sheet 2; with no open photo, the slot shows the group's glyph in its colour.
+- **Photos:** cropped and never stretched, always with a credit set in full: it wraps rather than being cut short. Where the photo itself opens something (Home), the credit is a plain caption; elsewhere it links to the photo's page. Until a photo loads, its slot is sheet 2; with no open photo, the slot shows the group's glyph in its colour.
 
 ### Motion
 
@@ -151,9 +151,9 @@ Things arriving ease out with Material's standard curve, `Cubic(0.2, 0, 0, 1)`. 
 ## Accessibility checklist
 
 - AA contrast for all text (ratios above), in light and dark mode.
-- Text scales with the system setting: rows grow to fit, the route breaks long names over two lines or stacks its stops down the page, and a name too long for its line ends in an ellipsis instead of overlapping.
-- Screen readers read each row as one item, in the order it is drawn. A route's waymark reads as its rank, name and whether it is new ground ("Species Song Thrush, new ground"). A tab reads "Birds, 2 species", and opens its group. Thumbnails are silent, because their row carries the name.
-- Touch targets are 48 dp or larger, the route's waymarks included, and every icon-only button has a label.
+- Text scales with the system setting: rows grow to fit, the route breaks long names over two lines or stacks its stops down the page, and a name too long for its line ends in an ellipsis instead of overlapping. A tab's label grows until its line fills the tab (150%); past that, the callout on a held tab shows it at full size, as a tab bar's large-content viewer does. Screens are checked at 130% and 200%.
+- Screen readers read each row as one item, in the order it is drawn. A route's waymark reads as its rank, name and whether it is new ground ("Species Song Thrush, new ground"). A row of your tree reads as its name, rank and count ("Thrushes, family Turdidae, 2 species of yours"). A tab reads "Birds, 2 species", and opens its group. Thumbnails are silent, because their row carries the name.
+- Touch targets are 48 dp or larger, the route's waymarks included, and every icon-only button has a label. The one exception is a link set inside a sentence, such as "1 to identify" (WCAG 2.5.8's inline exception); a screen reader reads it in full, "1 sighting to identify".
 - Every screen is checked in CI against Flutter's tap-target, label and text-contrast guidelines.
 - Reduced motion is respected, and dark mode is supported.
 
