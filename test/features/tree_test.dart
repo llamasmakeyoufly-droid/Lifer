@@ -74,10 +74,80 @@ void main() {
   });
 
   testApp(
-    'the root lists the kingdoms with species seen of each total',
+    'your tree branches from Life to each species you have seen',
     location: Routes.tree,
     seed: _seed,
     (app) async {
+      expect(find.text('Tree of life'), findsOneWidget);
+      expect(
+        find.text(
+          'Your 3 species, and how they branch: 2 kingdoms, 2 classes, 2 orders and 2 families.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Life'), findsOneWidget);
+      // Nothing else branches off between Animalia and the thrushes, so
+      // they share a line.
+      expect(
+        find.text('Animalia › Aves › Passeriformes › Turdidae', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Plantae › Magnoliopsida › Lamiales › Lamiaceae', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Eurasian Blackbird'), findsOneWidget);
+      expect(find.text('Song Thrush'), findsOneWidget);
+      expect(find.text('Water Mint'), findsOneWidget);
+      // Most species first.
+      expect(
+        tester(app).getTopLeft(find.text('Song Thrush')).dy,
+        lessThan(tester(app).getTopLeft(find.text('Water Mint')).dy),
+      );
+    },
+  );
+
+  testApp('folds a group away, and opens it again', location: Routes.tree, seed: _seed, (
+    app,
+  ) async {
+    await app.tap(find.byTooltip('Collapse Turdidae'));
+    expect(find.text('Eurasian Blackbird'), findsNothing);
+    expect(find.text('Song Thrush'), findsNothing);
+    expect(find.text('Water Mint'), findsOneWidget);
+
+    await app.tap(find.byTooltip('Expand Turdidae'));
+    expect(find.text('Eurasian Blackbird'), findsOneWidget);
+  });
+
+  testApp(
+    'a group opens in All life, and a species opens its page',
+    location: Routes.tree,
+    seed: _seed,
+    (app) async {
+      await app.tap(
+        find.text('Plantae › Magnoliopsida › Lamiales › Lamiaceae', findRichText: true),
+      );
+      expect(_location(app), '/tree/inat:${lamiaceae.$1}');
+      app.router.pop();
+      await app.tester.pumpAndSettle();
+
+      await app.tap(find.text('Water Mint'));
+      expect(_location(app), '/taxon/inat:${waterMint.$1}');
+    },
+  );
+
+  testApp('an empty tree says how it grows', location: Routes.tree, (app) async {
+    expect(find.text('Your tree starts with one species'), findsOneWidget);
+    await app.tap(find.text('Explore all life'));
+    expect(find.text('of 1,139,702 species seen'), findsOneWidget);
+  });
+
+  testApp(
+    'All life lists the kingdoms with species seen of each total',
+    location: Routes.tree,
+    seed: _seed,
+    (app) async {
+      await app.tap(find.text('All life'));
       expect(find.text('Tree of life'), findsOneWidget);
       expect(find.text('of 1,139,702 species seen'), findsOneWidget);
       expect(find.text('2 of 777,422'), findsOneWidget); // Animals
@@ -88,6 +158,13 @@ void main() {
         tester(app).getTopLeft(find.text('Animals')).dy,
         lessThan(tester(app).getTopLeft(find.text('Plants')).dy),
       );
+
+      // The choice stays while you look around.
+      await app.go(Routes.home);
+      await app.go(Routes.tree);
+      expect(find.text('of 1,139,702 species seen'), findsOneWidget);
+      await app.tap(find.text('Your tree'));
+      expect(find.text('Water Mint'), findsOneWidget);
     },
   );
 
@@ -96,6 +173,7 @@ void main() {
     location: Routes.tree,
     seed: _seed,
     (app) async {
+      await app.tap(find.text('All life'));
       await app.tap(find.text('Animals'));
       expect(find.textContaining('Kingdom', findRichText: true), findsOneWidget);
       // Chordata's total comes with the list; the rest are fetched one by one.

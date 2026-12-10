@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Lifer';
 
   @override
-  String get tabLifeList => 'Life list';
+  String get tabHome => 'Home';
 
   @override
   String get tabTree => 'Tree';
@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageNotFound => 'Page not found';
 
   @override
-  String get goHome => 'Go to your life list';
+  String get goHome => 'Go to Home';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

@@ -5,6 +5,56 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
+import 'package:lifer/features/tree/your_tree.dart';
+
+/// The two trees on the Tree tab.
+enum TreeView {
+  /// Only what you have seen, as a cladogram.
+  yours,
+
+  /// Every group of living things, a level at a time.
+  all,
+}
+
+class TreeViewNotifier extends Notifier<TreeView> {
+  @override
+  TreeView build() => TreeView.yours;
+
+  TreeView get view => state;
+
+  set view(TreeView view) => state = view;
+}
+
+/// Which tree the Tree tab shows. It stays as you move between tabs.
+final treeViewProvider = NotifierProvider<TreeViewNotifier, TreeView>(TreeViewNotifier.new);
+
+/// Your species as a tree, from the classification cached on this phone.
+final StreamProvider<YourTree> yourTreeProvider = StreamProvider.autoDispose<YourTree>((ref) {
+  final list = ref.watch(lifeListProvider);
+  final taxa = ref.watch(taxonRepositoryProvider);
+  return switch (list) {
+    AsyncError(:final error, :final stackTrace) => Stream.error(error, stackTrace),
+    AsyncValue(:final value?) =>
+      taxa
+          .watchLineages([for (final entry in value) entry.species.id], treeRanks)
+          .map((lineages) => YourTree.build(value, lineages)),
+    // Stays loading until the list arrives.
+    _ => const Stream.empty(),
+  };
+});
+
+class CollapsedGroupsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void toggle(String key) =>
+      state = state.contains(key) ? ({...state}..remove(key)) : {...state, key};
+}
+
+/// The groups folded shut in your tree, by [GroupLine.key].
+final collapsedGroupsProvider = NotifierProvider<CollapsedGroupsNotifier, Set<String>>(
+  CollapsedGroupsNotifier.new,
+);
 
 /// How the tree orders a group's members.
 enum TreeSort {

@@ -33,6 +33,10 @@ abstract final class RankLevels {
 /// "Show all levels".
 const mainRanks = {'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'};
 
+/// The levels your own tree branches at, and the groups a lifer can be your
+/// first of: the ones people name, such as birds, perching birds, thrushes.
+const treeRanks = {'kingdom', 'class', 'order', 'family'};
+
 extension TaxonRowX on TaxonRow {
   /// Scientific names are italic from genus down; family and above stay upright.
   bool get isItalic => rankLevel <= RankLevels.genus;

@@ -9,6 +9,7 @@ import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
+import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/remote_photo.dart';
 import 'package:lifer/app/widgets/rich_summary.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
@@ -171,9 +172,6 @@ class _HeroState extends State<_Hero> {
     final group = widget.taxon.group;
     final topInset = MediaQuery.paddingOf(context).top;
     final current = photos.isEmpty ? null : photos[_page.clamp(0, photos.length - 1)];
-    final credit = current == null
-        ? null
-        : Credits.photo(attribution: current.attribution, license: current.license);
     Widget blank({double? icon}) => ColoredBox(
       color: colors.paper2,
       child: icon == null ? null : Center(child: GroupIcon(group, size: icon)),
@@ -229,38 +227,12 @@ class _HeroState extends State<_Hero> {
             ],
           ),
         ),
-        if (current != null && credit != null)
+        if (current != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
             child: Row(
               children: [
-                Expanded(
-                  child: Semantics(
-                    container: true,
-                    link: current.sourceUrl != null,
-                    label: 'Photo credit: $credit',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: current.sourceUrl == null
-                          ? null
-                          : () => unawaited(openLink(context, current.sourceUrl!)),
-                      child: ExcludeSemantics(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: Insets.touch),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              credit,
-                              style: text.bodySmall?.copyWith(color: colors.muted),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: PhotoCredit(photo: current)),
                 if (photos.length > 1) ...[
                   const SizedBox(width: Insets.sm),
                   // The photo itself says which one it is.

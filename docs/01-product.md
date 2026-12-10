@@ -36,8 +36,8 @@ Lifer is a personal life list for all of life. When you see a species (a bird in
 
 1. **Find any taxon.** Fast search by common or scientific name, with names in your language and region, and species recorded near you ranked first.
 2. **Log a sighting** in a few taps. It works offline, and you can save an unidentified sighting and resolve it later.
-3. **Life list home:** your total, lifers this year, a breakdown by kingdom and group, and recent sightings.
-4. **Tree browser:** walk from Life → kingdom → … → species, with "seen / total" at every level.
+3. **Home:** your latest sighting told as a sentence, your total, lifers this year, a breakdown by kingdom, the next milestone, and earlier sightings; the full life list is one tap away.
+4. **Tree:** by default, your own tree: the species you have seen, joined through kingdom, class, order and family like a cladogram. A switch turns it into a browser of all life, from Life → kingdom → … → species, with "seen / total" at every level.
 5. **Species page:** credited photo, names, classification with your count at each level, Wikipedia summary, your sightings and cross-reference IDs.
 6. **Taxonomy refresh** keeps your list current. Renames are applied automatically; splits come to you to review.
 7. **Your data is yours:** export to CSV and JSON at any time.

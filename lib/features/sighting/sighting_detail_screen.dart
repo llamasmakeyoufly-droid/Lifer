@@ -9,6 +9,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
@@ -17,7 +18,7 @@ import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/add_sighting/find_species_screen.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/sighting/sighting_status.dart';
-import 'package:lifer/features/species/species_providers.dart';
+import 'package:lifer/features/sighting/sighting_story.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One sighting, deleted or not, with its taxon and that taxon's photo.
@@ -177,153 +178,277 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
     final colors = context.colors;
     final sighting = item.sighting;
     final taxon = item.taxon;
+    final group = taxon?.group ?? LifeGroup.other;
     final ordinal = ref.watch(sightingOrdinalsProvider).value?[sighting.id];
+    final lifer = ordinal == 1;
+    final place = taxon == null ? null : ref.watch(listPlaceProvider(taxon.id));
+    final newGroup = lifer ? ref.watch(newGroupProvider(sighting.id)).value : null;
     final reason = notCountedReason(
       taxon: taxon,
       isWild: sighting.isWild,
       evidence: sighting.evidenceKind,
       rules: ref.watch(countingRulesProvider),
     );
-    final number = taxon != null && ordinal == 1 ? _speciesNumber(taxon) : null;
-    final status = switch (ordinal) {
-      1 => (
-        message: number == null
-            ? 'Lifer: your first sighting of this species'
-            : 'Lifer: species #$number on your list',
-        lifer: true,
-      ),
-      final n? => (message: 'Your ${Format.ordinal(n)} sighting of this species', lifer: false),
-      null => reason == null ? null : (message: reason, lifer: false),
-    };
     final logged = DateTime.fromMillisecondsSinceEpoch(sighting.createdAt);
+    final photo = item.photo;
+    void edit() => unawaited(context.push(Routes.editSighting(_id)));
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, Insets.xl),
-          children: [
-            ScreenHeader(
-              title: 'Sighting',
-              actions: [
-                HeaderIconButton(
-                  icon: Icons.delete_outline,
-                  label: 'Delete sighting',
-                  onPressed: () => unawaited(_delete(item)),
+      body: ListView(
+        padding: EdgeInsets.only(bottom: Insets.xxl + MediaQuery.paddingOf(context).bottom),
+        children: [
+          _Plate(
+            photo: photo,
+            group: group,
+            lifer: lifer,
+            number: lifer ? place?.number : null,
+            onEdit: edit,
+            onDelete: () => unawaited(_delete(item)),
+          ),
+          if (photo != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+              child: PhotoCredit(photo: photo),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              Insets.screen,
+              photo == null ? Insets.lg : Insets.xxs,
+              Insets.screen,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Names(item: item),
+                const SizedBox(height: Insets.md),
+                Text(
+                  sightingStory(sighting, group: group, now: ref.watch(clockProvider)()),
+                  style: text.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    height: 28 / 19,
+                    color: colors.ink2,
+                  ),
+                ),
+                if (newGroup != null) ...[
+                  const SizedBox(height: Insets.sm),
+                  StatusNote(_firstOf(newGroup), lifer: true),
+                ] else if (ordinal case final n? when n > 1) ...[
+                  const SizedBox(height: Insets.sm),
+                  Text(
+                    [
+                      'Your ${Format.ordinal(n)} sighting of this species.',
+                      if (place != null) 'The first was on ${Format.date(place.entry.firstSeen)}.',
+                    ].join(' '),
+                    style: text.bodyLarge?.copyWith(color: colors.ink2),
+                  ),
+                ] else if (reason != null && ordinal == null) ...[
+                  const SizedBox(height: Insets.sm),
+                  StatusNote(reason, lifer: false),
+                ],
+                if (taxon == null) ...[
+                  const SizedBox(height: Insets.md),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FilledButton(
+                      onPressed: () => unawaited(_identify(sighting)),
+                      child: const Text('Identify'),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: Insets.lg),
+                if (sighting.notes case final notes?)
+                  _Note(notes)
+                else
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: InlineLink(
+                      label: 'Add a note',
+                      icon: const Icon(Icons.edit_note),
+                      onPressed: edit,
+                    ),
+                  ),
+                const SizedBox(height: Insets.lg),
+                const Divider(),
+                _Details(sighting: sighting, taxon: taxon),
+                const SizedBox(height: Insets.md),
+                Text(
+                  'Logged on ${Format.date(logged)}',
+                  style: text.bodySmall?.copyWith(color: colors.muted),
                 ),
               ],
             ),
-            const SizedBox(height: Insets.xs),
-            _SpeciesBlock(
-              item: item,
-              status: status,
-              onIdentify: () => unawaited(_identify(sighting)),
-            ),
-            const SizedBox(height: Insets.md),
-            const Divider(),
-            _Details(sighting: sighting, taxon: taxon),
-            const SizedBox(height: Insets.md),
-            Text(
-              'Logged on ${Format.date(logged)}',
-              style: text.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: BottomActionBar(
-        child: FilledButton(
-          onPressed: () => unawaited(context.push(Routes.editSighting(_id))),
-          child: const Text('Edit sighting'),
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  /// Where the sighting's species sits on your list, by when you first saw
-  /// it: 1 is your first species.
-  int? _speciesNumber(TaxonRow taxon) {
-    final entries = ref.watch(lifeListProvider).value;
-    final ancestors = ref.watch(taxonAncestorsProvider(taxon.id)).value;
-    if (entries == null || ancestors == null) return null;
-    final lineage = {taxon.id, for (final a in ancestors) a.id};
-    final index = entries.indexWhere((e) => lineage.contains(e.species.id));
-    // Newest lifer first.
-    return index < 0 ? null : entries.length - index;
+  /// "A new family on your list: Thrushes (Turdidae)."
+  static String _firstOf(TaxonRow group) {
+    final name = group.hasCommonName
+        ? '${group.displayName} (${group.scientificName})'
+        : group.scientificName;
+    return 'A new ${rankLabel(group.rank).toLowerCase()} on your list: $name.';
   }
 }
 
-/// The species at the head of the record: opens its page, or, for a
-/// sighting you have not named yet, offers to identify it.
-class _SpeciesBlock extends StatelessWidget {
-  const new({required this.item, required this.status, required this.onIdentify});
+/// The photo across the top, with the way back, edit and delete over it.
+/// A lifer wears a label with its number on your list.
+class _Plate extends StatelessWidget {
+  const new({
+    required this.photo,
+    required this.group,
+    required this.lifer,
+    required this.number,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final TaxonPhotoRow? photo;
+  final LifeGroup group;
+  final bool lifer;
+  final int? number;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    // Without a photo there's only the glyph to show, so less room for it.
+    final height = (photo == null ? 180 : 300) + topInset * 0.5;
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          LargePhoto(photo: photo, group: group, glyphSize: photo == null ? 56 : 72),
+          PositionedDirectional(
+            top: topInset + Insets.xs,
+            start: Insets.sm,
+            child: HeaderIconButton(
+              icon: Icons.arrow_back,
+              label: 'Back',
+              overPhoto: true,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+          PositionedDirectional(
+            top: topInset + Insets.xs,
+            end: Insets.sm,
+            child: Row(
+              children: [
+                HeaderIconButton(
+                  icon: Icons.edit_outlined,
+                  label: 'Edit sighting',
+                  overPhoto: true,
+                  onPressed: onEdit,
+                ),
+                HeaderIconButton(
+                  icon: Icons.delete_outline,
+                  label: 'Delete sighting',
+                  overPhoto: true,
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+          if (lifer)
+            PositionedDirectional(
+              start: Insets.screen,
+              bottom: Insets.md,
+              child: LiferLabel(number: number),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The species as the page's title, which opens its page; or, for a
+/// sighting you have not named yet, the name you gave it.
+class _Names extends StatelessWidget {
+  const new({required this.item});
 
   final SightingWithTaxon item;
-
-  /// The note under the species, and whether it marks a lifer.
-  final ({String message, bool lifer})? status;
-  final VoidCallback onIdentify;
 
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
-    final colors = context.colors;
     final taxon = item.taxon;
-    final thumb = TaxonThumb(photo: item.photo, group: taxon?.group ?? LifeGroup.other, size: 64);
-    final status = this.status;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (taxon == null)
-          Row(
-            children: [
-              thumb,
-              const SizedBox(width: Insets.sm),
-              Expanded(
-                child: Wrap(
-                  spacing: Insets.xs,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(item.sighting.recordedName, style: text.titleLarge),
-                    const Tag('To identify'),
-                  ],
-                ),
+    if (taxon == null) {
+      return Wrap(
+        spacing: Insets.xs,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(item.sighting.recordedName, style: text.headlineLarge),
+          ),
+          const Tag('To identify'),
+        ],
+      );
+    }
+    return PressableSurface(
+      radius: Radii.box,
+      onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: TaxonNameText(
+                taxon: taxon,
+                showRank: !taxon.isSpeciesOrBelow,
+                maxLines: 3,
+                primaryStyle: text.headlineLarge,
               ),
-              const SizedBox(width: Insets.sm),
-              InlineLink(label: 'Identify', onPressed: onIdentify),
-            ],
-          )
-        else
-          PressableSurface(
-            radius: Radii.box,
-            onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
-            child: Row(
-              children: [
-                thumb,
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: TaxonNameText(
-                    taxon: taxon,
-                    showRank: !taxon.isSpeciesOrBelow,
-                    maxLines: 2,
-                    primaryStyle: text.titleLarge,
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: colors.muted),
-              ],
             ),
           ),
-        if (status case (:final message, :final lifer)) ...[
-          const SizedBox(height: Insets.sm),
-          StatusNote(message, lifer: lifer),
+          const SizedBox(width: Insets.xs),
+          Icon(Icons.chevron_right, color: context.colors.muted),
         ],
-      ],
+      ),
     );
   }
 }
 
-/// The record itself, as label and value in two columns between rules.
+/// Your note, set like a line copied from a notebook.
+class _Note extends StatelessWidget {
+  const new(this.notes);
+
+  final String notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      label: 'Notes: $notes',
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(start: BorderSide(color: colors.rule2, width: 2)),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: Insets.md, top: 2, bottom: 2),
+          child: Text(
+            notes,
+            style: context.textStyles.titleMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w400,
+              height: 26 / 17,
+              color: colors.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The record behind the story: the exact time, the place to the metre and
+/// the name you first gave it, as label and value between rules.
 class _Details extends StatelessWidget {
   const new({required this.sighting, required this.taxon});
 
@@ -340,7 +465,6 @@ class _Details extends StatelessWidget {
             if (accuracy != null) 'Accurate to ${accuracy.round()} m',
           ].join('\n')
         : null;
-    final count = s.individualCount;
     final rows = [
       _Detail(label: 'When', value: Format.longDate(s.observedLocal, s.precision)),
       _Detail(
@@ -354,10 +478,6 @@ class _Details extends StatelessWidget {
               )
             : null,
       ),
-      _Detail(label: 'How many', value: count == null ? 'Not recorded' : Format.count(count)),
-      _Detail(label: 'Recorded by', value: evidenceLabel(s.evidenceKind)),
-      _Detail(label: 'Wild or captive', value: s.isWild ? 'Wild' : 'Captive or cultivated'),
-      if (s.notes case final notes?) _Detail(label: 'Notes', value: notes),
       if (_recordedAs(s, taxon) case final name?)
         _Detail(
           label: 'Recorded as',

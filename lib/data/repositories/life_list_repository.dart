@@ -167,6 +167,58 @@ class LifeListRepository {
     );
   }
 
+  /// The highest group at [ranks] that the species of sighting [id] was
+  /// the first on your list to belong to, such as its family when you had
+  /// seen nothing else in that family before. Null when the sighting adds
+  /// no new group, or its classification isn't cached.
+  Stream<TaxonRow?> watchNewGroup(String id, CountingRules rules, Set<String> ranks) {
+    const counted =
+        "(sp.rank = 'species' OR (?2 AND sp.rank = 'hybrid')) "
+        'AND (s.is_wild OR ?3) '
+        "AND (s.evidence <> 'heard' OR ?4)";
+    final rankList = List.filled(ranks.length, '?').join(', ');
+    // `me` is the sighting's species; `earlier`, every group that anything
+    // seen before it, this species included, already belongs to.
+    final sql =
+        '''
+WITH me AS (
+  SELECT s.observed_at, s.created_at, sp.id AS species_id
+  FROM sightings s
+  INNER JOIN taxon_ancestors sa ON sa.descendant_id = s.taxon_id
+  INNER JOIN taxa sp ON sp.id = sa.ancestor_id
+  WHERE s.id = ?1 AND s.deleted_at IS NULL AND $counted
+), earlier AS (
+  SELECT DISTINCT a.ancestor_id AS id
+  FROM me, sightings s
+  INNER JOIN taxon_ancestors sa ON sa.descendant_id = s.taxon_id
+  INNER JOIN taxa sp ON sp.id = sa.ancestor_id
+  INNER JOIN taxon_ancestors a ON a.descendant_id = sp.id
+  WHERE s.deleted_at IS NULL AND $counted
+    AND (s.observed_at < me.observed_at
+      OR (s.observed_at = me.observed_at AND s.created_at < me.created_at))
+)
+SELECT t.* FROM me
+INNER JOIN taxon_ancestors a ON a.descendant_id = me.species_id AND a.depth > 0
+INNER JOIN taxa t ON t.id = a.ancestor_id
+WHERE t.rank IN ($rankList) AND t.id NOT IN (SELECT id FROM earlier)
+ORDER BY t.rank_level DESC
+LIMIT 1''';
+    return _db
+        .customSelect(
+          sql,
+          variables: [
+            Variable.withString(id),
+            Variable.withBool(rules.countHybrids),
+            Variable.withBool(rules.countCaptive),
+            Variable.withBool(rules.countHeardOnly),
+            for (final rank in ranks) Variable.withString(rank),
+          ],
+          readsFrom: {_db.sightings, _db.taxonAncestors, _db.taxa},
+        )
+        .watchSingleOrNull()
+        .map((row) => row == null ? null : _db.taxa.map(row.data));
+  }
+
   Selectable<SeenPerAncestorResult> _seen(CountingRules rules) => _db.seenPerAncestor(
     countHeard: rules.countHeardOnly,
     countCaptive: rules.countCaptive,

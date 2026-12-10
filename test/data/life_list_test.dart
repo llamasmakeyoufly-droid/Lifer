@@ -4,6 +4,7 @@ import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 import 'package:lifer/domain/kingdom.dart';
 import 'package:lifer/domain/settings.dart';
+import 'package:lifer/domain/taxonomy.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/tree.dart';
@@ -162,6 +163,45 @@ void main() {
     test('a captive-only species is still a lifer when seen wild', () async {
       await sightings.add(sightingOf(blackbird, isWild: false));
       expect((await lifeList.check('inat:12716', defaults)).isLifer, isTrue);
+    });
+  });
+
+  group('new group', () {
+    Future<String?> newGroup(String id, [CountingRules rules = defaults]) async =>
+        (await lifeList.watchNewGroup(id, rules, treeRanks).first)?.scientificName;
+
+    test('names the highest group the sighting brought to the list', () async {
+      final first = await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3)));
+      final thrush = await sightings.add(sightingOf(songThrush, at: DateTime(2026, 4)));
+      final mint = await sightings.add(sightingOf(waterMint, at: DateTime(2026, 5)));
+      expect(await newGroup(first), 'Animalia');
+      // Thrushes, and everything above them, came with the blackbird.
+      expect(await newGroup(thrush), isNull);
+      expect(await newGroup(mint), 'Plantae');
+    });
+
+    test('goes by when things were seen, not when they were logged', () async {
+      final blackbirdId = await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3)));
+      final thrush = await sightings.add(sightingOf(songThrush, at: DateTime(2026, 2)));
+      expect(await newGroup(thrush), 'Animalia');
+      expect(await newGroup(blackbirdId), isNull);
+    });
+
+    test('a later sighting of the same species brings nothing new', () async {
+      await sightings.add(sightingOf(blackbird, at: DateTime(2026, 3)));
+      final again = await sightings.add(sightingOf(blackbird, at: DateTime(2026, 4)));
+      expect(await newGroup(again), isNull);
+    });
+
+    test("sightings that don't count are left out", () async {
+      final captive = await sightings.add(
+        sightingOf(blackbird, at: DateTime(2026, 2), isWild: false),
+      );
+      final wild = await sightings.add(sightingOf(songThrush, at: DateTime(2026, 3)));
+      expect(await newGroup(captive), isNull);
+      expect(await newGroup(wild), 'Animalia');
+      expect(await newGroup(wild, const CountingRules(countCaptive: true)), isNull);
+      expect(await newGroup(captive, const CountingRules(countCaptive: true)), 'Animalia');
     });
   });
 }

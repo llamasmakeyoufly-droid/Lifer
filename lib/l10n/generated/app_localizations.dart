@@ -92,11 +92,11 @@ abstract class AppLocalizations {
   /// **'Lifer'**
   String get appTitle;
 
-  /// No description provided for @tabLifeList.
+  /// No description provided for @tabHome.
   ///
   /// In en, this message translates to:
-  /// **'Life list'**
-  String get tabLifeList;
+  /// **'Home'**
+  String get tabHome;
 
   /// No description provided for @tabTree.
   ///
@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @goHome.
   ///
   /// In en, this message translates to:
-  /// **'Go to your life list'**
+  /// **'Go to Home'**
   String get goHome;
 }
 

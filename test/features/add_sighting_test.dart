@@ -43,9 +43,9 @@ void main() {
 
       await app.tap(find.text('Save sighting'));
       expect(find.text('Saved Eurasian Blackbird'), findsOneWidget);
-      // Listed among your sightings, but not as a lifer.
-      expect(find.text('Recent sightings'), findsOneWidget);
-      expect(find.textContaining('Captive'), findsOneWidget);
+      // On Home as the latest sighting, but not as a lifer.
+      expect(find.text('Latest sighting'), findsOneWidget);
+      expect(find.text('Seen in captivity this afternoon.'), findsOneWidget);
       expect(find.text('Lifer'), findsNothing);
     },
   );

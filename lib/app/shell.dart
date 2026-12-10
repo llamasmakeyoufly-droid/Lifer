@@ -3,7 +3,7 @@ import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tab shell: Life list · Tree · (＋ Add) · Profile.
+/// The tab shell: Home, Tree, Add and Profile.
 ///
 /// "Nearby" joins the bar with local packs in milestone 2.
 class AppShell extends StatelessWidget {
@@ -55,8 +55,9 @@ class LiferTabBar extends StatelessWidget {
             children: [
               for (final item in [
                 _TabButton(
-                  icon: Icons.checklist,
-                  label: l10n.tabLifeList,
+                  icon: Icons.home_outlined,
+                  selectedIcon: Icons.home,
+                  label: l10n.tabHome,
                   selected: currentIndex == 0,
                   onTap: () => onTab(0),
                 ),

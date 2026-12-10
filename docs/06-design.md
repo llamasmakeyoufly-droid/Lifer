@@ -37,7 +37,7 @@ avoid-ai-design's checker now runs after every file Claude Code edits in this re
 
 ## Navigation
 
-- **Tab bar:** Life list · Tree · **＋ Add** · Profile, in equal columns. Nearby joins as a fifth with the local packs of milestone 2, which puts Add in the centre.
+- **Tab bar:** Home · Tree · **＋ Add** · Profile, in equal columns. The app opens on Home; the full life list is a pushed screen from it. Nearby joins as a fifth with the local packs of milestone 2, which puts Add in the centre.
 - **Pushed screens:** species page, tree levels, sighting detail and edit, taxonomy updates, settings pages.
 - **Modal flow:** Add sighting = find the species → log the details.
 - **Deep links:** `lifer://taxon/{id}` and `lifer://sighting/{id}`. Inside the app these are already the routes `/taxon/{id}` and `/sighting/{id}`; the `lifer://` scheme is not registered with iOS or Android yet.
@@ -46,20 +46,22 @@ avoid-ai-design's checker now runs after every file Claude Code edits in this re
 
 | Screen | Purpose | In mockups | Built in milestone 1 |
 |---|---|---|---|
-| Life list (home) | Total, lifers this year, kingdom bar, top groups, recent sightings | Yes | Yes |
-| Tree browser | Walk the hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
+| Home | A greeting with the date; notices (taxonomy changes, sightings waiting for a name); the latest sighting as a large photo with its story and, for a lifer, its number on the list; your list's total, new this year, kingdom bar and the next milestone; a strip of earlier sightings | Yes, as the earlier life list home | Yes. Redesigned after the first test build, which opened on a denser life list |
+| Tree: Your tree | The default view. A cladogram of only the species you have seen: Life, then kingdom, class, order and family, with your species at the tips. A run of groups where nothing else branches off shares one line ("Animals › Birds › Perching Birds › Thrushes"). Branches take the kingdom's colour. Tapping a group opens it in All life; its chevron folds it | No, designed in the app | Yes |
+| Tree: All life | Behind a "Your tree / All life" switch. Walk the whole hierarchy with "seen / total" and a progress bar at every level; sort by most seen, A–Z or largest; show or hide unseen groups | Yes | Yes |
 | Species page | Full-width photo with its credit as a caption, names and authority, whether you have seen it, a short table of facts (IUCN status, origin, other names, subspecies), your sightings, classification with your count at each level, Wikipedia summary, cross-reference IDs | Yes | Yes |
 | Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes, except "Near you", which needs the local packs of milestone 2 |
 | Add 2 · log the sighting | Lifer line; when, where, how many; how you detected it (seen / heard only / signs / other); notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
 | Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board | Partly: filter by group or name; sort by newest or oldest lifer, A–Z or most seen; list or grid. Year and evidence filters and taxonomic order are still to come |
-| Sighting detail and edit | Edit everything; delete with undo | No, designed in the app | Yes |
+| Sighting detail and edit | The photo across the top with a "Lifer No. N" label; the names; the sighting told as a sentence ("Two birds heard at Garden this morning."); the first group it brought to your list ("A new family on your list: Thrushes (Turdidae).") or which sighting of the species it was; your note set as a quote; then the exact time, the place to the metre and the name as recorded. Edit everything; delete with undo | No, designed in the app | Yes |
 | Taxonomy updates | Swap notices; split chooser with candidate photos | No, designed in the app | Yes. A split doesn't yet suggest the species recorded nearest each sighting |
 | Settings | Region and names, what counts, export and import, cache size, sources and credits, about | No, designed in the app | Yes, as the Profile tab, without cache size |
 | First run | Choose region (for names and ranking); explain location use (only when logging) | To design | Not yet. The region starts as the UK and is changed in Profile, and location is asked for only when you tap "Use my location" |
 
 ## Interaction details
 
-- **The lifer moment:** a green line under the species on the save screen ("New lifer: species #249 on your list"), a "Lifer!" message once it is saved, and a green "Lifer" beside the name in lists. It is pleased but calm.
+- **The lifer moment:** a green line under the species on the save screen ("New lifer: species #249 on your list"), a "Lifer!" message once it is saved, and a green "Lifer" beside the name in lists. On the sighting page and Home, a lifer's photo carries a paper label, "Lifer No. 249", like a specimen tag. It is pleased but calm.
+- **Sightings read as sentences:** the sighting page and Home tell a sighting the way a notebook would: how many (left out when it is one, the form's starting count), of what, how you knew, where and when. Recent times read as "this morning" or "last night", older ones as "on Monday afternoon, 7 December", and a date recorded only to the month or year says no more than that.
 - **Names:** the common name comes first, in the serif, with the scientific name always visible beneath it in the serif italic. A setting puts scientific names first. **Italicise genus and below only**; family and higher ranks stay upright. Above species, the rank comes first: "Genus *Turdus*".
 - **Seen species** carry a tick, as on a checklist.
 - **Unidentified sightings** are marked "To identify", with a shortcut to identify them.

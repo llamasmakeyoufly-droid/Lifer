@@ -13,10 +13,11 @@ import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/species/species_providers.dart';
 import 'package:lifer/features/tree/tree_providers.dart';
+import 'package:lifer/features/tree/your_tree_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tree of life, one group at a time: its members, and how many of their
-/// species you have seen.
+/// The Tree tab. At the top, your own tree or all of life, as you choose;
+/// below the top, all of life one group at a time.
 class TreeScreen extends ConsumerWidget {
   const new({this.taxonId, super.key});
 
@@ -26,6 +27,79 @@ class TreeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = taxonId ?? TaxonIds.life;
+    if (id == TaxonIds.life && ref.watch(treeViewProvider) == TreeView.yours) {
+      return const _YourTreeScreen();
+    }
+    return _GroupScreen(id: id);
+  }
+}
+
+/// Your tree: only what you have seen, and how it is related.
+class _YourTreeScreen extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tree = ref.watch(yourTreeProvider).value;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
+              sliver: SliverToBoxAdapter(child: _RootHeader(intro: yourTreeIntro(tree))),
+            ),
+            const YourTreeSliver(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The tab's title, the switch between the two trees, and a line on what
+/// the one showing is.
+class _RootHeader extends ConsumerWidget {
+  const new({required this.intro});
+
+  final String intro;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = context.textStyles;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Insets.md),
+        Semantics(header: true, child: Text('Tree of life', style: text.headlineLarge)),
+        const SizedBox(height: Insets.md),
+        SegmentedButton<TreeView>(
+          segments: const [
+            ButtonSegment(value: TreeView.yours, label: Text('Your tree')),
+            ButtonSegment(value: TreeView.all, label: Text('All life')),
+          ],
+          selected: {ref.watch(treeViewProvider)},
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          onSelectionChanged: (views) => ref.read(treeViewProvider.notifier).view = views.single,
+        ),
+        const SizedBox(height: Insets.sm),
+        Text(intro, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
+      ],
+    );
+  }
+}
+
+/// All of life, one group at a time: its members, and how many of their
+/// species you have seen.
+class _GroupScreen extends ConsumerWidget {
+  const new({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final isRoot = id == TaxonIds.life;
     final text = context.textStyles;
     final colors = context.colors;
@@ -58,15 +132,11 @@ class TreeScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.xs, Insets.screen, 0),
               sliver: SliverList.list(
                 children: [
-                  if (isRoot) ...[
-                    const SizedBox(height: Insets.md),
-                    Semantics(header: true, child: Text('Tree of life', style: text.headlineLarge)),
-                    const SizedBox(height: Insets.xxs),
-                    Text(
-                      "Every group of living things, and how much of each you've seen.",
-                      style: text.bodyMedium?.copyWith(color: colors.ink2),
-                    ),
-                  ] else ...[
+                  if (isRoot)
+                    const _RootHeader(
+                      intro: "Every group of living things, and how much of each you've seen.",
+                    )
+                  else ...[
                     ScreenHeader(
                       title: node == null ? 'Group' : _title(node, scientificFirst),
                       actions: [
@@ -206,14 +276,14 @@ class _RankLine extends StatelessWidget {
 }
 
 /// The way back up: Life › Animals › Chordates.
-class _Breadcrumbs extends StatelessWidget {
+class _Breadcrumbs extends ConsumerWidget {
   const new({required this.ancestors});
 
   /// From the root down to the parent.
   final List<TaxonRow> ancestors;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final crumbs = [
       for (final (i, ancestor) in ancestors.indexed) ...[
@@ -228,8 +298,15 @@ class _Breadcrumbs extends StatelessWidget {
         // trail starts on the margin.
         InlineLink(
           label: ancestor.id == TaxonIds.life ? 'All life' : ancestor.displayName,
-          onPressed: () =>
-              context.go(ancestor.id == TaxonIds.life ? Routes.tree : Routes.treeAt(ancestor.id)),
+          onPressed: () {
+            if (ancestor.id == TaxonIds.life) {
+              // Back to the top of all of life, not your own tree.
+              ref.read(treeViewProvider.notifier).view = TreeView.all;
+              context.go(Routes.tree);
+            } else {
+              context.go(Routes.treeAt(ancestor.id));
+            }
+          },
         ),
       ],
     ];

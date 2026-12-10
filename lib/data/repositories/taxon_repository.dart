@@ -40,6 +40,23 @@ class TaxonRepository {
     return query.watch().map((rows) => [for (final row in rows) row.readTable(_db.taxa)]);
   }
 
+  /// The cached ancestors of each of [ids] at [ranks], highest rank first,
+  /// keyed by the ID they belong to. An ID with none cached is left out.
+  Stream<Map<String, List<TaxonRow>>> watchLineages(Iterable<String> ids, Set<String> ranks) {
+    final a = _db.taxonAncestors;
+    final t = _db.taxa;
+    final query = _db.select(a).join([innerJoin(t, t.id.equalsExp(a.ancestorId))])
+      ..where(a.descendantId.isIn(ids) & a.depth.isBiggerThanValue(0) & t.rank.isIn(ranks))
+      ..orderBy([OrderingTerm.desc(t.rankLevel)]);
+    return query.watch().map((rows) {
+      final lineages = <String, List<TaxonRow>>{};
+      for (final row in rows) {
+        (lineages[row.readTable(a).descendantId] ??= []).add(row.readTable(t));
+      }
+      return lineages;
+    });
+  }
+
   /// Cached active children of [id].
   Stream<List<TaxonRow>> watchChildren(String id) => _children(id).watch();
 
