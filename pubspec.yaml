@@ -43,6 +43,8 @@ flutter:
 
   assets:
     - assets/fonts/OFL-FiraSans.txt
+    - path: assets/illustrations/riverbank.webp
+      platforms: [android]
 
   # Bundled rather than fetched at runtime: works offline and keeps requests private.
   # Google Fonts' static instances, cut to Latin, Greek and Cyrillic without hinting

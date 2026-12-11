@@ -10,7 +10,11 @@ Lifer gives space to species names, photographs and the relationships in the tre
 
 Fira Sans remains the main face, with medium-weight headings and italic scientific names. Fine continuous branches join small nodes. A pale, unbordered wash marks new branches. Controls and photographs have softer corners. Rows sit directly on the page, separated by space and occasional rules.
 
-On Home, the latest sighting takes the full column. The list summary includes a sentence about the next milestone and a row of named groups with counts. Earlier sightings show their dates and places. An entry without a photograph uses a small group glyph beside its name on Home and sighting detail.
+On Home, the latest sighting takes the full column. The list summary includes a sentence about the next milestone and a row of named groups with counts. Earlier sightings show their dates and places. On Android the species photo leads Home and a bundled riverbank illustration fills its place when unavailable. The first visit pairs the same illustration with the logging prompt and four ways into the tree.
+
+### Android Home references
+
+The [JetNews home screen](https://github.com/android/compose-samples/blob/main/JetNews/app/src/main/java/com/example/jetnews/ui/home/HomeScreens.kt) places one featured item before shorter entries. Lifer uses that order for the latest sighting and earlier records. [BirdEcho](https://github.com/arunrajiah/birdecho) pairs species images with common and scientific names. [My eBird](https://support.ebird.org/en/support/solutions/articles/48000794682-my-ebird) connects totals to the underlying records. The [Seek user guide](https://static.inaturalist.org/wiki_page_attachments/SeekUserGuide2020.pdf#page=18) shows how browsing by group can help someone get started. Lifer’s shortcuts open the existing tree without requesting a location.
 
 ## Principles
 

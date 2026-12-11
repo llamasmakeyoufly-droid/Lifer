@@ -61,9 +61,11 @@ All sizes follow the system text scale. Only genus and lower ranks are italicise
 
 ### Home
 
-The wordmark, search and date share the page background. Before the first entry, a small tree connects a bird, a mushroom and a plant above the invitation to start logging.
+On Android, a swift sits beside the wordmark. The date shares the header with search and wraps underneath on small screens. On a first visit, the riverbank illustration introduces a prompt to log a sighting. Four named shortcuts open Birds, Plants, Fungi and Insects in the tree. They show no invented totals.
 
-The latest sighting leads with its list number when it is a lifer. An available photo appears at 16:9 with its full credit below. Without a photo, a 48 dp group glyph sits beside the names. The story and tappable taxonomy route follow.
+After the first entry, a 16:9 image opens the latest sighting. A cached or newly loaded species photo carries its full credit. Until it loads, if it fails, or when there is no photo, the illustration fills the same space without a photo credit. The names, observation and tappable route sit below it. For lists with more than one group, a thin strip shows each group’s share of the species total in the same order as the named links.
+
+The iOS layout retains the small tree on first visit and the 48 dp group glyph for an entry with no photograph. The Android illustration is excluded from other platform builds.
 
 A hairline separates the life-list summary. The species count, new species this year and identification link share one line when space allows. The next milestone follows in a sentence. A horizontally scrollable row of links opens the corresponding groups in the tree. Each link shows a glyph, name and count at the chosen text size.
 
@@ -91,6 +93,18 @@ The spacing scale is 4, 8, 12, 16, 20, 24 and 40 dp. Screen margins are 16 dp. C
 ### Photographs
 
 Crop without stretching, preserve the source credit and licence, and allow credits to wrap. Photo links and credit links keep their separate purposes. Empty slots elsewhere in the app use the second neutral and a group glyph. Photos never block offline logging.
+
+### Android Home artwork and test photograph
+
+- [Riverbank](assets/illustrations/riverbank.webp) is an original illustration generated with OpenAI image generation for this screen, encoded as WebP. It is decorative and carries no information about the species or place.
+- The [Blackbird test image](test/fixtures/inat/356885346.jpg) is [Melro-preto, macho, Common Blackbird, male](https://www.flickr.com/photos/181980422@N05/52790386033/) © Luiz Lapa, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [iNaturalist image](https://inaturalist-open-data.s3.amazonaws.com/photos/356885346/medium.jpg) matches the recorded taxon response. The test uses the medium JPEG and the screen crops it to 16:9. It is excluded from the app bundle.
+
+<details>
+<summary>Riverbank art direction and generation prompt</summary>
+
+An original panoramic landscape illustration for the Android home screen of a British naturalist’s species journal. Make only the artwork, edge-to-edge, wide horizontal 16:9. A tranquil English river on a fresh May morning. A sinuous ribbon of pale blue-green reflected sky leads from the open near foreground, meanders through lush reed beds and recedes towards an off-centre bend. Airy alder trees with delicately cut foliage on one bank and low fields in soft blue haze beyond. Near foreground at left has very distinctive, sharply observed botanical silhouettes of grasses, cow parsley umbels and a few dusty mauve flower heads. Three small, elegant dark swifts catch the air with differently angled sickle wings well inside the clear sky near the central third. A pale butter-yellow sun in the sky with fine horizontal cloud streaks. A British mid-century limited-colour linocut landscape print for a handsome nature book, exquisite hand-carved marks, varied expressive strokes in foliage, tiny flecks of unprinted paper, subtle ink grain and intentional negative space in the water and sky. Beautifully composed asymmetry, distinct near, middle and distant planes. Deep blue-green pine ink, glaucous sage, warm chartreuse, duck-egg blue, soft straw, a few tiny mauve accents. Luminous yet restrained, mature and graphic, legible even on a phone. Keep the centre open with a glowing river. Entire scene full bleed without a border. No lettering, no UI, no type, no logos, no people or buildings, no large animals, no mountains, no tropical foliage, no digital gradients, no 3D, no cartoon and no mockup.
+
+</details>
 
 ## Accessibility and motion
 

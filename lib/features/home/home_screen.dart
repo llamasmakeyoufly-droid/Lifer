@@ -21,6 +21,7 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/milestones.dart';
 import 'package:lifer/domain/taxonomy.dart';
+import 'package:lifer/features/home/android_home.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/sighting/sighting_story.dart';
 import 'package:lifer/features/taxonomy_updates/taxonomy_updates_providers.dart';
@@ -42,12 +43,18 @@ class HomeScreen extends ConsumerWidget {
     final reviews = ref.watch(openReviewCountProvider).value ?? 0;
     final unidentified = ref.watch(unidentifiedSightingsProvider).value?.length ?? 0;
     final groups = _groups(summary);
+    final android = Theme.of(context).platform == TargetPlatform.android;
     return Scaffold(
       body: CoverPage(
-        band: _HomeBand(now: now),
+        band: android ? AndroidHomeHeader(now: now) : _HomeBand(now: now),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, Insets.xl),
+            padding: EdgeInsets.fromLTRB(
+              Insets.screen,
+              android ? Insets.xxs : Insets.md,
+              Insets.screen,
+              Insets.xl,
+            ),
             sliver: SliverList.list(
               children: [
                 if (reviews > 0) ...[
@@ -60,21 +67,22 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: Insets.md),
                 ],
-                if (latest.isEmpty)
-                  const _StartList()
-                else ...[
+                if (latest.isEmpty) ...[
+                  if (android) const AndroidWelcome() else const _StartList(),
+                ] else ...[
                   _LatestSighting(
                     item: latest.first,
                     ordinal: ordinals[latest.first.sighting.id],
                     now: now,
                   ),
-                  const SizedBox(height: Insets.xl),
+                  SizedBox(height: android ? Insets.md : Insets.xl),
                   const Divider(),
-                  const SizedBox(height: Insets.md),
+                  SizedBox(height: android ? Insets.xxs : Insets.md),
                   _ListSummary(summary: summary, year: now.year, unidentified: unidentified),
+                  if (android && groups.length > 1) GroupBreakdown(groups: groups),
                   if (groups.isNotEmpty) _GroupLinks(groups: groups),
                   if (latest.length > 1) ...[
-                    const SizedBox(height: Insets.xl),
+                    SizedBox(height: android ? Insets.md : Insets.xl),
                     const SectionHeader('Earlier sightings'),
                     const SizedBox(height: Insets.xs),
                     for (final item in latest.skip(1))
@@ -195,8 +203,8 @@ class _HomeBand extends StatelessWidget {
   }
 }
 
-/// The latest entry uses its photo when one is available. Without a photo,
-/// a small group glyph accompanies the name instead of an empty hero block.
+/// A credited species photo takes priority. Android can also show a local
+/// landscape when a photo is missing or the network is unavailable.
 class _LatestSighting extends ConsumerWidget {
   const new({required this.item, required this.ordinal, required this.now});
 
@@ -215,6 +223,7 @@ class _LatestSighting extends ConsumerWidget {
     final lifer = ordinal == 1;
     final number = lifer && taxon != null ? ref.watch(listPlaceProvider(taxon.id))?.number : null;
     final photo = item.photo;
+    final android = Theme.of(context).platform == TargetPlatform.android;
     void open() => unawaited(context.push(Routes.sighting(sighting.id)));
 
     final name = taxon == null
@@ -230,35 +239,49 @@ class _LatestSighting extends ConsumerWidget {
         : TaxonNameText(
             taxon: taxon,
             showRank: !taxon.isSpeciesOrBelow,
-            primaryStyle: text.headlineMedium,
+            primaryStyle: android ? text.headlineLarge : text.headlineMedium,
             maxLines: 2,
           );
 
+    final label = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Insets.sm,
+      runSpacing: Insets.xs,
+      children: [
+        Text(
+          'Latest sighting',
+          style: text.labelMedium?.copyWith(color: android ? colors.link : colors.muted),
+        ),
+        if (lifer) LiferLabel(number: number),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Insets.sm,
-          runSpacing: Insets.xs,
-          children: [
-            Text('Latest sighting', style: text.labelMedium?.copyWith(color: colors.muted)),
-            if (lifer) LiferLabel(number: number),
-          ],
-        ),
-        const SizedBox(height: Insets.md),
-        if (photo != null) ...[
-          PressableSurface(
-            radius: Radii.box,
-            label: 'Photo of ${taxon?.displayName ?? sighting.recordedName}',
+        if (android) ...[
+          AndroidSightingMedia(
+            photo: photo,
+            name: taxon?.displayName ?? sighting.recordedName,
             onTap: open,
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: LargePhoto(photo: photo, group: group),
-            ),
           ),
-          PhotoCredit(photo: photo, linked: false),
+          label,
+          const SizedBox(height: Insets.xxs),
+        ] else ...[
+          label,
+          const SizedBox(height: Insets.md),
+          if (photo != null) ...[
+            PressableSurface(
+              radius: Radii.box,
+              label: 'Photo of ${taxon?.displayName ?? sighting.recordedName}',
+              onTap: open,
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: LargePhoto(photo: photo, group: group),
+              ),
+            ),
+            PhotoCredit(photo: photo, linked: false),
+          ],
         ],
         PressableSurface(
           radius: Radii.box,
@@ -270,13 +293,18 @@ class _LatestSighting extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: name),
-                  if (photo == null) ...[
+                  if (android)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Insets.md),
+                      child: Icon(Icons.chevron_right, color: colors.muted),
+                    )
+                  else if (photo == null) ...[
                     const SizedBox(width: Insets.md),
                     ExcludeSemantics(child: GroupIcon(group, size: 48)),
                   ],
                 ],
               ),
-              const SizedBox(height: Insets.sm),
+              SizedBox(height: android ? Insets.xs : Insets.sm),
               Text(
                 sightingStory(sighting, group: group, now: now),
                 style: text.bodyLarge?.copyWith(color: colors.ink2),
@@ -290,7 +318,7 @@ class _LatestSighting extends ConsumerWidget {
           ),
         ),
         if (taxon != null) ...[
-          const SizedBox(height: Insets.lg),
+          SizedBox(height: android ? Insets.sm : Insets.lg),
           TaxonRoute(taxon: taxon, sightingId: sighting.id),
         ],
       ],

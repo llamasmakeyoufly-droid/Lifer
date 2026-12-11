@@ -1,16 +1,22 @@
 @Tags(['golden'])
 library;
 
-import 'dart:ui' show Brightness;
+import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/app.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/data/repositories/taxon_repository.dart';
+import 'package:lifer/features/home/android_home.dart';
 
 import '../helpers/app.dart';
+import '../helpers/fakes.dart';
 import '../helpers/fonts.dart';
 import '../helpers/tree.dart';
 import '../helpers/wrens.dart';
@@ -40,10 +46,61 @@ Future<void> _seed(LiferDatabase db) async {
   await sightings.add(sightingOf(null, at: DateTime(2026, 2, 1, 6), place: 'Marsh'));
 }
 
+// Image decoding runs outside the widget tester’s fake clock. Wait for
+// the bundled artwork before comparing a first launch with its baseline.
+Future<void> _waitForArtwork(TestApp app) async {
+  final tester = app.tester;
+  final context = tester.element(find.byType(Riverbank));
+  await tester.runAsync(() => precacheImage(const AssetImage(Riverbank.asset), context));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     await loadFonts();
+  });
+
+  testWidgets('Android Home with a cached species photograph', (tester) async {
+    // Use only the licensed fixture documented in DESIGN.md. No live image
+    // request is needed to exercise the production cache and credit layout.
+    const provider = CachedNetworkImageProvider(
+      'https://inaturalist-open-data.s3.amazonaws.com/photos/356885346/large.jpg',
+    );
+    final frame = await tester.runAsync(() async {
+      final bytes = await File('test/fixtures/inat/356885346.jpg').readAsBytes();
+      final codec = await ui.instantiateImageCodec(bytes);
+      try {
+        return await codec.getNextFrame();
+      } finally {
+        codec.dispose();
+      }
+    });
+    imageCache.putIfAbsent(
+      provider,
+      () => OneFrameImageStreamCompleter(Future.syncValue(ImageInfo(image: frame!.image))),
+    );
+    addTearDown(() => imageCache.evict(provider));
+
+    final app = await TestApp.start(
+      tester,
+      pixelRatio: 2,
+      enableCachedPhotos: true,
+      seed: (db) async {
+        final clients = fixtureClients();
+        await TaxonRepository(
+          db,
+          clients.inat,
+          clients.gbif,
+        ).refreshDetails('inat:${blackbird.$1}', names: ukNames);
+        await seedSightings(db)
+            .add(sightingOf(blackbird, at: DateTime(2026, 12, 9, 9), place: 'Garden'));
+      },
+    );
+    expect(find.textContaining('Luiz Lapa, CC BY'), findsOneWidget);
+    expect(find.byType(Riverbank), findsNothing);
+    await expectLater(find.byType(LiferApp), matchesGoldenFile('screens/home_photo.png'));
+    await app.shutdown();
   });
 
   final screens = <String, (String, Future<void> Function(LiferDatabase)?)>{
@@ -64,6 +121,8 @@ void main() {
 
   // What to do on a screen before taking its picture.
   final steps = <String, Future<void> Function(TestApp app)>{
+    'home': _waitForArtwork,
+    'home_empty': _waitForArtwork,
     'find_species': (app) => app.type('blackbird'),
     'tree_all': (app) => app.tap(find.text('All life')),
   };
