@@ -1,7 +1,8 @@
 @Tags(['golden'])
 library;
 
-import 'package:flutter/services.dart';
+import 'dart:ui' show Brightness;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/app.dart';
@@ -10,40 +11,9 @@ import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 
 import '../helpers/app.dart';
+import '../helpers/fonts.dart';
 import '../helpers/tree.dart';
 import '../helpers/wrens.dart';
-
-/// Loads the app's real fonts, so screenshots show text rather than boxes.
-Future<void> loadFonts() async {
-  final families = {
-    'FiraSans': [
-      'FiraSans-Regular',
-      'FiraSans-Italic',
-      'FiraSans-Medium',
-      'FiraSans-SemiBold',
-      'FiraSans-SemiBoldItalic',
-      'FiraSans-Bold',
-      'FiraSans-BoldItalic',
-      'FiraSans-ExtraBold',
-    ],
-    'FiraSansCondensed': [
-      'FiraSansCondensed-Regular',
-      'FiraSansCondensed-Italic',
-      'FiraSansCondensed-Medium',
-      'FiraSansCondensed-SemiBold',
-    ],
-  };
-  for (final MapEntry(key: family, value: files) in families.entries) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      loader.addFont(rootBundle.load('assets/fonts/$file.ttf'));
-    }
-    await loader.load();
-  }
-  await (FontLoader(
-    'MaterialIcons',
-  )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
-}
 
 Future<void> _seed(LiferDatabase db) async {
   await seedTaxa(db, {

@@ -1,3 +1,7 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/routes.dart';
@@ -125,4 +129,46 @@ void main() {
       expect(find.text('wren sp.'), findsOneWidget);
     },
   );
+
+  testApp(
+    "the link's touch target reaches into the space beneath its line",
+    seed: (db) => SightingRepository(db).add(sightingOf(null)),
+    (app) async {
+      await app.scrollTo(find.text('Your life list'));
+      final (:paragraph, :run) = _identifyRun(app);
+      await app.tester.tapAt(paragraph.localToGlobal(run.bottomCenter + const Offset(0, 20)));
+      await app.tester.pumpAndSettle();
+      expect(find.text('Life list'), findsOneWidget);
+    },
+  );
+
+  testApp(
+    "the link's touch target stops at a touch height",
+    seed: (db) => SightingRepository(db).add(sightingOf(null)),
+    (app) async {
+      await app.scrollTo(find.text('Your life list'));
+      final (:paragraph, :run) = _identifyRun(app);
+      await app.tester.tapAt(paragraph.localToGlobal(run.topCenter + const Offset(0, 52)));
+      await app.tester.pumpAndSettle();
+      expect(find.text('Life list'), findsNothing);
+      expect(find.text('Your life list'), findsOneWidget);
+    },
+  );
+}
+
+({RenderParagraph paragraph, Rect run}) _identifyRun(TestApp app) {
+  const suffix = '1\u00A0to\u00A0identify';
+  final finder = find.byWidgetPredicate(
+    (widget) =>
+        widget is RichText &&
+        widget.text.toPlainText(includeSemanticsLabels: false).endsWith(suffix),
+  );
+  final paragraph = app.tester.renderObject<RenderParagraph>(finder);
+  final plain = paragraph.text.toPlainText(includeSemanticsLabels: false);
+  final start = plain.length - suffix.length;
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: plain.length),
+    boxHeightStyle: ui.BoxHeightStyle.max,
+  );
+  return (paragraph: paragraph, run: boxes.last.toRect());
 }

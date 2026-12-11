@@ -446,10 +446,15 @@ class _AlongLayout {
     required this.bottomHeight,
   });
 
+  /// The most lines a waypoint name may wrap to along the path before
+  /// the route turns to run down the page instead.
+  static const int _lines = 3;
+
   /// Lays the names out along a route [width] wide: alternately below and
   /// above the path, each centred on its waymark (the first and last flush
-  /// with the ends), wrapped onto a second line when long, and nudged apart
-  /// where neighbours on one side meet. Null if they still collide.
+  /// with the ends), wrapped across up to [_lines] lines when long, and
+  /// nudged apart where neighbours on one side meet. Null if a name would
+  /// need more lines or they still collide.
   static _AlongLayout? fit(
     BuildContext context,
     List<Waypoint> waypoints,
@@ -477,13 +482,14 @@ class _AlongLayout {
         text: TextSpan(text: waypoint.label, style: style),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
-        maxLines: 2,
-        ellipsis: '…',
+        maxLines: _lines,
         textWidthBasis: TextWidthBasis.longestLine,
       )..layout(maxWidth: wrap);
+      final cut = painter.didExceedMaxLines;
       final w = painter.width.ceilToDouble() + 1;
       final h = painter.height.ceilToDouble();
       painter.dispose();
+      if (cut) return null;
       // Counting back from the species, whose name goes above the path.
       final above = (n - 1 - i).isEven;
       final x = rtl ? width - xs[i] : xs[i];
@@ -506,8 +512,6 @@ class _AlongLayout {
           text: Text(
             waypoint.label,
             style: style,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             textAlign: align,
             textWidthBasis: TextWidthBasis.longestLine,
           ),
@@ -792,7 +796,8 @@ class _RenderFootpathRow extends RenderProxyBox {
 /// five divisions, alternately ink and blank, the figures beneath them, and
 /// an orange marker at your total.
 ///
-/// Decorative: say the numbers in text beside it.
+/// Decorative: say the numbers in text beside it. It takes no taps, so a
+/// touch target above it may reach into its margin.
 class ScaleBar extends StatelessWidget {
   const new({required this.from, required this.to, required this.value, super.key});
 
@@ -810,19 +815,21 @@ class ScaleBar extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final figure = context.textStyles.mapFigure;
     final line = scaler.scale(figure.fontSize! * figure.height!);
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: line * 2 + 9 + 10 + 4,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _ScalePainter(
-            from: from,
-            to: math.max(to, from + 1),
-            value: value,
-            colors: context.colors,
-            figure: figure,
-            scaler: scaler,
-            line: line,
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: line * 2 + 9 + 10 + 4,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _ScalePainter(
+              from: from,
+              to: math.max(to, from + 1),
+              value: value,
+              colors: context.colors,
+              figure: figure,
+              scaler: scaler,
+              line: line,
+            ),
           ),
         ),
       ),

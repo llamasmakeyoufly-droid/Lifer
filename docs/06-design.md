@@ -44,7 +44,7 @@ avoid-ai-design's checker still runs after every file Claude Code edits in this 
 ## Navigation
 
 - **Tabs:** Home, Tree and Profile, in a Material 3 navigation bar. On a screen 600 dp or wider (a tablet, or a phone on its side) the same tabs stand in a navigation rail at the side instead. Nearby joins them with the local packs of milestone 2.
-- **Log sighting:** one extended button, bottom right, on Home and Tree. From 600 dp it moves to the head of the navigation rail, as a flat button that stays on every tab.
+- **Log sighting:** one extended button, bottom right, on Home and Tree. From 600 dp it moves to the head of the navigation rail, as a flat button that stays on every tab. Known issue: on a phone where Home's scale bar comes to rest at the button's height (an iPhone 15 or 16, with its status bar and home indicator), the button covers the bar's right half until the page is scrolled.
 - **Pushed screens:** species page, tree levels, the full life list, sighting detail and edit, taxonomy updates, settings pages.
 - **Modal flow:** log a sighting = find the species → log the details.
 - **Wide screens:** every screen keeps its content to one centred column 600 dp wide. Cover bands and photos still run to the edges.
@@ -151,9 +151,9 @@ Things arriving ease out with Material's standard curve, `Cubic(0.2, 0, 0, 1)`. 
 ## Accessibility checklist
 
 - AA contrast for all text (ratios above), in light and dark mode.
-- Text scales with the system setting: rows grow to fit, the route breaks long names over two lines or stacks its stops down the page, and a name too long for its line ends in an ellipsis instead of overlapping. A tab's label grows until its line fills the tab (150%); past that, the callout on a held tab shows it at full size, as a tab bar's large-content viewer does. Screens are checked at 130% and 200%.
+- Text scales with the system setting: rows grow to fit, and the route sets every name in full (wrapping across up to three lines along the path, otherwise stacking its stops down the page). A tab's label grows until its line fills the tab (150%); past that, the callout on a held tab shows it at full size, as a tab bar's large-content viewer does. Screens are checked at 130% and 200%, and with phone safe-area bars (iPhone status bar and home indicator; Android status bar, camera cutout and gesture bar).
 - Screen readers read each row as one item, in the order it is drawn. A route's waymark reads as its rank, name and whether it is new ground ("Species Song Thrush, new ground"). A row of your tree reads as its name, rank and count ("Thrushes, family Turdidae, 2 species of yours"). A tab reads "Birds, 2 species", and opens its group. Thumbnails are silent, because their row carries the name.
-- Touch targets are 48 dp or larger, the route's waymarks included, and every icon-only button has a label. The one exception is a link set inside a sentence, such as "1 to identify" (WCAG 2.5.8's inline exception); a screen reader reads it in full, "1 sighting to identify".
+- Touch targets are 48 dp or larger, the route's waymarks included, and every icon-only button has a label. An inline link at the end of a count line such as "1 to identify" keeps its line height while its touch target extends below the line for a full 48 dp from line top into non-tappable space (`ScaleBar`); a screen reader reads it in full, "1 sighting to identify".
 - Every screen is checked in CI against Flutter's tap-target, label and text-contrast guidelines.
 - Reduced motion is respected, and dark mode is supported.
 

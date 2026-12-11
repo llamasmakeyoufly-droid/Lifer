@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -383,6 +385,12 @@ class _ListSummaryState extends State<_ListSummary> {
         "You've reached ${Format.count(total)} species. Next, ${Format.count(next)}.",
       _ => '${Format.count(next - total)} more to reach ${Format.count(next)} species.',
     };
+    final count = total == 1 ? '1 species' : '${Format.count(total)} species';
+    final year = summary.thisYear > 0
+        ? ' · ${Format.count(summary.thisYear)} new in ${widget.year}'
+        : '';
+    final lead = '$count$year · ';
+    final identify = '${Format.count(unidentified)}\u00A0to\u00A0identify';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -392,31 +400,36 @@ class _ListSummaryState extends State<_ListSummary> {
           onAction: () => unawaited(context.push(Routes.list())),
         ),
         // The sightings still to name end the count's line as a link set in
-        // the text, so they take no row of their own.
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: total == 1 ? '1 species' : '${Format.count(total)} species',
-                style: text.titleMedium,
-              ),
-              if (summary.thisYear > 0)
-                TextSpan(text: ' · ${Format.count(summary.thisYear)} new in ${widget.year}'),
-              if (unidentified > 0) ...[
-                const TextSpan(text: ' · '),
-                TextSpan(
-                  // Kept together when the line wraps.
-                  text: '${Format.count(unidentified)}\u00A0to\u00A0identify',
-                  semanticsLabel: unidentified == 1
-                      ? '1 sighting to identify'
-                      : '${Format.count(unidentified)} sightings to identify',
-                  style: text.labelLarge?.copyWith(color: colors.link, fontWeight: FontWeight.w600),
-                  recognizer: _identify,
-                ),
+        // the text, so they take no row of their own; its touch target reaches
+        // into the space beneath to keep the full touch height.
+        _ReachBelow(
+          link: unidentified > 0
+              ? TextRange(start: lead.length, end: lead.length + identify.length)
+              : null,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: count, style: text.titleMedium),
+                if (year.isNotEmpty) TextSpan(text: year),
+                if (unidentified > 0) ...[
+                  const TextSpan(text: ' · '),
+                  TextSpan(
+                    // Kept together when the line wraps.
+                    text: identify,
+                    semanticsLabel: unidentified == 1
+                        ? '1 sighting to identify'
+                        : '${Format.count(unidentified)} sightings to identify',
+                    style: text.labelLarge?.copyWith(
+                      color: colors.link,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    recognizer: _identify,
+                  ),
+                ],
               ],
-            ],
+            ),
+            style: text.bodyLarge?.copyWith(color: colors.ink2),
           ),
-          style: text.bodyLarge?.copyWith(color: colors.ink2),
         ),
         const SizedBox(height: Insets.sm),
         ScaleBar(from: previous, to: next, value: total),
@@ -574,5 +587,68 @@ class _Notice extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Extends the touch target of an inline link [link] on the last line of its
+/// [child] into the empty space beneath it, up to [Insets.touch] from the
+/// line's top.
+class _ReachBelow extends SingleChildRenderObjectWidget {
+  const new({required this.link, required super.child});
+
+  final TextRange? link;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderReachBelow(link);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderReachBelow renderObject) {
+    renderObject.link = link;
+  }
+}
+
+class _RenderReachBelow extends RenderProxyBox {
+  new(this._link);
+
+  TextRange? _link;
+
+  TextRange? get link => _link;
+  set link(TextRange? value) {
+    if (_link == value) return;
+    _link = value;
+  }
+
+  static RenderParagraph? _paragraph(RenderObject? node) {
+    if (node is RenderParagraph) return node;
+    RenderParagraph? found;
+    node?.visitChildren((child) {
+      found ??= _paragraph(child);
+    });
+    return found;
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (size.contains(position)) return super.hitTest(result, position: position);
+    final link = _link;
+    if (link == null || position.dy < size.height || position.dx < 0 || position.dx > size.width) {
+      return false;
+    }
+    final paragraph = _paragraph(child);
+    if (paragraph == null) return false;
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: link.start, extentOffset: link.end),
+      boxHeightStyle: ui.BoxHeightStyle.max,
+    );
+    for (final box in boxes) {
+      final rect = box.toRect();
+      if (rect.bottom >= size.height - 1 &&
+          position.dx >= rect.left &&
+          position.dx <= rect.right &&
+          position.dy <= rect.top + Insets.touch) {
+        return super.hitTest(result, position: Offset(position.dx, rect.center.dy));
+      }
+    }
+    return false;
   }
 }
