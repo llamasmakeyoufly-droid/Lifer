@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/widgets/map.dart';
+import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 
@@ -59,11 +61,37 @@ void main() {
       // The first blackbird's tag; the second blackbird was not new, and
       // the thrush's own label gives its number.
       expect(find.widgetWithText(Tag, 'Lifer'), findsOneWidget);
+      await app.tap(find.text('Eurasian Blackbird').first);
+      expect(find.textContaining('Your 2nd sighting of this species.'), findsOneWidget);
     },
   );
 
   testApp(
-    'the groups on your list stand as tabs that open the tree',
+    'the latest photo opens the sighting and keeps its credit on both screens',
+    // Visiting the species loads its recorded photograph metadata.
+    location: Routes.taxon('inat:${blackbird.$1}'),
+    seed: (db) async {
+      await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird'});
+      await SightingRepository(db).add(sightingOf(blackbird, place: 'Garden'));
+    },
+    (app) async {
+      await app.go(Routes.home);
+      final photo = find.byType(LargePhoto);
+      final size = app.tester.getSize(photo);
+      expect(size.aspectRatio, closeTo(16 / 9, 0.01));
+      final credit = find.byType(PhotoCredit);
+      expect(app.tester.widget<PhotoCredit>(credit).linked, isFalse);
+      expect(find.textContaining('CC BY'), findsOneWidget);
+      await app.tester.tap(photo);
+      await app.tester.pumpAndSettle();
+      expect(find.byTooltip('Edit sighting'), findsOneWidget);
+      expect(app.tester.widget<PhotoCredit>(credit).linked, isTrue);
+      expect(find.textContaining('CC BY'), findsOneWidget);
+    },
+  );
+
+  testApp(
+    'the group links open the matching branch of the tree',
     seed: (db) async {
       await seedTaxa(db, {blackbirdLineage: 'Eurasian Blackbird', waterMintLineage: 'Water Mint'});
       final sightings = SightingRepository(db);
@@ -72,11 +100,12 @@ void main() {
     },
     (app) async {
       final semantics = app.tester.ensureSemantics();
+      await app.scrollTo(find.text('Your life list'));
       expect(find.bySemanticsLabel('Birds, 1 species'), findsOneWidget);
       expect(find.bySemanticsLabel('Plants, 1 species'), findsOneWidget);
 
-      // The rail takes the touch itself, and opens the tab under it.
-      await app.tester.tap(find.bySemanticsLabel('Birds, 1 species'), warnIfMissed: false);
+      // Each group is a full-height, labelled link to its branch.
+      await app.tester.tap(find.bySemanticsLabel('Birds, 1 species'));
       await app.tester.pumpAndSettle();
       expect(
         app.router.routerDelegate.currentConfiguration.uri.toString(),
@@ -101,6 +130,58 @@ void main() {
     },
   );
 
+  for (final size in [
+    const Size(320, 700),
+    const Size(393, 852),
+    const Size(844, 393),
+    const Size(640, 320),
+  ]) {
+    testApp(
+      'Home and its group shortcuts work at 200% text in $size',
+      seed: (db) async {
+        await seedTaxa(db, {
+          blackbirdLineage: 'Eurasian Blackbird',
+          waterMintLineage: 'Water Mint',
+        });
+        final sightings = SightingRepository(db);
+        await sightings.add(sightingOf(blackbird, at: DateTime(2026, 6)));
+        await sightings.add(sightingOf(waterMint, at: DateTime(2026, 7)));
+      },
+      (app) async {
+        final tester = app.tester;
+        final ratio = tester.view.devicePixelRatio;
+        tester.view.physicalSize = size * ratio;
+        tester.view.padding = size.width > size.height
+            ? FakeViewPadding(left: 44 * ratio, right: 44 * ratio, bottom: 21 * ratio)
+            : FakeViewPadding(top: 59 * ratio, bottom: 34 * ratio);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+
+        final search = tester.getRect(find.byTooltip('Search species'));
+        expect(search.top, greaterThanOrEqualTo(tester.view.padding.top / ratio));
+        expect(search.right, lessThanOrEqualTo(size.width - tester.view.padding.right / ratio));
+        final log = tester.getRect(find.byTooltip('Log sighting'));
+        expect(log.bottom, lessThanOrEqualTo(size.height - tester.view.padding.bottom / ratio));
+
+        // In landscape the navigation rail also scrolls vertically.
+        final page = find.descendant(of: find.byType(CoverPage), matching: find.byType(Scrollable));
+        final birds = find.text('Birds');
+        await tester.scrollUntilVisible(birds, 200, scrollable: page.first);
+        await tester.pumpAndSettle();
+        await tester.tap(birds);
+        await tester.pumpAndSettle();
+        expect(
+          app.router.routerDelegate.currentConfiguration.uri.toString(),
+          Routes.treeAt('inat:${aves.$1}'),
+        );
+        await tester.tap(find.byTooltip('Log sighting'));
+        await tester.pumpAndSettle();
+        expect(find.text('What did you see?'), findsOneWidget);
+      },
+    );
+  }
+
   testApp(
     'opens the latest sighting, and the whole list',
     seed: (db) async {
@@ -108,7 +189,7 @@ void main() {
       await SightingRepository(db).add(sightingOf(blackbird, place: 'Garden'));
     },
     (app) async {
-      await app.tap(find.text('Eurasian Blackbird'));
+      await app.tap(find.widgetWithText(TaxonNameText, 'Eurasian Blackbird'));
       expect(find.textContaining('Logged on'), findsOneWidget);
       app.router.pop();
       await app.tester.pumpAndSettle();

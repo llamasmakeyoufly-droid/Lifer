@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
-import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/map.dart';
@@ -120,10 +119,7 @@ class _GroupScreen extends ConsumerWidget {
 
     void retry() => ref.invalidate(refreshTreeLevelProvider(id));
 
-    // A group's page takes its tab's colour; Life, and the branches that
-    // hold more than one group, keep the cover's.
-    final group = node == null || _mixed.contains(id) ? null : node.group;
-    final ink = group == null ? colors.onCover : colors.onGroupCover(group);
+    final ink = colors.ink2;
     final total = node?.speciesTotal;
     final count = seen[id] ?? 0;
     final band = isRoot
@@ -131,8 +127,6 @@ class _GroupScreen extends ConsumerWidget {
         : TitleBand(
             back: true,
             title: node == null ? 'Group' : _title(node, scientificFirst),
-            color: group == null ? null : colors.groupCover(group),
-            foreground: ink,
             actions: [
               if (node != null)
                 HeaderIconButton(
@@ -156,7 +150,6 @@ class _GroupScreen extends ConsumerWidget {
     return Scaffold(
       body: CoverPage(
         band: band,
-        color: group == null ? null : colors.groupCover(group),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, 0),
@@ -198,12 +191,7 @@ class _GroupScreen extends ConsumerWidget {
           if (shown.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Insets.screen,
-                  0,
-                  Insets.screen,
-                  LogSightingButton.clearanceOf(context),
-                ),
+                padding: const EdgeInsets.fromLTRB(Insets.screen, 0, Insets.screen, Insets.xl),
                 child: switch ((refresh, members.isEmpty)) {
                   (AsyncLoading(), true) => const Padding(
                     padding: EdgeInsets.all(Insets.xl),
@@ -229,7 +217,7 @@ class _GroupScreen extends ConsumerWidget {
             )
           else
             SliverPadding(
-              padding: EdgeInsets.only(bottom: LogSightingButton.clearanceOf(context)),
+              padding: const EdgeInsets.only(bottom: Insets.xl),
               // Ruled rows, with a rule above the first and below the last.
               sliver: SliverList.separated(
                 itemCount: shown.length + 2,
@@ -244,18 +232,6 @@ class _GroupScreen extends ConsumerWidget {
       ),
     );
   }
-
-  /// Life, the animals, and the animal branches that hold more than one
-  /// group: chordates, vertebrates, arthropods, hexapods and chelicerates.
-  static const Set<String> _mixed = {
-    TaxonIds.life,
-    'inat:1',
-    'inat:2',
-    'inat:355675',
-    'inat:47120',
-    'inat:372739',
-    'inat:245097',
-  };
 
   static String _title(TaxonRow node, bool scientificFirst) =>
       scientificFirst ? node.scientificName : node.displayName;
@@ -434,34 +410,26 @@ class _MemberTile extends ConsumerWidget {
             TaxonThumb(photo: photo, group: member.group, size: 48),
             const SizedBox(width: Insets.sm),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Keep long names and large counts readable by moving
+              // the count to its own line when they cannot share one.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: Insets.xs,
+                runSpacing: Insets.xxs,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TaxonNameText(
-                          taxon: member,
-                          maxLines: 2,
-                          trailing: isSpecies && seen > 0 ? const SeenMark() : null,
-                        ),
-                      ),
-                      if (!isSpecies) ...[
-                        const SizedBox(width: Insets.xs),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            count,
-                            style: text.labelMedium?.copyWith(
-                              color: seen > 0 ? colors.ink : colors.muted,
-                              fontWeight: seen > 0 ? FontWeight.w600 : null,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  TaxonNameText(
+                    taxon: member,
+                    maxLines: 2,
+                    trailing: isSpecies && seen > 0 ? const SeenMark() : null,
                   ),
+                  if (!isSpecies)
+                    Text(
+                      count,
+                      style: text.labelMedium?.copyWith(
+                        color: seen > 0 ? colors.ink : colors.muted,
+                        fontWeight: seen > 0 ? FontWeight.w600 : null,
+                      ),
+                    ),
                 ],
               ),
             ),

@@ -37,12 +37,11 @@ abstract final class Insets {
   static const railFrom = 600.0;
 }
 
-/// Corners: one small radius for everything that sits on the sheet (photos,
-/// fields, buttons, chips, labels), twice that for sheets and dialogs that
-/// rise over it. Round things are circles.
+/// Soft corners for controls and photographs, with a little more room on
+/// sheets and dialogs. Records themselves sit directly on the page.
 abstract final class Radii {
-  static const box = 4.0;
-  static const sheet = 8.0;
+  static const box = 12.0;
+  static const sheet = 20.0;
 }
 
 /// Motion is for state, never decoration: a press, a selection, a page
@@ -75,7 +74,7 @@ abstract final class Motion {
 const _sans = 'FiraSans';
 
 /// Fira Sans Condensed: the map's own labels, where words must fit beside
-/// a mark: waypoints on a route, tabs down the sheet's edge, a scale.
+/// a mark on the route or tree.
 const _condensed = 'FiraSansCondensed';
 
 TextStyle _style(
@@ -99,26 +98,25 @@ TextStyle _style(
   );
 }
 
-/// The type scale. Hierarchy comes from size and weight alone, in steps
-/// big enough to see: 34, 30, 26, 22, 19, 16, 14, 12. Sizes are in sp, so
-/// they follow the system text size.
+/// A restrained type scale. Medium-weight headings organise the page;
+/// body text stays regular. Sizes follow the system text setting.
 TextTheme _textTheme(LiferColors c) {
   return TextTheme(
-    displayLarge: _style(_sans, FontWeight.w700, 48, 52, tracking: -0.02),
-    displayMedium: _style(_sans, FontWeight.w700, 40, 44, tracking: -0.015),
-    displaySmall: _style(_sans, FontWeight.w700, 34, 40, tracking: -0.01),
+    displayLarge: _style(_sans, FontWeight.w600, 48, 52, tracking: -0.02),
+    displayMedium: _style(_sans, FontWeight.w600, 40, 44, tracking: -0.015),
+    displaySmall: _style(_sans, FontWeight.w500, 34, 40, tracking: -0.01),
     // The title on a cover band.
-    headlineLarge: _style(_sans, FontWeight.w700, 30, 36, tracking: -0.01),
+    headlineLarge: _style(_sans, FontWeight.w500, 28, 36, tracking: -0.01),
     // A species' name at the top of its page or your latest sighting.
-    headlineMedium: _style(_sans, FontWeight.w700, 26, 32, tracking: -0.005),
+    headlineMedium: _style(_sans, FontWeight.w500, 24, 32, tracking: -0.005),
     // Screen headers.
-    headlineSmall: _style(_sans, FontWeight.w600, 22, 28),
+    headlineSmall: _style(_sans, FontWeight.w500, 22, 28),
     // Section headings.
-    titleLarge: _style(_sans, FontWeight.w600, 19, 24),
+    titleLarge: _style(_sans, FontWeight.w500, 18, 24),
     // Names in rows.
-    titleMedium: _style(_sans, FontWeight.w600, 16, 22),
+    titleMedium: _style(_sans, FontWeight.w500, 16, 22),
     // Small emphasis in running text.
-    titleSmall: _style(_sans, FontWeight.w600, 14, 20),
+    titleSmall: _style(_sans, FontWeight.w500, 14, 20),
     bodyLarge: _style(_sans, FontWeight.w400, 16, 24),
     bodyMedium: _style(_sans, FontWeight.w400, 14, 20),
     bodySmall: _style(_sans, FontWeight.w400, 13, 18),
@@ -140,13 +138,10 @@ extension LiferTextStyles on TextTheme {
   TextStyle get number => _style(_sans, FontWeight.w500, 16, 20, tabular: true);
 
   /// The wordmark on the home cover.
-  TextStyle get wordmark => _style(_sans, FontWeight.w800, 28, 32, tracking: -0.01);
+  TextStyle get wordmark => _style(_sans, FontWeight.w600, 24, 32, tracking: -0.01);
 
-  /// A label set on the map: a waypoint's name, a tab, a scale's figures.
+  /// A compact taxonomic label.
   TextStyle get mapLabel => _style(_condensed, FontWeight.w500, 13, 16);
-
-  /// The smaller map label, for figures under a scale bar.
-  TextStyle get mapFigure => _style(_condensed, FontWeight.w500, 12, 14, tabular: true);
 }
 
 /// The platform's own page transitions, cut instantly when the person has
@@ -253,33 +248,35 @@ ThemeData buildTheme(Brightness brightness) {
       systemOverlayStyle: overlay,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: c.sheet2,
+      backgroundColor: c.sheet,
       surfaceTintColor: clear,
       elevation: 0,
-      height: 80,
-      indicatorColor: c.coverSoft,
+      height: 72,
+      indicatorColor: clear,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => text.labelSmall?.copyWith(
           fontSize: 13,
-          color: states.contains(WidgetState.selected) ? c.ink : c.muted,
+          color: states.contains(WidgetState.selected) ? c.link : c.muted,
           fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (states) =>
-            IconThemeData(size: 24, color: states.contains(WidgetState.selected) ? c.ink : c.muted),
+        (states) => IconThemeData(
+          size: 24,
+          color: states.contains(WidgetState.selected) ? c.link : c.muted,
+        ),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: c.sheet2,
+      backgroundColor: c.sheet,
       elevation: 0,
-      indicatorColor: c.coverSoft,
+      indicatorColor: clear,
       labelType: NavigationRailLabelType.all,
       groupAlignment: -1,
       selectedLabelTextStyle: text.labelSmall?.copyWith(
         fontSize: 13,
-        color: c.ink,
+        color: c.link,
         fontWeight: FontWeight.w600,
       ),
       unselectedLabelTextStyle: text.labelSmall?.copyWith(
@@ -287,20 +284,8 @@ ThemeData buildTheme(Brightness brightness) {
         color: c.muted,
         fontWeight: FontWeight.w500,
       ),
-      selectedIconTheme: IconThemeData(size: 24, color: c.ink),
+      selectedIconTheme: IconThemeData(size: 24, color: c.link),
       unselectedIconTheme: IconThemeData(size: 24, color: c.muted),
-    ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: c.action,
-      foregroundColor: c.onAction,
-      elevation: 3,
-      focusElevation: 3,
-      hoverElevation: 4,
-      highlightElevation: 3,
-      extendedTextStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
-      extendedIconLabelSpacing: Insets.xs,
-      extendedPadding: const EdgeInsetsDirectional.only(start: Insets.md, end: Insets.lg),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     cardTheme: CardThemeData(
       color: c.sheet2,
@@ -366,7 +351,7 @@ ThemeData buildTheme(Brightness brightness) {
         textStyle: WidgetStatePropertyAll(text.labelLarge),
       ),
     ),
-    // Text buttons are links: grid blue.
+    // Links share the action ink; colour has one consistent meaning.
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
@@ -375,7 +360,7 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? c.muted : c.link,
         ),
-        textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+        textStyle: WidgetStatePropertyAll(text.labelLarge),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -478,8 +463,8 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: c.sheet,
       surfaceTintColor: clear,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
-      headerBackgroundColor: c.cover,
-      headerForegroundColor: c.onCover,
+      headerBackgroundColor: c.sheet,
+      headerForegroundColor: c.ink,
       headerHeadlineStyle: text.headlineMedium,
       headerHelpStyle: text.labelMedium,
       dividerColor: c.rule,
@@ -518,8 +503,7 @@ ThemeData buildTheme(Brightness brightness) {
     snackBarTheme: SnackBarThemeData(
       backgroundColor: c.ink,
       contentTextStyle: text.bodyMedium?.copyWith(color: c.sheet),
-      // An orange that reads on the inverted bar.
-      actionTextColor: isLight ? const Color(0xFFFFB066) : const Color(0xFFA64F00),
+      actionTextColor: other.link,
       behavior: SnackBarBehavior.floating,
       elevation: 3,
       shape: box,

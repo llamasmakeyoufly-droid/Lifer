@@ -178,8 +178,7 @@ class NamesForDisplay {
 }
 
 /// A word of status beside a record, such as "Lifer" or "To identify", set
-/// as a small map label: first-time ground on access-land yellow, anything
-/// else in a plain outline.
+/// as a small, unbordered annotation on a tonal background.
 class Tag extends StatelessWidget {
   const new(this.label, {super.key, this.good = false});
 
@@ -193,9 +192,8 @@ class Tag extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: good ? colors.access : null,
+        color: good ? colors.access : colors.sheet2,
         borderRadius: BorderRadius.circular(Radii.box),
-        border: Border.all(color: good ? colors.accessEdge : colors.rule2, width: good ? 1.5 : 1),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -204,7 +202,7 @@ class Tag extends StatelessWidget {
           style: context.textStyles.labelSmall?.copyWith(
             fontSize: 13,
             color: good ? colors.ink : colors.ink2,
-            fontWeight: good ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

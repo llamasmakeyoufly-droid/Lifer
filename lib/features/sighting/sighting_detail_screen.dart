@@ -9,6 +9,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
@@ -291,8 +292,8 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
   }
 }
 
-/// The photo across the top, with the way back, edit and delete over it.
-/// A lifer wears a label with its number on your list.
+/// Back, edit and delete sit over the photo, or directly on the page
+/// when the sighting has no photo. Leave space for a wrapped list number.
 class _Plate extends StatelessWidget {
   const new({
     required this.photo,
@@ -317,53 +318,64 @@ class _Plate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasPhoto = photo != null;
     final topInset = MediaQuery.paddingOf(context).top;
-    // Without a photo there's only the glyph to show, so less room for it.
-    final height = (photo == null ? 180 : 300) + topInset * 0.5;
-    return SizedBox(
-      height: height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          LargePhoto(photo: photo, group: group, glyphSize: photo == null ? 56 : 72),
-          PositionedDirectional(
-            top: topInset + Insets.xs,
-            start: Insets.sm,
-            child: HeaderIconButton(
-              icon: Icons.adaptive.arrow_back,
-              label: 'Back',
-              overPhoto: true,
-              onPressed: () => Navigator.of(context).maybePop(),
+    return Stack(
+      children: [
+        if (hasPhoto)
+          Positioned.fill(
+            child: LargePhoto(photo: photo, group: group, glyphSize: 72),
+          ),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: hasPhoto ? 300 + topInset * 0.5 : 0),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.only(top: Insets.xs, bottom: hasPhoto ? Insets.md : 0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Insets.md,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: hasPhoto ? Insets.sm : Insets.xxs + extra,
+                    ),
+                    child: Row(
+                      children: [
+                        HeaderIconButton(
+                          icon: Icons.adaptive.arrow_back,
+                          label: 'Back',
+                          overPhoto: hasPhoto,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                        const Spacer(),
+                        HeaderIconButton(
+                          icon: Icons.edit_outlined,
+                          label: 'Edit sighting',
+                          overPhoto: hasPhoto,
+                          onPressed: onEdit,
+                        ),
+                        HeaderIconButton(
+                          icon: Icons.delete_outline,
+                          label: 'Delete sighting',
+                          overPhoto: hasPhoto,
+                          onPressed: onDelete,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (lifer)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
+                      child: LiferLabel(number: number),
+                    ),
+                ],
+              ),
             ),
           ),
-          PositionedDirectional(
-            top: topInset + Insets.xs,
-            end: Insets.sm,
-            child: Row(
-              children: [
-                HeaderIconButton(
-                  icon: Icons.edit_outlined,
-                  label: 'Edit sighting',
-                  overPhoto: true,
-                  onPressed: onEdit,
-                ),
-                HeaderIconButton(
-                  icon: Icons.delete_outline,
-                  label: 'Delete sighting',
-                  overPhoto: true,
-                  onPressed: onDelete,
-                ),
-              ],
-            ),
-          ),
-          if (lifer)
-            PositionedDirectional(
-              start: Insets.screen + extra,
-              bottom: Insets.md,
-              child: LiferLabel(number: number),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -410,6 +422,7 @@ class _Names extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Insets.xs),
+          if (item.photo == null) ExcludeSemantics(child: GroupIcon(taxon.group, size: 44)),
           Icon(Icons.chevron_right, color: context.colors.muted),
         ],
       ),

@@ -38,20 +38,31 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
-    testApp('$name meets the accessibility guidelines', location: location, seed: seed, (
-      app,
-    ) async {
-      final tester = app.tester;
-      final semantics = tester.ensureSemantics();
-      await tester.pumpAndSettle();
+    for (final brightness in Brightness.values) {
+      testApp(
+        '$name meets the accessibility guidelines in $brightness',
+        location: location,
+        seed: seed,
+        (app) async {
+          final tester = app.tester;
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          final semantics = tester.ensureSemantics();
+          await tester.pumpAndSettle();
 
-      expect(_buttonsWithoutTap(tester), isEmpty, reason: 'buttons a screen reader cannot press');
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
-    });
+          expect(
+            _buttonsWithoutTap(tester),
+            isEmpty,
+            reason: 'buttons a screen reader cannot press',
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          semantics.dispose();
+        },
+      );
+    }
   }
 }
 

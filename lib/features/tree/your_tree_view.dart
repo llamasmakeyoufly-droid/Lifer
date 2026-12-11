@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
-import 'package:lifer/app/shell.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/map.dart';
@@ -54,7 +53,7 @@ String _plural(String rank) => switch (rank) {
 /// Your tree, as slivers to go under the Tree tab's title: Life at the root,
 /// and from it a waymarked footpath to each species you have seen, through
 /// its kingdom, class, order and family. Your latest lifer's new ground is
-/// washed in access-land yellow, with orange waymarks, as on its route.
+/// marked with a soft wash and filled nodes, as on its route.
 class YourTreeSliver extends ConsumerWidget {
   const new({super.key});
 
@@ -137,14 +136,13 @@ class YourTreeSliver extends ConsumerWidget {
             ),
           ),
         ],
-        // Clear of the Log sighting button.
-        SliverToBoxAdapter(child: SizedBox(height: LogSightingButton.clearanceOf(context))),
+        const SliverToBoxAdapter(child: SizedBox(height: Insets.xl)),
       ],
     );
   }
 }
 
-/// How a new-ground row joins the yellow wash: whether the wash runs on
+/// How a new-ground row joins the tonal wash: whether the wash runs on
 /// from the row above, and on to the row below.
 typedef _Wash = ({bool above, bool below});
 
@@ -362,8 +360,7 @@ class _GroupRow extends ConsumerWidget {
   }
 }
 
-/// Whether a group's own waymark takes its colour: the groups with a tab of
-/// their own, not the catch-alls.
+/// Catch-all groups keep a neutral node.
 bool _marksGroup(LifeGroup group) => group != LifeGroup.otherAnimals && group != LifeGroup.other;
 
 /// The width of the button that folds a group, and the touch target it fills.
@@ -445,13 +442,13 @@ final class _Walked extends _Mark {
   const new();
 }
 
-/// A group your latest lifer was your first of: an orange waymark.
+/// A group your latest lifer was your first of: a filled waymark.
 final class _NewGround extends _Mark {
   const new();
 }
 
 /// An everyday group's own taxon, such as the birds' class: a waymark in the
-/// group's colour, the colour of its tab on Home.
+/// group's colour, matching its Home icon.
 final class _GroupRoot extends _Mark {
   const new(this.group);
 
@@ -461,7 +458,7 @@ final class _GroupRoot extends _Mark {
 /// The path through one row of the tree, drawn in the margin before it:
 /// the paths passing by to later relatives, the path into this row from
 /// its parent, and for a group its waymark and the path on down to what
-/// is beneath it. A new-ground row lies on the yellow wash.
+/// is beneath it. A new branch lies on a subtle tonal wash.
 class _PathPainter extends CustomPainter {
   new({
     required this.line,
@@ -521,13 +518,6 @@ class _PathPainter extends CustomPainter {
         ..save()
         ..clipRect(Offset.zero & size)
         ..drawRRect(shape, Paint()..color = colors.access)
-        ..drawRRect(
-          shape,
-          Paint()
-            ..color = colors.accessEdge
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
-        )
         ..restore();
     }
 
@@ -542,11 +532,6 @@ class _PathPainter extends CustomPainter {
         // goes on past it unless this is the last row beneath the parent.
         Footpath.down(canvas, from, 0, line.last ? y : size.height, path);
         Footpath.paint(canvas, Offset(from, y), Offset(x(reach), y), path);
-        // A square corner, so the turn joins wherever it falls in the dashes.
-        canvas.drawRect(
-          Rect.fromCenter(center: Offset(from, y), width: Footpath.width, height: Footpath.width),
-          Paint()..color = path,
-        );
       } else if (!line.last) {
         Footpath.down(canvas, from, 0, size.height, path);
       }

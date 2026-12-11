@@ -99,8 +99,7 @@ class PhotoCredit extends StatelessWidget {
   }
 }
 
-/// The label on a lifer's photo, washed in access-land yellow like ground
-/// opened to you for the first time: its number on your list, or "Lifer"
+/// A quiet annotation for a lifer: its number on your list, or "Lifer"
 /// while that is still being worked out.
 class LiferLabel extends StatelessWidget {
   const new({required this.number, super.key});
@@ -119,7 +118,6 @@ class LiferLabel extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.access,
             borderRadius: BorderRadius.circular(Radii.box),
-            border: Border.all(color: colors.accessEdge, width: 1.5),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Insets.xs, vertical: Insets.xxs),
@@ -127,7 +125,7 @@ class LiferLabel extends StatelessWidget {
               number == null ? 'Lifer' : 'No. ${Format.count(number)} on your list',
               style: context.textStyles.labelMedium?.copyWith(
                 color: colors.ink,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),

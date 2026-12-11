@@ -162,13 +162,12 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Insets.xs,
       children: [
-        Expanded(
-          child: Semantics(header: true, child: Text(title, style: context.textStyles.titleLarge)),
-        ),
+        Semantics(header: true, child: Text(title, style: context.textStyles.titleLarge)),
         if (action case final action?) InlineLink(label: action, onPressed: onAction),
       ],
     );

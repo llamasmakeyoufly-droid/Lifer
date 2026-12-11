@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerWidget {
           below: [
             Text(
               'Your settings and your data, all kept on this phone.',
-              style: text.bodyMedium?.copyWith(color: colors.onCover),
+              style: text.bodyMedium?.copyWith(color: colors.ink2),
             ),
           ],
         ),
