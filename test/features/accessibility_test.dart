@@ -37,21 +37,44 @@ void main() {
     'taxonomy updates': (Routes.updates, seedWrensChecked),
   };
 
-  for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
-    testApp('$name meets the accessibility guidelines', location: location, seed: seed, (
-      app,
-    ) async {
+  for (final (route, label) in [(Routes.profile, 'Region'), (Routes.updates, 'Check now')]) {
+    testApp('$label fits a narrow phone at 200% text', location: route, (app) async {
       final tester = app.tester;
-      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 640) * tester.view.devicePixelRatio;
       await tester.pumpAndSettle();
-
-      expect(_buttonsWithoutTap(tester), isEmpty, reason: 'buttons a screen reader cannot press');
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
+      await app.scrollTo(find.text(label));
+      expect(find.text(label).hitTestable(), findsOneWidget);
     });
+  }
+
+  for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
+    for (final brightness in Brightness.values) {
+      testApp(
+        '$name meets the accessibility guidelines in $brightness',
+        location: location,
+        seed: seed,
+        (app) async {
+          final tester = app.tester;
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          final semantics = tester.ensureSemantics();
+          await tester.pumpAndSettle();
+
+          expect(
+            _buttonsWithoutTap(tester),
+            isEmpty,
+            reason: 'buttons a screen reader cannot press',
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          semantics.dispose();
+        },
+      );
+    }
   }
 }
 

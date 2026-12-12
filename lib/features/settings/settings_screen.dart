@@ -8,6 +8,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/core/config.dart';
 import 'package:lifer/data/repositories/backup_service.dart';
@@ -35,10 +36,11 @@ class SettingsScreen extends ConsumerWidget {
       body: CoverPage(
         band: TitleBand(
           title: 'Profile',
+          scene: FieldScene.coast,
           below: [
             Text(
               'Your settings and your data, all kept on this phone.',
-              style: text.bodyMedium?.copyWith(color: colors.onCover),
+              style: text.bodyMedium?.copyWith(color: colors.ink2),
             ),
           ],
         ),
@@ -419,7 +421,22 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(title: Text(title), trailing: Text(value), onTap: onTap);
+    if (!context.isAndroid) {
+      return ListTile(title: Text(title), trailing: Text(value), onTap: onTap);
+    }
+    // Keep a long region or language readable at larger text sizes.
+    return ListTile(
+      onTap: onTap,
+      title: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Insets.sm,
+        children: [
+          Text(title),
+          Text(value, style: Theme.of(context).listTileTheme.leadingAndTrailingTextStyle),
+        ],
+      ),
+    );
   }
 }
 

@@ -162,13 +162,12 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Insets.xs,
       children: [
-        Expanded(
-          child: Semantics(header: true, child: Text(title, style: context.textStyles.titleLarge)),
-        ),
+        Semantics(header: true, child: Text(title, style: context.textStyles.titleLarge)),
         if (action case final action?) InlineLink(label: action, onPressed: onAction),
       ],
     );
@@ -215,7 +214,9 @@ class GroupLabel extends StatelessWidget {
       header: true,
       child: Text(
         text,
-        style: context.textStyles.labelMedium?.copyWith(color: context.colors.muted),
+        style: context.textStyles.labelMedium?.copyWith(
+          color: context.isAndroid ? context.colors.link : context.colors.muted,
+        ),
       ),
     );
   }
@@ -307,7 +308,13 @@ class ScreenHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: context.textStyles.headlineSmall,
+                style: context.isAndroid
+                    ? context.textStyles.headlineSmall?.copyWith(
+                        color: context.colors.link,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.4,
+                      )
+                    : context.textStyles.headlineSmall,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -344,7 +351,11 @@ class _BackButton extends StatelessWidget {
             dimension: Insets.touch,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Icon(icon, size: 24, color: context.colors.ink),
+              child: Icon(
+                icon,
+                size: 24,
+                color: context.isAndroid ? context.colors.link : context.colors.ink,
+              ),
             ),
           ),
         ),

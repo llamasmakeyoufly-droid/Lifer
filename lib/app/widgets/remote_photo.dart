@@ -18,6 +18,7 @@ class RemotePhoto extends ConsumerWidget {
     required this.placeholder,
     super.key,
     this.error,
+    this.imageBuilder,
     this.fit = BoxFit.cover,
     this.fadeIn = Motion.micro,
   });
@@ -25,6 +26,9 @@ class RemotePhoto extends ConsumerWidget {
   final String url;
   final Widget placeholder;
   final Widget? error;
+
+  /// Allows a caption to appear with its image and never with a placeholder.
+  final ImageWidgetBuilder? imageBuilder;
   final BoxFit fit;
   final Duration fadeIn;
 
@@ -36,6 +40,7 @@ class RemotePhoto extends ConsumerWidget {
     final fade = Motion.of(context, fadeIn);
     return CachedNetworkImage(
       imageUrl: url,
+      imageBuilder: imageBuilder,
       fit: fit,
       fadeInDuration: fade,
       fadeInCurve: Motion.easeOut,

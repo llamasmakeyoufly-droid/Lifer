@@ -54,6 +54,7 @@ class TestApp {
     String location = '/',
     Future<void> Function(LiferDatabase db)? seed,
     List<String> fixtures = allFixtures,
+    bool enableCachedPhotos = false,
     double pixelRatio = 3,
   }) async {
     // An iPhone 15: 393 × 852 points.
@@ -75,7 +76,7 @@ class TestApp {
         clockProvider.overrideWithValue(clock.call),
         databaseProvider.overrideWithValue(db),
         httpClientProvider.overrideWithValue(fakeDio(adapter)),
-        networkPhotosProvider.overrideWithValue(false),
+        networkPhotosProvider.overrideWithValue(enableCachedPhotos),
         autoTaxonomyRefreshProvider.overrideWithValue(false),
         filesProvider.overrideWithValue(files),
       ],

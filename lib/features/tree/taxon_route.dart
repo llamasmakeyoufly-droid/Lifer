@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 const routeRanks = {'kingdom', 'class', 'order', 'family', 'genus'};
 
 /// A taxon's route through the tree, from its kingdom down to the taxon,
-/// with the ground it breaks for you washed yellow and a line naming the
+/// with the ground it breaks for you softly highlighted and a line naming the
 /// highest of it.
 ///
 /// For a sighting, the new ground is what that sighting broke. Without

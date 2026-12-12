@@ -7,6 +7,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/repositories/search_repository.dart';
 import 'package:lifer/domain/life_group.dart';
@@ -214,6 +215,7 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
                     for (final group in _quickGroups)
                       _GroupChip(
                         label: group.label,
+                        group: group,
                         selected: _group == group,
                         onSelected: () => setState(() => _group = _group == group ? null : group),
                       ),
@@ -322,7 +324,29 @@ class _FindSpeciesScreenState extends ConsumerState<FindSpeciesScreen> {
       for (final item in recent)
         if (item.taxon case final taxon? when seen.add(taxon.id)) (taxon, item.photo),
     ];
-    if (taxa.isEmpty) return const [];
+    if (taxa.isEmpty) {
+      if (!context.isAndroid) return const [];
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.screen, vertical: Insets.xs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.tips_and_updates_outlined, color: context.colors.link, size: 20),
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Text(
+                  widget.mode == FindMode.browse
+                      ? 'Try a name like “blackbird” or “water mint”. You can search for it offline next time.'
+                      : 'Unsure of the species? Type a description like “small brown bird” and save it to identify later.',
+                  style: context.textStyles.bodyMedium?.copyWith(color: context.colors.ink2),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ];
+    }
     return [
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: Insets.screen),
@@ -381,8 +405,9 @@ class _SearchField extends StatelessWidget {
 }
 
 class _GroupChip extends StatelessWidget {
-  const new({required this.label, required this.selected, required this.onSelected});
+  const new({required this.label, required this.selected, required this.onSelected, this.group});
 
+  final LifeGroup? group;
   final String label;
   final bool selected;
   final VoidCallback onSelected;
@@ -392,6 +417,7 @@ class _GroupChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: Insets.xs),
       child: ChoiceChip(
+        avatar: context.isAndroid && group != null ? GroupIcon(group!, size: 18) : null,
         label: Text(label),
         selected: selected,
         showCheckmark: false,

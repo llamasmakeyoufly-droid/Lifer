@@ -5,6 +5,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/domain/life_group.dart';
@@ -146,6 +147,7 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
                     for (final MapEntry(key: group, value: count) in orderedGroups)
                       _FilterChip(
                         label: LifeGroup.of(group).label,
+                        group: LifeGroup.of(group),
                         count: count,
                         selected: _group == group,
                         onSelected: () => setState(() => _group = group),
@@ -248,8 +250,15 @@ class _FullLifeListScreenState extends ConsumerState<FullLifeListScreen> {
 
 /// A group to filter by, with how many species it holds set a shade lighter.
 class _FilterChip extends StatelessWidget {
-  const new({required this.label, required this.selected, required this.onSelected, this.count});
+  const new({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+    this.count,
+    this.group,
+  });
 
+  final LifeGroup? group;
   final String label;
   final int? count;
   final bool selected;
@@ -262,6 +271,7 @@ class _FilterChip extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: Insets.xs),
       child: Center(
         child: ChoiceChip(
+          avatar: context.isAndroid && group != null ? GroupIcon(group!, size: 18) : null,
           label: Text.rich(
             TextSpan(
               text: label,

@@ -8,8 +8,7 @@ import 'package:lifer/domain/life_group.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A taxon's photo in a square slot with a hairline edge, or its group's
-/// glyph on the second neutral when there is no photo.
+/// A taxon's photo, or its group mark if the image is missing or offline.
 ///
 /// Decorative: the row it sits in carries the name for screen readers.
 class TaxonThumb extends StatelessWidget {
@@ -22,12 +21,16 @@ class TaxonThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final placeholder = ColoredBox(
-      color: colors.sheet2,
+    final android = context.isAndroid;
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        shape: android ? BoxShape.circle : BoxShape.rectangle,
+        color: android ? colors.groupFill(group) : colors.sheet2,
+      ),
       child: Center(child: GroupIcon(group, size: size * 0.5)),
     );
     final url = _urlFor(photo, size * MediaQuery.devicePixelRatioOf(context));
-    const radius = BorderRadius.all(Radius.circular(Radii.box));
+    final radius = BorderRadius.circular(android ? size * 0.3 : Radii.box);
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,
@@ -35,7 +38,7 @@ class TaxonThumb extends StatelessWidget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: colors.rule),
+            border: android ? null : Border.all(color: colors.rule),
           ),
           child: ClipRRect(
             borderRadius: radius,
@@ -178,8 +181,7 @@ class NamesForDisplay {
 }
 
 /// A word of status beside a record, such as "Lifer" or "To identify", set
-/// as a small map label: first-time ground on access-land yellow, anything
-/// else in a plain outline.
+/// as a small, unbordered annotation on a tonal background.
 class Tag extends StatelessWidget {
   const new(this.label, {super.key, this.good = false});
 
@@ -193,9 +195,8 @@ class Tag extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: good ? colors.access : null,
+        color: good ? colors.access : colors.sheet2,
         borderRadius: BorderRadius.circular(Radii.box),
-        border: Border.all(color: good ? colors.accessEdge : colors.rule2, width: good ? 1.5 : 1),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -204,7 +205,7 @@ class Tag extends StatelessWidget {
           style: context.textStyles.labelSmall?.copyWith(
             fontSize: 13,
             color: good ? colors.ink : colors.ink2,
-            fontWeight: good ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

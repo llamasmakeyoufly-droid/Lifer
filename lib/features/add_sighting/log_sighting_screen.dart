@@ -559,7 +559,7 @@ class _PickerButton extends StatelessWidget {
     final colors = context.colors;
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon, size: 20, color: colors.muted),
+      icon: Icon(icon, size: 20, color: context.isAndroid ? colors.link : colors.muted),
       // Relabels the text only: the button keeps its own tap action.
       label: Semantics(
         label: semanticLabel,
@@ -568,6 +568,10 @@ class _PickerButton extends StatelessWidget {
       ),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 52),
+        backgroundColor: context.isAndroid ? colors.sheet2 : null,
+        shape: context.isAndroid
+            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(Insets.md))
+            : null,
         alignment: AlignmentDirectional.centerStart,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         textStyle: context.textStyles.bodyLarge,

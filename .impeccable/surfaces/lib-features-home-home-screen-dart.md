@@ -9,7 +9,11 @@ Scope: the whole Lifer app, Android and iOS (Flutter, Material 3 structure), fir
 
 Audience and job: all-round naturalists logging a sighting outdoors in seconds, and looking back over the list and their own tree at home. Constraints in PRODUCT.md.
 
-## Direction contract
+## Current direction
+
+Use `DESIGN.md` and the Flutter renders in `test/goldens/screens/` for the current layout. The latest sighting and its route lead Home. Group links sit under the life-list summary and Log sighting sits within navigation. Neutral surfaces, restrained green actions and finer tree branches keep names and photographs prominent.
+
+## Previous direction contract (historical reference)
 
 THESIS: Lifer is the naturalist's own Ordnance Survey sheet for the tree of life: a white map sheet under an Explorer-orange cover band, each species' lineage walked as a waymarked footpath, and the groups you have seen standing as tabs down the sheet's edge. It refuses the category default (green photo cards, progress rings, badges) and the rejected cream-and-serif field journal.
 
