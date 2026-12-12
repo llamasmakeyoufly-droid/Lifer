@@ -421,7 +421,22 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(title: Text(title), trailing: Text(value), onTap: onTap);
+    if (!context.isAndroid) {
+      return ListTile(title: Text(title), trailing: Text(value), onTap: onTap);
+    }
+    // Keep a long region or language readable at larger text sizes.
+    return ListTile(
+      onTap: onTap,
+      title: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Insets.sm,
+        children: [
+          Text(title),
+          Text(value, style: Theme.of(context).listTileTheme.leadingAndTrailingTextStyle),
+        ],
+      ),
+    );
   }
 }
 

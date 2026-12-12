@@ -37,6 +37,18 @@ void main() {
     'taxonomy updates': (Routes.updates, seedWrensChecked),
   };
 
+  for (final (route, label) in [(Routes.profile, 'Region'), (Routes.updates, 'Check now')]) {
+    testApp('$label fits a narrow phone at 200% text', location: route, (app) async {
+      final tester = app.tester;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 640) * tester.view.devicePixelRatio;
+      await tester.pumpAndSettle();
+      await app.scrollTo(find.text(label));
+      expect(find.text(label).hitTestable(), findsOneWidget);
+    });
+  }
+
   for (final MapEntry(key: name, value: (location, seed)) in screens.entries) {
     for (final brightness in Brightness.values) {
       testApp(

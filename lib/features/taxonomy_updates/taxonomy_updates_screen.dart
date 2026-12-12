@@ -132,41 +132,45 @@ class _CheckRow extends ConsumerWidget {
         ? 'Not checked yet'
         : 'Checked ${Format.relativeDay(last, now: now)}';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Insets.sm),
-      child: Row(
+    final status = Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: text.titleMedium),
-                  Text(
-                    'Lifer checks your list once a week.',
-                    style: text.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                ],
-              ),
-            ),
+          Text(title, style: text.titleMedium),
+          Text(
+            'Lifer checks your list once a week.',
+            style: text.bodySmall?.copyWith(color: colors.muted),
           ),
-          const SizedBox(width: Insets.xs),
-          if (sync.running)
-            const Padding(
-              padding: EdgeInsets.all(Insets.sm),
-              child: SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          else
-            OutlinedButton(
-              onPressed: () => unawaited(_check(context, ref)),
-              child: const Text('Check now'),
-            ),
         ],
       ),
+    );
+    final action = sync.running
+        ? const Padding(
+            padding: EdgeInsets.all(Insets.sm),
+            child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+          )
+        : OutlinedButton(
+            onPressed: () => unawaited(_check(context, ref)),
+            child: const Text('Check now'),
+          );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+      child: context.isAndroid
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Insets.xs,
+              runSpacing: Insets.xs,
+              children: [status, action],
+            )
+          : Row(
+              children: [
+                Expanded(child: status),
+                const SizedBox(width: Insets.xs),
+                action,
+              ],
+            ),
     );
   }
 }
