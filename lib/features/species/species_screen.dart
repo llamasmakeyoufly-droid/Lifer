@@ -8,6 +8,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_photo_header.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/remote_photo.dart';
@@ -173,6 +174,17 @@ class _HeroState extends State<_Hero> {
     final colors = context.colors;
     final text = context.textStyles;
     final photos = widget.photos;
+    final share = Builder(
+      builder: (buttonContext) => HeaderIconButton(
+        icon: Icons.ios_share,
+        label: 'Share',
+        overPhoto: true,
+        onPressed: () => unawaited(_share(buttonContext)),
+      ),
+    );
+    if (context.isAndroid) {
+      return FieldPhotoHeader(photos: photos, name: widget.taxon.displayName, actions: [share]);
+    }
     final group = widget.taxon.group;
     final topInset = MediaQuery.paddingOf(context).top;
     final current = photos.isEmpty ? null : photos[_page.clamp(0, photos.length - 1)];
@@ -216,18 +228,7 @@ class _HeroState extends State<_Hero> {
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
-              PositionedDirectional(
-                top: topInset + Insets.xs,
-                end: Insets.sm,
-                child: Builder(
-                  builder: (buttonContext) => HeaderIconButton(
-                    icon: Icons.ios_share,
-                    label: 'Share',
-                    overPhoto: true,
-                    onPressed: () => unawaited(_share(buttonContext)),
-                  ),
-                ),
-              ),
+              PositionedDirectional(top: topInset + Insets.xs, end: Insets.sm, child: share),
             ],
           ),
         ),

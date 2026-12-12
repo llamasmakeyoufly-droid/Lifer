@@ -10,10 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/app.dart';
 import 'package:lifer/app/routes.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
+import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 import 'package:lifer/data/repositories/taxon_repository.dart';
-import 'package:lifer/features/home/android_home.dart';
 
 import '../helpers/app.dart';
 import '../helpers/fakes.dart';
@@ -50,8 +51,11 @@ Future<void> _seed(LiferDatabase db) async {
 // the bundled artwork before comparing a first launch with its baseline.
 Future<void> _waitForArtwork(TestApp app) async {
   final tester = app.tester;
-  final context = tester.element(find.byType(Riverbank));
-  await tester.runAsync(() => precacheImage(const AssetImage(Riverbank.asset), context));
+  final art = find.byType(FieldLandscape);
+  if (art.evaluate().isEmpty) return;
+  final context = tester.element(art.first);
+  final scene = tester.widget<FieldLandscape>(art.first).scene;
+  await tester.runAsync(() => precacheImage(AssetImage(scene.asset), context));
   await tester.pumpAndSettle();
 }
 
@@ -61,7 +65,7 @@ void main() {
     await loadFonts();
   });
 
-  testWidgets('Android Home with a cached species photograph', (tester) async {
+  testWidgets('Android Home and sighting with a cached species photograph', (tester) async {
     // Use only the licensed fixture documented in DESIGN.md. No live image
     // request is needed to exercise the production cache and credit layout.
     const provider = CachedNetworkImageProvider(
@@ -98,8 +102,14 @@ void main() {
       },
     );
     expect(find.textContaining('Luiz Lapa, CC BY'), findsOneWidget);
-    expect(find.byType(Riverbank), findsNothing);
+    expect(find.byType(FieldLandscape), findsNothing);
     await expectLater(find.byType(LiferApp), matchesGoldenFile('screens/home_photo.png'));
+    await tester.tap(find.text('Eurasian Blackbird').first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Edit sighting'), findsOneWidget);
+    expect(tester.widget<PhotoCredit>(find.byType(PhotoCredit)).linked, isTrue);
+    expect(find.textContaining('Luiz Lapa, CC BY'), findsOneWidget);
+    await expectLater(find.byType(LiferApp), matchesGoldenFile('screens/sighting_photo.png'));
     await app.shutdown();
   });
 
@@ -121,8 +131,6 @@ void main() {
 
   // What to do on a screen before taking its picture.
   final steps = <String, Future<void> Function(TestApp app)>{
-    'home': _waitForArtwork,
-    'home_empty': _waitForArtwork,
     'find_species': (app) => app.type('blackbird'),
     'tree_all': (app) => app.tap(find.text('All life')),
   };
@@ -134,6 +142,7 @@ void main() {
     // At 2× rather than the phone's 3×, to keep the images small.
     testApp('$name looks right', location: location, seed: seed, pixelRatio: 2, (app) async {
       await steps[name]?.call(app);
+      await _waitForArtwork(app);
       await expectLater(find.byType(LiferApp), matchesGoldenFile('screens/$name.png'));
     });
     if (dark.contains(name)) {
@@ -144,6 +153,7 @@ void main() {
         addTearDown(app.tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await app.tester.pumpAndSettle();
         await steps[name]?.call(app);
+        await _waitForArtwork(app);
         await expectLater(find.byType(LiferApp), matchesGoldenFile('screens/${name}_dark.png'));
       });
     }

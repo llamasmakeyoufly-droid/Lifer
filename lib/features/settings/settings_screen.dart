@@ -8,6 +8,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/core/config.dart';
 import 'package:lifer/data/repositories/backup_service.dart';
@@ -35,6 +36,7 @@ class SettingsScreen extends ConsumerWidget {
       body: CoverPage(
         band: TitleBand(
           title: 'Profile',
+          scene: FieldScene.coast,
           below: [
             Text(
               'Your settings and your data, all kept on this phone.',

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lifer/app/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -169,7 +170,10 @@ ThemeData buildTheme(Brightness brightness) {
   final isLight = brightness == Brightness.light;
   final other = isLight ? LiferColors.dark : LiferColors.light;
   final text = _textTheme(c);
+  final android = defaultTargetPlatform == TargetPlatform.android;
   final box = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.box));
+  final control = android ? const StadiumBorder() : box;
+  final fieldRadius = android ? Insets.md : Radii.box;
   const clear = Color(0x00000000);
 
   final scheme = ColorScheme(
@@ -211,7 +215,7 @@ ThemeData buildTheme(Brightness brightness) {
   );
 
   OutlineInputBorder fieldBorder(Color color, [double width = 1]) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(Radii.box),
+    borderRadius: BorderRadius.circular(fieldRadius),
     borderSide: BorderSide(color: color, width: width),
   );
 
@@ -307,16 +311,19 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     chipTheme: ChipThemeData(
       color: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? c.linkSoft : c.sheet,
+        (states) =>
+            states.contains(WidgetState.selected) ? c.linkSoft : (android ? c.sheet2 : c.sheet),
       ),
       side: WidgetStateBorderSide.resolveWith(
-        (states) => BorderSide(color: states.contains(WidgetState.selected) ? c.link : c.rule2),
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected) ? c.link : (android ? c.rule : c.rule2),
+        ),
       ),
       labelStyle: text.labelMedium?.copyWith(color: c.ink),
-      secondaryLabelStyle: text.labelMedium?.copyWith(color: c.ink),
+      secondaryLabelStyle: text.labelMedium?.copyWith(color: android ? c.link : c.ink),
       checkmarkColor: c.link,
       iconTheme: IconThemeData(color: c.ink, size: 18),
-      shape: box,
+      shape: control,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       labelPadding: const EdgeInsets.symmetric(horizontal: 8),
       elevation: 0,
@@ -326,7 +333,7 @@ ThemeData buildTheme(Brightness brightness) {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Insets.lg)),
-        shape: WidgetStatePropertyAll(box),
+        shape: WidgetStatePropertyAll(control),
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? c.sheet3 : c.action,
         ),
@@ -341,7 +348,7 @@ ThemeData buildTheme(Brightness brightness) {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Insets.md)),
-        shape: WidgetStatePropertyAll(box),
+        shape: WidgetStatePropertyAll(control),
         side: WidgetStateProperty.resolveWith(
           (states) => BorderSide(color: states.contains(WidgetState.disabled) ? c.rule : c.rule2),
         ),
@@ -356,7 +363,7 @@ ThemeData buildTheme(Brightness brightness) {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(Insets.touch, Insets.touch)),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Insets.xs)),
-        shape: WidgetStatePropertyAll(box),
+        shape: WidgetStatePropertyAll(control),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? c.muted : c.link,
         ),
@@ -373,20 +380,23 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(box),
-        side: WidgetStatePropertyAll(BorderSide(color: c.rule2)),
+        shape: WidgetStatePropertyAll(control),
+        side: WidgetStatePropertyAll(BorderSide(color: android ? c.rule : c.rule2)),
         textStyle: WidgetStatePropertyAll(text.labelMedium),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.linkSoft : c.sheet,
+          (states) => states.contains(WidgetState.selected)
+              ? (android ? c.action : c.linkSoft)
+              : (android ? c.sheet2 : c.sheet),
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.ink : c.ink2,
+          (states) =>
+              states.contains(WidgetState.selected) ? (android ? c.onAction : c.ink) : c.ink2,
         ),
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: c.sheet,
+      fillColor: android ? c.sheet2 : c.sheet,
       hintStyle: text.bodyLarge?.copyWith(color: c.muted),
       labelStyle: text.labelMedium?.copyWith(color: c.muted),
       floatingLabelStyle: text.labelMedium?.copyWith(color: c.ink2),
@@ -524,6 +534,7 @@ ThemeData buildTheme(Brightness brightness) {
 }
 
 extension LiferThemeContext on BuildContext {
+  bool get isAndroid => Theme.of(this).platform == TargetPlatform.android;
   LiferColors get colors => Theme.of(this).extension<LiferColors>()!;
   TextTheme get textStyles => Theme.of(this).textTheme;
 }

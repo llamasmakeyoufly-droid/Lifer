@@ -7,6 +7,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
@@ -45,7 +46,7 @@ class _YourTreeScreen extends ConsumerWidget {
     final tree = ref.watch(yourTreeProvider).value;
     return Scaffold(
       body: CoverPage(
-        band: const TitleBand(title: 'Tree of life'),
+        band: const TitleBand(title: 'Tree of life', scene: FieldScene.woodland),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Insets.screen, Insets.md, Insets.screen, 0),
@@ -123,7 +124,7 @@ class _GroupScreen extends ConsumerWidget {
     final total = node?.speciesTotal;
     final count = seen[id] ?? 0;
     final band = isRoot
-        ? const TitleBand(title: 'Tree of life')
+        ? const TitleBand(title: 'Tree of life', scene: FieldScene.woodland)
         : TitleBand(
             back: true,
             title: node == null ? 'Group' : _title(node, scientificFirst),

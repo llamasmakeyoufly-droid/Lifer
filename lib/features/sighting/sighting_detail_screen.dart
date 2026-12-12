@@ -9,6 +9,7 @@ import 'package:lifer/app/providers.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_photo_header.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
@@ -199,24 +200,58 @@ class _SightingDetailScreenState extends ConsumerState<SightingDetailScreen> {
         builder: (context, extra) => ListView(
           padding: EdgeInsets.only(bottom: Insets.xxl + MediaQuery.paddingOf(context).bottom),
           children: [
-            _Plate(
-              photo: photo,
-              group: group,
-              lifer: lifer,
-              number: lifer ? place?.number : null,
-              onEdit: edit,
-              onDelete: () => unawaited(_delete(item)),
-              extra: extra,
-            ),
-            if (photo != null)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
-                child: PhotoCredit(photo: photo),
+            if (context.isAndroid) ...[
+              FieldPhotoHeader(
+                photos: [?photo],
+                name: taxon?.displayName ?? sighting.recordedName,
+                actions: [
+                  HeaderIconButton(
+                    icon: Icons.edit_outlined,
+                    label: 'Edit sighting',
+                    overPhoto: true,
+                    onPressed: edit,
+                  ),
+                  HeaderIconButton(
+                    icon: Icons.delete_outline,
+                    label: 'Delete sighting',
+                    overPhoto: true,
+                    onPressed: () => unawaited(_delete(item)),
+                  ),
+                ],
               ),
+              if (lifer)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Insets.screen + extra,
+                    Insets.sm,
+                    Insets.screen + extra,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LiferLabel(number: place?.number),
+                  ),
+                ),
+            ] else ...[
+              _Plate(
+                photo: photo,
+                group: group,
+                lifer: lifer,
+                number: lifer ? place?.number : null,
+                onEdit: edit,
+                onDelete: () => unawaited(_delete(item)),
+                extra: extra,
+              ),
+              if (photo != null)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Insets.screen + extra),
+                  child: PhotoCredit(photo: photo),
+                ),
+            ],
             Padding(
               padding: EdgeInsets.fromLTRB(
                 Insets.screen + extra,
-                photo == null ? Insets.lg : Insets.xxs,
+                context.isAndroid ? Insets.sm : (photo == null ? Insets.lg : Insets.xxs),
                 Insets.screen + extra,
                 0,
               ),

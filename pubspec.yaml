@@ -43,6 +43,10 @@ flutter:
 
   assets:
     - assets/fonts/OFL-FiraSans.txt
+    - path: assets/illustrations/woodland.webp
+      platforms: [android]
+    - path: assets/illustrations/coast.webp
+      platforms: [android]
     - path: assets/illustrations/riverbank.webp
       platforms: [android]
 

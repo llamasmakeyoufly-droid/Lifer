@@ -65,13 +65,15 @@ On Android, a swift sits beside the wordmark. The date shares the header with se
 
 After the first entry, a 16:9 image opens the latest sighting. A cached or newly loaded species photo carries its full credit. Until it loads, if it fails, or when there is no photo, the illustration fills the same space without a photo credit. The names, observation and tappable route sit below it. For lists with more than one group, a thin strip shows each group’s share of the species total in the same order as the named links.
 
-The iOS layout retains the small tree on first visit and the 48 dp group glyph for an entry with no photograph. The Android illustration is excluded from other platform builds.
+The iOS layout retains the small tree on first visit and the 48 dp group glyph for an entry with no photograph. The illustrations are bundled only on Android.
 
 A hairline separates the life-list summary. The species count, new species this year and identification link share one line when space allows. The next milestone follows in a sentence. A horizontally scrollable row of links opens the corresponding groups in the tree. Each link shows a glyph, name and count at the chosen text size.
 
 Earlier sightings form a vertical list. Each row has a thumbnail, a name, a date at the recorded precision and a place when available.
 
 ### Tree and routes
+
+The Android Tree and Profile headers share Home’s swift and type. The woodland and coast illustrations are shallow 3:1 panoramas so that the first branches and settings stay in view. Both scroll away with their page. Deeper branches use the group name and route instead of another panorama.
 
 Branches are solid, 1.5 dp lines. Nodes have a 4 dp radius and a 1.5 dp ring. New nodes are filled with the action ink. A pale, unbordered wash connects a new branch. Names and explanatory text carry the meaning.
 
@@ -81,8 +83,8 @@ Routes lay names alternately above and below the line. When names cannot fit at 
 
 - Home, Tree and Profile share a 72 dp bottom navigation bar. The selected tab has a filled icon and a heavier label in the action colour. From 600 dp the destinations move to a scrollable side rail.
 - Log sighting sits alongside the tabs on every screen in the shell. Its extended button becomes a labelled plus icon with a tooltip on narrow screens, with enlarged text or in the rail. The action has its own space outside the scroll view.
-- Fields, chips, standard buttons and thumbnails use 12 dp corners. Dialogs and sheets use 20 dp.
-- Selected controls use a pale tonal fill. Field and outlined-button boundaries remain distinct, with a 2 dp focus border.
+- Android uses rounded chips and buttons, 16 dp field corners and a tinted circle for each missing thumbnail. The other platforms retain 12 dp corners. Dialogs and sheets use 20 dp.
+- Selected chips have a pale tonal fill and an action-coloured stroke. The active Android segment uses the action colour and its matching text ink. Field and outlined-button boundaries remain distinct, with a 2 dp focus border.
 - Lifer and identification labels use small unbordered tonal backgrounds.
 - Species, sighting and settings rows sit on the page with optional separators. Recessed `Well` surfaces are reserved for related facts or controls.
 
@@ -92,11 +94,13 @@ The spacing scale is 4, 8, 12, 16, 20, 24 and 40 dp. Screen margins are 16 dp. C
 
 ### Photographs
 
-Crop without stretching, preserve the source credit and licence, and allow credits to wrap. Photo links and credit links keep their separate purposes. Empty slots elsewhere in the app use the second neutral and a group glyph. Photos never block offline logging.
+Crop without stretching, preserve the source credit and licence, and allow credits to wrap. Photo links and credit links keep their separate purposes. On Android, a sighting or species opens with the same inset 16:9 image and riverbank fallback as Home. Controls stay above the photograph and credits wrap beneath it. Swiping the species gallery changes the caption along with its image. Rows use the group glyph when a thumbnail is missing. Photos never block offline logging.
 
-### Android Home artwork and test photograph
+### Android artwork and test photograph
 
 - [Riverbank](assets/illustrations/riverbank.webp) is an original illustration generated with OpenAI image generation for this screen, encoded as WebP. It is decorative and carries no information about the species or place.
+- [Woodland](assets/illustrations/woodland.webp) and [Coast](assets/illustrations/coast.webp) are original illustrations generated with OpenAI image generation in the same limited palette and linocut style. The woodland shows a sunlit oak and bluebells. The coast shows dunes and a curving beach. Both are encoded as WebP and excluded from accessibility labels.
+- Android’s adaptive icon, legacy launcher images and launch screen use the same swift silhouette as the header. The foreground vector in `android/app/src/main/res/drawable/lifer_swift.xml` follows the path in `SwiftMark`.
 - The [Blackbird test image](test/fixtures/inat/356885346.jpg) is [Melro-preto, macho, Common Blackbird, male](https://www.flickr.com/photos/181980422@N05/52790386033/) © Luiz Lapa, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [iNaturalist image](https://inaturalist-open-data.s3.amazonaws.com/photos/356885346/medium.jpg) matches the recorded taxon response. The test uses the medium JPEG and the screen crops it to 16:9. It is excluded from the app bundle.
 
 <details>

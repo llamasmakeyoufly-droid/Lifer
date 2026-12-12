@@ -6,6 +6,7 @@ import 'package:lifer/app/format.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/remote_photo.dart';
@@ -43,7 +44,7 @@ class AndroidHomeHeader extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CustomPaint(size: const Size(32, 32), painter: _Swift(colors.link)),
+                    const SwiftMark(),
                     const SizedBox(width: Insets.xxs),
                     Flexible(
                       child: Semantics(
@@ -78,54 +79,6 @@ class AndroidHomeHeader extends StatelessWidget {
   }
 }
 
-/// A small silhouette in the same ink as the wordmark.
-class _Swift extends CustomPainter {
-  const new(this.ink);
-  final Color ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bird = Path()
-      ..moveTo(31, 7)
-      ..quadraticBezierTo(27, 5, 23, 9)
-      ..cubicTo(17, 9, 13, 3, 1, 4)
-      ..quadraticBezierTo(10, 7, 16, 15)
-      ..lineTo(3, 23)
-      ..lineTo(14, 20)
-      ..lineTo(9, 27)
-      ..lineTo(21, 18)
-      ..quadraticBezierTo(24, 22, 24, 31)
-      ..quadraticBezierTo(29, 23, 26, 13)
-      ..quadraticBezierTo(27, 9, 31, 7)
-      ..close();
-    canvas.drawPath(bird, Paint()..color = ink);
-  }
-
-  @override
-  bool shouldRepaint(_Swift oldDelegate) => ink != oldDelegate.ink;
-}
-
-/// Decorative artwork, bundled only for Android. It never represents
-/// photographic evidence, a location or a species identification.
-class Riverbank extends StatelessWidget {
-  const new({super.key});
-
-  static const asset = 'assets/illustrations/riverbank.webp';
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      asset,
-      width: double.infinity,
-      height: double.infinity,
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-      color: Theme.of(context).brightness == Brightness.dark ? const Color(0x420E211C) : null,
-      colorBlendMode: BlendMode.srcATop,
-    );
-  }
-}
-
 /// The credit belongs to the downloaded image only. Both the artwork and
 /// the photo open the sighting, including while a download is pending.
 class AndroidSightingMedia extends StatelessWidget {
@@ -154,7 +107,7 @@ class AndroidSightingMedia extends StatelessWidget {
       );
     }
 
-    final art = media(const Riverbank());
+    final art = media(const FieldLandscape(FieldScene.riverbank));
     if (photo == null) return art;
     final url = photo.urlLarge ?? photo.urlMedium ?? photo.urlSquare;
     if (url == null || url.isEmpty) return art;
@@ -184,7 +137,7 @@ class AndroidWelcome extends StatelessWidget {
       children: [
         const ClipRRect(
           borderRadius: BorderRadius.all(Radius.circular(Radii.sheet)),
-          child: AspectRatio(aspectRatio: 1.45, child: Riverbank()),
+          child: AspectRatio(aspectRatio: 1.45, child: FieldLandscape(FieldScene.riverbank)),
         ),
         const SizedBox(height: Insets.xl),
         Semantics(header: true, child: Text('Start your list', style: text.headlineLarge)),

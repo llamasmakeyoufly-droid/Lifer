@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:lifer/app/widgets/map.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
@@ -26,7 +27,7 @@ void main() {
   testApp('an empty list invites the first sighting', (app) async {
     expect(find.text('Start your list'), findsOneWidget);
     expect(find.text('Your first milestone is 10 species.'), findsOneWidget);
-    expect(find.byType(Riverbank), findsOneWidget);
+    expect(find.byType(FieldLandscape), findsOneWidget);
     expect(find.text('Log sighting'), findsOneWidget);
     await app.tester.tap(find.text('Log sighting'));
     await app.tester.pumpAndSettle();
@@ -110,15 +111,16 @@ void main() {
     },
     (app) async {
       await app.go(Routes.home);
-      final art = find.byType(Riverbank);
+      final art = find.byType(FieldLandscape);
       final credit = find.byType(PhotoCredit);
       expect(app.tester.getSize(art).aspectRatio, closeTo(16 / 9, 0.01));
       expect(credit, findsNothing);
       await app.tester.tap(art);
       await app.tester.pumpAndSettle();
       expect(find.byTooltip('Edit sighting'), findsOneWidget);
-      expect(app.tester.widget<PhotoCredit>(credit).linked, isTrue);
-      expect(find.textContaining('CC BY'), findsOneWidget);
+      expect(art, findsOneWidget);
+      expect(credit, findsNothing);
+      expect(find.textContaining('CC BY'), findsNothing);
     },
   );
 
@@ -173,10 +175,10 @@ void main() {
       if (succeeds) {
         expect(tester.widget<PhotoCredit>(credit).linked, isFalse);
         expect(find.textContaining('CC BY'), findsOneWidget);
-        expect(find.byType(Riverbank), findsNothing);
+        expect(find.byType(FieldLandscape), findsNothing);
       } else {
         expect(credit, findsNothing);
-        expect(find.byType(Riverbank), findsOneWidget);
+        expect(find.byType(FieldLandscape), findsOneWidget);
       }
       final media = find.byType(AspectRatio);
       expect(tester.getSize(media).aspectRatio, closeTo(16 / 9, 0.01));

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="54"
+    android:viewportHeight="54">
+    <!-- Same 32-unit silhouette as SwiftMark in field_guide.dart. -->
+    <group android:translateX="11" android:translateY="10">
+        <path
+            android:fillColor="#F8F9F6"
+            android:pathData="M31,7 Q27,5 23,9 C17,9 13,3 1,4 Q10,7 16,15 L3,23 L14,20 L9,27 L21,18 Q24,22 24,31 Q29,23 26,13 Q27,9 31,7 Z" />
+    </group>
+</vector>

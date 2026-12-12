@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
+import 'package:lifer/app/widgets/field_guide.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Status-bar icons that read on [background], over a clear status bar.
@@ -81,6 +82,7 @@ class TitleBand extends StatelessWidget {
     required this.title,
     super.key,
     this.back = false,
+    this.scene,
     this.actions = const [],
     this.below = const [],
   });
@@ -89,19 +91,22 @@ class TitleBand extends StatelessWidget {
 
   /// Shows a back button before the title.
   final bool back;
+  final FieldScene? scene;
   final List<Widget> actions;
   final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
+    final android = context.isAndroid;
+    final scene = android ? this.scene : null;
     final ink = context.colors.ink;
     return CoverBand(
       // With a back button, its glyph sits on the screen margin.
       padding: EdgeInsetsDirectional.fromSTEB(
         back ? Insets.xxs : Insets.screen,
-        Insets.xxs,
-        Insets.xxs,
-        Insets.md,
+        scene == null ? Insets.xxs : Insets.xs,
+        scene == null ? Insets.xxs : Insets.screen,
+        scene == null ? Insets.md : Insets.xxs,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,12 +116,21 @@ class TitleBand extends StatelessWidget {
             child: Row(
               children: [
                 if (back) const BackButton(),
+                if (scene != null) ...[const SwiftMark(), const SizedBox(width: Insets.xxs)],
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
                       title,
-                      style: context.textStyles.headlineLarge?.copyWith(color: ink),
+                      style: scene == null
+                          ? context.textStyles.headlineLarge?.copyWith(
+                              color: android ? context.colors.link : ink,
+                            )
+                          : context.textStyles.wordmark.copyWith(
+                              color: context.colors.link,
+                              fontSize: 29,
+                              letterSpacing: -0.9,
+                            ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -126,6 +140,14 @@ class TitleBand extends StatelessWidget {
               ],
             ),
           ),
+          if (scene != null) ...[
+            const SizedBox(height: Insets.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.sheet),
+              child: AspectRatio(aspectRatio: 3, child: FieldLandscape(scene)),
+            ),
+            if (below.isNotEmpty) const SizedBox(height: Insets.md),
+          ],
           if (below.isNotEmpty)
             Padding(
               padding: EdgeInsetsDirectional.only(start: back ? Insets.touch : 0, end: Insets.sm),
