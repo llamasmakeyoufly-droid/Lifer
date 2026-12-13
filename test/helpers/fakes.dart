@@ -175,7 +175,7 @@ Dio fakeDio(FakeAdapter adapter, {FakeClock? clock, String userAgent = 'Lifer/te
   return (inat: INatClient(dio), gbif: GbifClient(dio), adapter: adapter);
 }
 
-const allFixtures = [
+const allFixtures = <String>[
   'inat/autocomplete_wren.json',
   'inat/autocomplete_blackbird.json',
   'inat/taxon_12716.json',
@@ -194,6 +194,27 @@ const allFixtures = [
   'inat/species_count_151817.json',
   'inat/species_count_3.json',
   'gbif/match_turdus_merula.json',
+  ...checklistFixtures,
+];
+
+/// A checklist of the dragonflies and damselflies of Norfolk (place 30379,
+/// taxon 47792), found from Norwich, with its boundary, families, photos,
+/// the records of December and September, and Europe, where two of its
+/// species' statuses apply.
+const checklistFixtures = [
+  'inat/places_search_norfolk.json',
+  'inat/places_near_norwich.json',
+  'inat/places_around_norwich.json',
+  'inat/place_area_30379.json',
+  'inat/species_counts_30379_47792.json',
+  'inat/species_total_30379_47792.json',
+  'inat/introduced_30379_47792.json',
+  'inat/month_12_30379_47792.json',
+  'inat/month_9_30379_47792.json',
+  'inat/families_47792.json',
+  'inat/photos_30379_47792.json',
+  'inat/histogram_55625_30379.json',
+  'inat/place_97391.json',
 ];
 
 /// The names the fixtures were recorded with: English, United Kingdom.

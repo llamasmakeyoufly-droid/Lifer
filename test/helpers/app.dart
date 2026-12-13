@@ -10,6 +10,7 @@ import 'package:lifer/app/router.dart';
 import 'package:lifer/app/widgets/remote_photo.dart';
 import 'package:lifer/data/db/database.dart';
 
+import 'checklists.dart';
 import 'fakes.dart';
 
 /// A widget test of the whole app, started at [location] once [seed] has
@@ -34,7 +35,7 @@ void testApp(
 /// network answered from the recorded fixtures and the clock stopped at noon
 /// on 9 December 2026.
 class TestApp {
-  new _(this.tester, this.container, this.db, this.adapter, this.clock, this.files);
+  new _(this.tester, this.container, this.db, this.adapter, this.clock, this.files, this.locator);
 
   final WidgetTester tester;
   final ProviderContainer container;
@@ -46,6 +47,9 @@ class TestApp {
 
   /// What the app shared, and the file it gets when it asks for one.
   final FakeFiles files;
+
+  /// Where the phone is: Norwich, until a test moves it.
+  final FakeLocator locator;
 
   GoRouter get router => container.read(routerProvider);
 
@@ -71,6 +75,7 @@ class TestApp {
     final adapter = FakeAdapter.fixtures(fixtures);
     final clock = FakeClock(DateTime(2026, 12, 9, 12));
     final files = FakeFiles();
+    final locator = FakeLocator();
     final container = ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(clock.call),
@@ -79,6 +84,7 @@ class TestApp {
         networkPhotosProvider.overrideWithValue(enableCachedPhotos),
         autoTaxonomyRefreshProvider.overrideWithValue(false),
         filesProvider.overrideWithValue(files),
+        locatorProvider.overrideWithValue(locator),
       ],
       retry: (retryCount, error) => null,
     );
@@ -88,7 +94,7 @@ class TestApp {
     );
     if (location != '/') container.read(routerProvider).go(location);
     await tester.pumpAndSettle();
-    return TestApp._(tester, container, db, adapter, clock, files);
+    return TestApp._(tester, container, db, adapter, clock, files, locator);
   }
 
   /// Unmounts the app, disposes its providers and closes the database.

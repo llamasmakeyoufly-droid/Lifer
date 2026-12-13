@@ -19,6 +19,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabTree => 'Tree';
 
   @override
+  String get tabLists => 'Lists';
+
+  @override
   String get tabProfile => 'Profile';
 
   @override

@@ -36,6 +36,18 @@ abstract final class Credits {
     _ => null,
   };
 
+  /// A status on the IUCN scale, as iNaturalist gives it for any authority
+  /// (20 → "Near Threatened"). Least concern and unknown give null.
+  static String? iucnLevelLabel(int? level) => switch (level) {
+    20 => 'Near Threatened',
+    30 => 'Vulnerable',
+    40 => 'Endangered',
+    50 => 'Critically Endangered',
+    60 => 'Extinct in the Wild',
+    70 => 'Extinct',
+    _ => null,
+  };
+
   /// "native" → "Native to the United Kingdom".
   static String? establishment(String? means, String regionName) {
     if (means == null || means.isEmpty) return null;

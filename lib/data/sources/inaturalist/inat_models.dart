@@ -1,5 +1,6 @@
-/// Data transfer objects for the iNaturalist API v1. Only the data layer sees
-/// these; everything else works with database rows.
+/// Data transfer objects for the iNaturalist API (v1, and v2 with the same
+/// field names). Only the data layer sees these; everything else works with
+/// database rows.
 library;
 
 List<T> _list<T>(Object? value, T Function(Map<String, dynamic>) parse) {
@@ -16,6 +17,12 @@ List<int> _ints(Object? value) => value is List
           if (v is num) v.toInt(),
       ]
     : const [];
+
+int? _placeIdOf(Map<String, dynamic> json) {
+  final place = json['place'];
+  final id = place is Map<String, dynamic> ? place['id'] : json['place_id'];
+  return (id as num?)?.toInt();
+}
 
 /// The IUCN Red List's global assessment among a taxon's statuses.
 String? _globalIucnStatus(Object? statuses) {
@@ -97,7 +104,8 @@ class INatTaxon {
     this.taxonPhotos = const [],
     this.ancestors = const [],
     this.establishmentMeans,
-    this.conservationStatusName,
+    this.establishmentPlaceId,
+    this.conservationStatus,
     this.iucnStatus,
     this.children = const [],
     this.isDetailed = false,
@@ -139,8 +147,11 @@ class INatTaxon {
       establishmentMeans: establishment is Map<String, dynamic>
           ? establishment['establishment_means'] as String?
           : null,
-      conservationStatusName: conservation is Map<String, dynamic>
-          ? conservation['status_name'] as String?
+      establishmentPlaceId: establishment is Map<String, dynamic>
+          ? _placeIdOf(establishment)
+          : null,
+      conservationStatus: conservation is Map<String, dynamic>
+          ? INatConservationStatus.fromJson(conservation)
           : null,
       iucnStatus: _globalIucnStatus(json['conservation_statuses']),
       children: _list(json['children'], INatTaxon.fromJson),
@@ -183,9 +194,15 @@ class INatTaxon {
   /// Full ancestor records (detail responses only), root first, without Life.
   final List<INatTaxon> ancestors;
 
-  /// `native`, `introduced`, `endemic`… in the preferred place.
+  /// `native`, `introduced`, `endemic`… in the preferred place or, in
+  /// species counts, the place searched.
   final String? establishmentMeans;
-  final String? conservationStatusName;
+
+  /// The place [establishmentMeans] was recorded for.
+  final int? establishmentPlaceId;
+
+  /// The status iNaturalist picked as most relevant to the place in question.
+  final INatConservationStatus? conservationStatus;
 
   /// The global IUCN Red List category, such as `LC` (detail records only).
   final String? iucnStatus;
@@ -208,4 +225,116 @@ class INatPage {
 
   final int totalResults;
   final List<INatTaxon> results;
+}
+
+/// A conservation status from one authority, such as the IUCN Red List or a
+/// national red list, with its equivalent on the IUCN scale.
+class INatConservationStatus {
+  const new({required this.authority, this.iucn, this.status, this.placeId});
+
+  factory fromJson(Map<String, dynamic> json) => INatConservationStatus(
+    authority: json['authority'] as String? ?? '',
+    iucn: (json['iucn'] as num?)?.toInt(),
+    status: json['status'] as String?,
+    placeId: _placeIdOf(json),
+  );
+
+  /// For example "IUCN Red List" or "2014 A Vascular Plant Red List for England".
+  final String authority;
+
+  /// The IUCN equivalent: 5 data deficient, 10 least concern, 20 near
+  /// threatened, 30 vulnerable, 40 endangered, 50 critically endangered,
+  /// 60 extinct in the wild, 70 extinct.
+  final int? iucn;
+
+  /// The authority's own code, such as `vu` or `S2`.
+  final String? status;
+
+  /// The place the status applies to; null for a global assessment.
+  final int? placeId;
+}
+
+/// A place: a country, region, county or park, or an area drawn by the
+/// iNaturalist community, with its boundary.
+class INatPlace {
+  const new({
+    required this.id,
+    required this.name,
+    required this.displayName,
+    required this.ancestorPlaceIds,
+    this.adminLevel,
+    this.bboxArea,
+    this.geometry,
+    this.isCommunity = false,
+  });
+
+  factory fromJson(Map<String, dynamic> json) {
+    final id = (json['id'] as num).toInt();
+    final ancestors = [..._ints(json['ancestor_place_ids'])];
+    if (ancestors.isEmpty || ancestors.last != id) ancestors.add(id);
+    final geometry = json['geometry_geojson'];
+    final adminLevel = (json['admin_level'] as num?)?.toInt();
+    final name = json['name'] as String? ?? '';
+    return INatPlace(
+      id: id,
+      name: name,
+      displayName: json['display_name'] as String? ?? name,
+      ancestorPlaceIds: ancestors,
+      adminLevel: adminLevel,
+      bboxArea: (json['bbox_area'] as num?)?.toDouble(),
+      geometry: geometry is Map<String, dynamic> ? geometry : null,
+      // Standard places have an administrative level; community places do not.
+      isCommunity: adminLevel == null,
+    );
+  }
+
+  final int id;
+
+  /// For example "Norfolk".
+  final String name;
+
+  /// For example "Norfolk, England, GB".
+  final String displayName;
+
+  /// The places this one lies within, largest first, ending with itself.
+  final List<int> ancestorPlaceIds;
+
+  /// -10 continent, 0 country, 10 state or region, 20 county, 30 town, 100
+  /// park; null for community places.
+  final int? adminLevel;
+
+  /// The bounding box's area in square degrees, for ordering by size.
+  final double? bboxArea;
+
+  /// The boundary as a GeoJSON Polygon or MultiPolygon, when asked for.
+  final Map<String, dynamic>? geometry;
+
+  /// Drawn by an iNaturalist user rather than taken from official boundaries.
+  final bool isCommunity;
+}
+
+/// A species and how many research-grade records it has in the search area.
+class INatSpeciesCount {
+  const new({required this.count, required this.taxon});
+
+  factory fromJson(Map<String, dynamic> json) => INatSpeciesCount(
+    count: (json['count'] as num?)?.toInt() ?? 0,
+    taxon: INatTaxon.fromJson(json['taxon'] as Map<String, dynamic>),
+  );
+
+  final int count;
+  final INatTaxon taxon;
+}
+
+/// A page of species counts.
+class INatSpeciesCountPage {
+  const new({required this.totalResults, required this.results});
+
+  factory fromJson(Map<String, dynamic> json) => INatSpeciesCountPage(
+    totalResults: (json['total_results'] as num?)?.toInt() ?? 0,
+    results: _list(json['results'], INatSpeciesCount.fromJson),
+  );
+
+  final int totalResults;
+  final List<INatSpeciesCount> results;
 }

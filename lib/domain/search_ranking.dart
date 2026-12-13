@@ -26,7 +26,7 @@ class RankFacts {
   /// Already on your list or in your sightings.
   final bool seen;
 
-  /// Records in your local pack (milestone 2).
+  /// Records in the places of your checklists.
   final int? localRecords;
   final bool isActive;
 }
@@ -70,7 +70,7 @@ MatchQuality matchQuality(String query, String? name) {
 }
 
 /// Orders search results (docs/03-architecture.md, "Search"):
-/// exact name first, then species in your local pack, then ones you have
+/// exact name first, then species recorded around you, then ones you have
 /// seen, then how well the words match, then species rank, then popularity.
 List<T> rankSearchResults<T>(String query, Iterable<T> items, RankFacts Function(T item) facts) {
   final scored = [for (final item in items) (item: item, key: _sortKey(query, facts(item)))]

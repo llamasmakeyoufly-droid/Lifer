@@ -1,0 +1,165 @@
+{
+ "request": "https://api.inaturalist.org/v2/search?q=Norfolk&sources=places&per_page=10&fields=(place:(id:!t,name:!t,display_name:!t,admin_level:!t,bbox_area:!t,ancestor_place_ids:!t))",
+ "status": 200,
+ "body": {
+  "total_results": 27,
+  "page": 1,
+  "per_page": 10,
+  "results": [
+   {
+    "type": "place",
+    "place": {
+     "id": 7333,
+     "name": "Norfolk Island",
+     "display_name": "Norfolk Island",
+     "admin_level": 0,
+     "bbox_area": 0.04233876191287349,
+     "ancestor_place_ids": [
+      97393,
+      7333
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 2264,
+     "name": "Norfolk",
+     "display_name": "Norfolk County, US, MA",
+     "admin_level": 20,
+     "bbox_area": 0.322792146000083,
+     "ancestor_place_ids": [
+      97394,
+      1,
+      2,
+      2264
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 30379,
+     "name": "Norfolk",
+     "display_name": "Norfolk, England, GB",
+     "admin_level": 20,
+     "bbox_area": 1.119434869853601,
+     "ancestor_place_ids": [
+      97391,
+      6857,
+      6858,
+      30379
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 154484,
+     "name": "Norfolk",
+     "display_name": "Norfolk, ON, CA",
+     "admin_level": null,
+     "bbox_area": 0.564937283484,
+     "ancestor_place_ids": [
+      97394,
+      6712,
+      6883,
+      154484
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 207092,
+     "name": "Norfolk Forest Complex KBA (ON009)",
+     "display_name": "Norfolk Forest Complex KBA (ON009) v2",
+     "admin_level": null,
+     "bbox_area": 0.118554909355833,
+     "ancestor_place_ids": null
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 118830,
+     "name": "Norfolk Forest Complex - 2017 BioBlitz boundary",
+     "display_name": "Norfolk Forest Complex - 2017 BioBlitz boundary",
+     "admin_level": null,
+     "bbox_area": 0.07289179012549633,
+     "ancestor_place_ids": [
+      97394,
+      6712,
+      6883,
+      118830
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 13516,
+     "name": "Norfolk",
+     "display_name": "Norfolk County, US, VA",
+     "admin_level": 20,
+     "bbox_area": 0.046600648913,
+     "ancestor_place_ids": [
+      97394,
+      1,
+      7,
+      13516
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 49185,
+     "name": "Haldimand-Norfolk",
+     "display_name": "Haldimand-Norfolk, CA, ON",
+     "admin_level": 20,
+     "bbox_area": 0.7772755639455041,
+     "ancestor_place_ids": [
+      97394,
+      6712,
+      6883,
+      49185
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 147119,
+     "name": "Norfolk Forests and Long Point Wetlands",
+     "display_name": "Norfolk Forests and Long Point Wetlands, ON, CA",
+     "admin_level": null,
+     "bbox_area": 0.08068588767536508,
+     "ancestor_place_ids": [
+      97394,
+      6712,
+      6883,
+      147115,
+      147119
+     ]
+    }
+   },
+   {
+    "type": "place",
+    "place": {
+     "id": 147115,
+     "name": "Southern Norfolk Sand Plain Natural Area",
+     "display_name": "Southern Norfolk Sand Plain Natural Area, ON, CA",
+     "admin_level": null,
+     "bbox_area": 0.3019868343129723,
+     "ancestor_place_ids": [
+      97394,
+      6712,
+      6883,
+      147115
+     ]
+    }
+   }
+  ]
+ }
+}

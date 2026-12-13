@@ -2,6 +2,7 @@
 abstract final class Routes {
   static const home = '/';
   static const tree = '/tree';
+  static const lists = '/lists';
   static const profile = '/profile';
   static const credits = '/profile/credits';
   static const updates = '/updates';
@@ -14,6 +15,11 @@ abstract final class Routes {
 
   /// Search, then return the choice to the screen that asked.
   static const pick = '/add?mode=pick';
+
+  /// Choose a place and a group for a new checklist.
+  static const newChecklist = '/lists/new';
+
+  static String checklist(String id) => '/lists/$id';
 
   static String taxon(String taxonId) => '/taxon/${Uri.encodeComponent(taxonId)}';
 

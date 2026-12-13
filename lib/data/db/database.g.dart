@@ -5979,11 +5979,11 @@ class TaxonomyChangesCompanion extends UpdateCompanion<TaxonomyChangeRow> {
   }
 }
 
-class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
+class Checklists extends Table with TableInfo<Checklists, ChecklistRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  LocalPacks(this.attachedDatabase, [this._alias]);
+  Checklists(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
@@ -6002,30 +6002,111 @@ class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _centerLatMeta = const VerificationMeta('centerLat');
-  late final GeneratedColumn<double> centerLat = GeneratedColumn<double>(
-    'center_lat',
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
+  late final GeneratedColumn<int> placeId = GeneratedColumn<int>(
+    'place_id',
     aliasedName,
     false,
-    type: DriftSqlType.double,
+    type: DriftSqlType.int,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _centerLngMeta = const VerificationMeta('centerLng');
-  late final GeneratedColumn<double> centerLng = GeneratedColumn<double>(
-    'center_lng',
+  static const VerificationMeta _placeNameMeta = const VerificationMeta('placeName');
+  late final GeneratedColumn<String> placeName = GeneratedColumn<String>(
+    'place_name',
     aliasedName,
     false,
-    type: DriftSqlType.double,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _radiusKmMeta = const VerificationMeta('radiusKm');
-  late final GeneratedColumn<double> radiusKm = GeneratedColumn<double>(
-    'radius_km',
+  static const VerificationMeta _placeLabelMeta = const VerificationMeta('placeLabel');
+  late final GeneratedColumn<String> placeLabel = GeneratedColumn<String>(
+    'place_label',
     aliasedName,
     false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _placeAncestryMeta = const VerificationMeta('placeAncestry');
+  late final GeneratedColumn<String> placeAncestry = GeneratedColumn<String>(
+    'place_ancestry',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _areaMeta = const VerificationMeta('area');
+  late final GeneratedColumn<String> area = GeneratedColumn<String>(
+    'area',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _minLatMeta = const VerificationMeta('minLat');
+  late final GeneratedColumn<double> minLat = GeneratedColumn<double>(
+    'min_lat',
+    aliasedName,
+    true,
     type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _minLngMeta = const VerificationMeta('minLng');
+  late final GeneratedColumn<double> minLng = GeneratedColumn<double>(
+    'min_lng',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _maxLatMeta = const VerificationMeta('maxLat');
+  late final GeneratedColumn<double> maxLat = GeneratedColumn<double>(
+    'max_lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _maxLngMeta = const VerificationMeta('maxLng');
+  late final GeneratedColumn<double> maxLng = GeneratedColumn<double>(
+    'max_lng',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _groupTaxonIdMeta = const VerificationMeta('groupTaxonId');
+  late final GeneratedColumn<String> groupTaxonId = GeneratedColumn<String>(
+    'group_taxon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _withoutTaxonIdMeta = const VerificationMeta('withoutTaxonId');
+  late final GeneratedColumn<String> withoutTaxonId = GeneratedColumn<String>(
+    'without_taxon_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _groupLabelMeta = const VerificationMeta('groupLabel');
+  late final GeneratedColumn<String> groupLabel = GeneratedColumn<String>(
+    'group_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
@@ -6035,12 +6116,59 @@ class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _recordCountMeta = const VerificationMeta('recordCount');
+  late final GeneratedColumn<int> recordCount = GeneratedColumn<int>(
+    'record_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _seasonMonthMeta = const VerificationMeta('seasonMonth');
+  late final GeneratedColumn<int> seasonMonth = GeneratedColumn<int>(
+    'season_month',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _seasonRecordsMeta = const VerificationMeta('seasonRecords');
+  late final GeneratedColumn<int> seasonRecords = GeneratedColumn<int>(
+    'season_records',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _builtAtMeta = const VerificationMeta('builtAt');
   late final GeneratedColumn<int> builtAt = GeneratedColumn<int>(
     'built_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -6051,20 +6179,34 @@ class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    centerLat,
-    centerLng,
-    radiusKm,
+    placeId,
+    placeName,
+    placeLabel,
+    placeAncestry,
+    area,
+    minLat,
+    minLng,
+    maxLat,
+    maxLng,
+    groupTaxonId,
+    withoutTaxonId,
+    groupLabel,
     speciesCount,
+    recordCount,
+    seasonMonth,
+    seasonRecords,
     builtAt,
+    createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'local_packs';
+  static const String $name = 'checklists';
   @override
   VerificationContext validateIntegrity(
-    Insertable<LocalPackRow> instance, {
+    Insertable<ChecklistRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -6079,42 +6221,114 @@ class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (data.containsKey('center_lat')) {
-      context.handle(
-        _centerLatMeta,
-        centerLat.isAcceptableOrUnknown(data['center_lat']!, _centerLatMeta),
-      );
+    if (data.containsKey('place_id')) {
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
     } else if (isInserting) {
-      context.missing(_centerLatMeta);
+      context.missing(_placeIdMeta);
     }
-    if (data.containsKey('center_lng')) {
+    if (data.containsKey('place_name')) {
       context.handle(
-        _centerLngMeta,
-        centerLng.isAcceptableOrUnknown(data['center_lng']!, _centerLngMeta),
+        _placeNameMeta,
+        placeName.isAcceptableOrUnknown(data['place_name']!, _placeNameMeta),
       );
     } else if (isInserting) {
-      context.missing(_centerLngMeta);
+      context.missing(_placeNameMeta);
     }
-    if (data.containsKey('radius_km')) {
+    if (data.containsKey('place_label')) {
       context.handle(
-        _radiusKmMeta,
-        radiusKm.isAcceptableOrUnknown(data['radius_km']!, _radiusKmMeta),
+        _placeLabelMeta,
+        placeLabel.isAcceptableOrUnknown(data['place_label']!, _placeLabelMeta),
       );
     } else if (isInserting) {
-      context.missing(_radiusKmMeta);
+      context.missing(_placeLabelMeta);
+    }
+    if (data.containsKey('place_ancestry')) {
+      context.handle(
+        _placeAncestryMeta,
+        placeAncestry.isAcceptableOrUnknown(data['place_ancestry']!, _placeAncestryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_placeAncestryMeta);
+    }
+    if (data.containsKey('area')) {
+      context.handle(_areaMeta, area.isAcceptableOrUnknown(data['area']!, _areaMeta));
+    }
+    if (data.containsKey('min_lat')) {
+      context.handle(_minLatMeta, minLat.isAcceptableOrUnknown(data['min_lat']!, _minLatMeta));
+    }
+    if (data.containsKey('min_lng')) {
+      context.handle(_minLngMeta, minLng.isAcceptableOrUnknown(data['min_lng']!, _minLngMeta));
+    }
+    if (data.containsKey('max_lat')) {
+      context.handle(_maxLatMeta, maxLat.isAcceptableOrUnknown(data['max_lat']!, _maxLatMeta));
+    }
+    if (data.containsKey('max_lng')) {
+      context.handle(_maxLngMeta, maxLng.isAcceptableOrUnknown(data['max_lng']!, _maxLngMeta));
+    }
+    if (data.containsKey('group_taxon_id')) {
+      context.handle(
+        _groupTaxonIdMeta,
+        groupTaxonId.isAcceptableOrUnknown(data['group_taxon_id']!, _groupTaxonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupTaxonIdMeta);
+    }
+    if (data.containsKey('without_taxon_id')) {
+      context.handle(
+        _withoutTaxonIdMeta,
+        withoutTaxonId.isAcceptableOrUnknown(data['without_taxon_id']!, _withoutTaxonIdMeta),
+      );
+    }
+    if (data.containsKey('group_label')) {
+      context.handle(
+        _groupLabelMeta,
+        groupLabel.isAcceptableOrUnknown(data['group_label']!, _groupLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupLabelMeta);
     }
     if (data.containsKey('species_count')) {
       context.handle(
         _speciesCountMeta,
         speciesCount.isAcceptableOrUnknown(data['species_count']!, _speciesCountMeta),
       );
-    } else if (isInserting) {
-      context.missing(_speciesCountMeta);
+    }
+    if (data.containsKey('record_count')) {
+      context.handle(
+        _recordCountMeta,
+        recordCount.isAcceptableOrUnknown(data['record_count']!, _recordCountMeta),
+      );
+    }
+    if (data.containsKey('season_month')) {
+      context.handle(
+        _seasonMonthMeta,
+        seasonMonth.isAcceptableOrUnknown(data['season_month']!, _seasonMonthMeta),
+      );
+    }
+    if (data.containsKey('season_records')) {
+      context.handle(
+        _seasonRecordsMeta,
+        seasonRecords.isAcceptableOrUnknown(data['season_records']!, _seasonRecordsMeta),
+      );
     }
     if (data.containsKey('built_at')) {
       context.handle(_builtAtMeta, builtAt.isAcceptableOrUnknown(data['built_at']!, _builtAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
-      context.missing(_builtAtMeta);
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
     }
     return context;
   }
@@ -6122,95 +6336,270 @@ class LocalPacks extends Table with TableInfo<LocalPacks, LocalPackRow> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  LocalPackRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ChecklistRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LocalPackRow(
+    return ChecklistRow(
       id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      centerLat: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}center_lat'],
+      placeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place_id'],
       )!,
-      centerLng: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}center_lng'],
+      placeName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place_name'],
       )!,
-      radiusKm: attachedDatabase.typeMapping.read(
+      placeLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place_label'],
+      )!,
+      placeAncestry: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place_ancestry'],
+      )!,
+      area: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}area']),
+      minLat: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
-        data['${effectivePrefix}radius_km'],
+        data['${effectivePrefix}min_lat'],
+      ),
+      minLng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min_lng'],
+      ),
+      maxLat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}max_lat'],
+      ),
+      maxLng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}max_lng'],
+      ),
+      groupTaxonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_taxon_id'],
+      )!,
+      withoutTaxonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}without_taxon_id'],
+      ),
+      groupLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_label'],
       )!,
       speciesCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}species_count'],
       )!,
+      recordCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}record_count'],
+      )!,
+      seasonMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season_month'],
+      ),
+      seasonRecords: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season_records'],
+      ),
       builtAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}built_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
       )!,
     );
   }
 
   @override
-  LocalPacks createAlias(String alias) {
-    return LocalPacks(attachedDatabase, alias);
+  Checklists createAlias(String alias) {
+    return Checklists(attachedDatabase, alias);
   }
 
   @override
   bool get dontWriteConstraints => true;
 }
 
-class LocalPackRow extends DataClass implements Insertable<LocalPackRow> {
+class ChecklistRow extends DataClass implements Insertable<ChecklistRow> {
   final String id;
+
+  /// UUIDv7
   final String name;
-  final double centerLat;
-  final double centerLng;
-  final double radiusKm;
+
+  /// 'Birds of Norfolk'
+  final int placeId;
+
+  /// iNaturalist place ID, e.g. 30379
+  final String placeName;
+
+  /// 'Norfolk'
+  final String placeLabel;
+
+  /// 'Norfolk, England, GB'
+  final String placeAncestry;
+
+  /// ',97391,6857,6858,30379,': the places it lies in, and itself
+  final String? area;
+
+  /// the place's boundary as a GeoJSON geometry
+  final double? minLat;
+
+  /// the boundary's bounding box
+  final double? minLng;
+  final double? maxLat;
+  final double? maxLng;
+  final String groupTaxonId;
+
+  /// 'inat:3' (birds)
+  final String? withoutTaxonId;
+
+  /// a group left out, e.g. 'inat:47224' (butterflies, for moths)
+  final String groupLabel;
+
+  /// 'Birds'
   final int speciesCount;
-  final int builtAt;
-  const LocalPackRow({
+  final int recordCount;
+
+  /// research-grade records behind the list
+  final int? seasonMonth;
+
+  /// the month season_records counts, 1–12
+  final int? seasonRecords;
+
+  /// records in that month, every species
+  final int? builtAt;
+
+  /// NULL until the species have been downloaded
+  final int createdAt;
+  final int updatedAt;
+  const ChecklistRow({
     required this.id,
     required this.name,
-    required this.centerLat,
-    required this.centerLng,
-    required this.radiusKm,
+    required this.placeId,
+    required this.placeName,
+    required this.placeLabel,
+    required this.placeAncestry,
+    this.area,
+    this.minLat,
+    this.minLng,
+    this.maxLat,
+    this.maxLng,
+    required this.groupTaxonId,
+    this.withoutTaxonId,
+    required this.groupLabel,
     required this.speciesCount,
-    required this.builtAt,
+    required this.recordCount,
+    this.seasonMonth,
+    this.seasonRecords,
+    this.builtAt,
+    required this.createdAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
-    map['center_lat'] = Variable<double>(centerLat);
-    map['center_lng'] = Variable<double>(centerLng);
-    map['radius_km'] = Variable<double>(radiusKm);
+    map['place_id'] = Variable<int>(placeId);
+    map['place_name'] = Variable<String>(placeName);
+    map['place_label'] = Variable<String>(placeLabel);
+    map['place_ancestry'] = Variable<String>(placeAncestry);
+    if (!nullToAbsent || area != null) {
+      map['area'] = Variable<String>(area);
+    }
+    if (!nullToAbsent || minLat != null) {
+      map['min_lat'] = Variable<double>(minLat);
+    }
+    if (!nullToAbsent || minLng != null) {
+      map['min_lng'] = Variable<double>(minLng);
+    }
+    if (!nullToAbsent || maxLat != null) {
+      map['max_lat'] = Variable<double>(maxLat);
+    }
+    if (!nullToAbsent || maxLng != null) {
+      map['max_lng'] = Variable<double>(maxLng);
+    }
+    map['group_taxon_id'] = Variable<String>(groupTaxonId);
+    if (!nullToAbsent || withoutTaxonId != null) {
+      map['without_taxon_id'] = Variable<String>(withoutTaxonId);
+    }
+    map['group_label'] = Variable<String>(groupLabel);
     map['species_count'] = Variable<int>(speciesCount);
-    map['built_at'] = Variable<int>(builtAt);
+    map['record_count'] = Variable<int>(recordCount);
+    if (!nullToAbsent || seasonMonth != null) {
+      map['season_month'] = Variable<int>(seasonMonth);
+    }
+    if (!nullToAbsent || seasonRecords != null) {
+      map['season_records'] = Variable<int>(seasonRecords);
+    }
+    if (!nullToAbsent || builtAt != null) {
+      map['built_at'] = Variable<int>(builtAt);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
-  LocalPacksCompanion toCompanion(bool nullToAbsent) {
-    return LocalPacksCompanion(
+  ChecklistsCompanion toCompanion(bool nullToAbsent) {
+    return ChecklistsCompanion(
       id: Value(id),
       name: Value(name),
-      centerLat: Value(centerLat),
-      centerLng: Value(centerLng),
-      radiusKm: Value(radiusKm),
+      placeId: Value(placeId),
+      placeName: Value(placeName),
+      placeLabel: Value(placeLabel),
+      placeAncestry: Value(placeAncestry),
+      area: area == null && nullToAbsent ? const Value.absent() : Value(area),
+      minLat: minLat == null && nullToAbsent ? const Value.absent() : Value(minLat),
+      minLng: minLng == null && nullToAbsent ? const Value.absent() : Value(minLng),
+      maxLat: maxLat == null && nullToAbsent ? const Value.absent() : Value(maxLat),
+      maxLng: maxLng == null && nullToAbsent ? const Value.absent() : Value(maxLng),
+      groupTaxonId: Value(groupTaxonId),
+      withoutTaxonId: withoutTaxonId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(withoutTaxonId),
+      groupLabel: Value(groupLabel),
       speciesCount: Value(speciesCount),
-      builtAt: Value(builtAt),
+      recordCount: Value(recordCount),
+      seasonMonth: seasonMonth == null && nullToAbsent ? const Value.absent() : Value(seasonMonth),
+      seasonRecords: seasonRecords == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seasonRecords),
+      builtAt: builtAt == null && nullToAbsent ? const Value.absent() : Value(builtAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
-  factory LocalPackRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory ChecklistRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LocalPackRow(
+    return ChecklistRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      centerLat: serializer.fromJson<double>(json['center_lat']),
-      centerLng: serializer.fromJson<double>(json['center_lng']),
-      radiusKm: serializer.fromJson<double>(json['radius_km']),
+      placeId: serializer.fromJson<int>(json['place_id']),
+      placeName: serializer.fromJson<String>(json['place_name']),
+      placeLabel: serializer.fromJson<String>(json['place_label']),
+      placeAncestry: serializer.fromJson<String>(json['place_ancestry']),
+      area: serializer.fromJson<String?>(json['area']),
+      minLat: serializer.fromJson<double?>(json['min_lat']),
+      minLng: serializer.fromJson<double?>(json['min_lng']),
+      maxLat: serializer.fromJson<double?>(json['max_lat']),
+      maxLng: serializer.fromJson<double?>(json['max_lng']),
+      groupTaxonId: serializer.fromJson<String>(json['group_taxon_id']),
+      withoutTaxonId: serializer.fromJson<String?>(json['without_taxon_id']),
+      groupLabel: serializer.fromJson<String>(json['group_label']),
       speciesCount: serializer.fromJson<int>(json['species_count']),
-      builtAt: serializer.fromJson<int>(json['built_at']),
+      recordCount: serializer.fromJson<int>(json['record_count']),
+      seasonMonth: serializer.fromJson<int?>(json['season_month']),
+      seasonRecords: serializer.fromJson<int?>(json['season_records']),
+      builtAt: serializer.fromJson<int?>(json['built_at']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
     );
   }
   @override
@@ -6219,147 +6608,354 @@ class LocalPackRow extends DataClass implements Insertable<LocalPackRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
-      'center_lat': serializer.toJson<double>(centerLat),
-      'center_lng': serializer.toJson<double>(centerLng),
-      'radius_km': serializer.toJson<double>(radiusKm),
+      'place_id': serializer.toJson<int>(placeId),
+      'place_name': serializer.toJson<String>(placeName),
+      'place_label': serializer.toJson<String>(placeLabel),
+      'place_ancestry': serializer.toJson<String>(placeAncestry),
+      'area': serializer.toJson<String?>(area),
+      'min_lat': serializer.toJson<double?>(minLat),
+      'min_lng': serializer.toJson<double?>(minLng),
+      'max_lat': serializer.toJson<double?>(maxLat),
+      'max_lng': serializer.toJson<double?>(maxLng),
+      'group_taxon_id': serializer.toJson<String>(groupTaxonId),
+      'without_taxon_id': serializer.toJson<String?>(withoutTaxonId),
+      'group_label': serializer.toJson<String>(groupLabel),
       'species_count': serializer.toJson<int>(speciesCount),
-      'built_at': serializer.toJson<int>(builtAt),
+      'record_count': serializer.toJson<int>(recordCount),
+      'season_month': serializer.toJson<int?>(seasonMonth),
+      'season_records': serializer.toJson<int?>(seasonRecords),
+      'built_at': serializer.toJson<int?>(builtAt),
+      'created_at': serializer.toJson<int>(createdAt),
+      'updated_at': serializer.toJson<int>(updatedAt),
     };
   }
 
-  LocalPackRow copyWith({
+  ChecklistRow copyWith({
     String? id,
     String? name,
-    double? centerLat,
-    double? centerLng,
-    double? radiusKm,
+    int? placeId,
+    String? placeName,
+    String? placeLabel,
+    String? placeAncestry,
+    Value<String?> area = const Value.absent(),
+    Value<double?> minLat = const Value.absent(),
+    Value<double?> minLng = const Value.absent(),
+    Value<double?> maxLat = const Value.absent(),
+    Value<double?> maxLng = const Value.absent(),
+    String? groupTaxonId,
+    Value<String?> withoutTaxonId = const Value.absent(),
+    String? groupLabel,
     int? speciesCount,
-    int? builtAt,
-  }) => LocalPackRow(
+    int? recordCount,
+    Value<int?> seasonMonth = const Value.absent(),
+    Value<int?> seasonRecords = const Value.absent(),
+    Value<int?> builtAt = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => ChecklistRow(
     id: id ?? this.id,
     name: name ?? this.name,
-    centerLat: centerLat ?? this.centerLat,
-    centerLng: centerLng ?? this.centerLng,
-    radiusKm: radiusKm ?? this.radiusKm,
+    placeId: placeId ?? this.placeId,
+    placeName: placeName ?? this.placeName,
+    placeLabel: placeLabel ?? this.placeLabel,
+    placeAncestry: placeAncestry ?? this.placeAncestry,
+    area: area.present ? area.value : this.area,
+    minLat: minLat.present ? minLat.value : this.minLat,
+    minLng: minLng.present ? minLng.value : this.minLng,
+    maxLat: maxLat.present ? maxLat.value : this.maxLat,
+    maxLng: maxLng.present ? maxLng.value : this.maxLng,
+    groupTaxonId: groupTaxonId ?? this.groupTaxonId,
+    withoutTaxonId: withoutTaxonId.present ? withoutTaxonId.value : this.withoutTaxonId,
+    groupLabel: groupLabel ?? this.groupLabel,
     speciesCount: speciesCount ?? this.speciesCount,
-    builtAt: builtAt ?? this.builtAt,
+    recordCount: recordCount ?? this.recordCount,
+    seasonMonth: seasonMonth.present ? seasonMonth.value : this.seasonMonth,
+    seasonRecords: seasonRecords.present ? seasonRecords.value : this.seasonRecords,
+    builtAt: builtAt.present ? builtAt.value : this.builtAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
-  LocalPackRow copyWithCompanion(LocalPacksCompanion data) {
-    return LocalPackRow(
+  ChecklistRow copyWithCompanion(ChecklistsCompanion data) {
+    return ChecklistRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      centerLat: data.centerLat.present ? data.centerLat.value : this.centerLat,
-      centerLng: data.centerLng.present ? data.centerLng.value : this.centerLng,
-      radiusKm: data.radiusKm.present ? data.radiusKm.value : this.radiusKm,
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
+      placeName: data.placeName.present ? data.placeName.value : this.placeName,
+      placeLabel: data.placeLabel.present ? data.placeLabel.value : this.placeLabel,
+      placeAncestry: data.placeAncestry.present ? data.placeAncestry.value : this.placeAncestry,
+      area: data.area.present ? data.area.value : this.area,
+      minLat: data.minLat.present ? data.minLat.value : this.minLat,
+      minLng: data.minLng.present ? data.minLng.value : this.minLng,
+      maxLat: data.maxLat.present ? data.maxLat.value : this.maxLat,
+      maxLng: data.maxLng.present ? data.maxLng.value : this.maxLng,
+      groupTaxonId: data.groupTaxonId.present ? data.groupTaxonId.value : this.groupTaxonId,
+      withoutTaxonId: data.withoutTaxonId.present ? data.withoutTaxonId.value : this.withoutTaxonId,
+      groupLabel: data.groupLabel.present ? data.groupLabel.value : this.groupLabel,
       speciesCount: data.speciesCount.present ? data.speciesCount.value : this.speciesCount,
+      recordCount: data.recordCount.present ? data.recordCount.value : this.recordCount,
+      seasonMonth: data.seasonMonth.present ? data.seasonMonth.value : this.seasonMonth,
+      seasonRecords: data.seasonRecords.present ? data.seasonRecords.value : this.seasonRecords,
       builtAt: data.builtAt.present ? data.builtAt.value : this.builtAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('LocalPackRow(')
+    return (StringBuffer('ChecklistRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('centerLat: $centerLat, ')
-          ..write('centerLng: $centerLng, ')
-          ..write('radiusKm: $radiusKm, ')
+          ..write('placeId: $placeId, ')
+          ..write('placeName: $placeName, ')
+          ..write('placeLabel: $placeLabel, ')
+          ..write('placeAncestry: $placeAncestry, ')
+          ..write('area: $area, ')
+          ..write('minLat: $minLat, ')
+          ..write('minLng: $minLng, ')
+          ..write('maxLat: $maxLat, ')
+          ..write('maxLng: $maxLng, ')
+          ..write('groupTaxonId: $groupTaxonId, ')
+          ..write('withoutTaxonId: $withoutTaxonId, ')
+          ..write('groupLabel: $groupLabel, ')
           ..write('speciesCount: $speciesCount, ')
-          ..write('builtAt: $builtAt')
+          ..write('recordCount: $recordCount, ')
+          ..write('seasonMonth: $seasonMonth, ')
+          ..write('seasonRecords: $seasonRecords, ')
+          ..write('builtAt: $builtAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, centerLat, centerLng, radiusKm, speciesCount, builtAt);
+  int get hashCode => Object.hashAll([
+    id,
+    name,
+    placeId,
+    placeName,
+    placeLabel,
+    placeAncestry,
+    area,
+    minLat,
+    minLng,
+    maxLat,
+    maxLng,
+    groupTaxonId,
+    withoutTaxonId,
+    groupLabel,
+    speciesCount,
+    recordCount,
+    seasonMonth,
+    seasonRecords,
+    builtAt,
+    createdAt,
+    updatedAt,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LocalPackRow &&
+      (other is ChecklistRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.centerLat == this.centerLat &&
-          other.centerLng == this.centerLng &&
-          other.radiusKm == this.radiusKm &&
+          other.placeId == this.placeId &&
+          other.placeName == this.placeName &&
+          other.placeLabel == this.placeLabel &&
+          other.placeAncestry == this.placeAncestry &&
+          other.area == this.area &&
+          other.minLat == this.minLat &&
+          other.minLng == this.minLng &&
+          other.maxLat == this.maxLat &&
+          other.maxLng == this.maxLng &&
+          other.groupTaxonId == this.groupTaxonId &&
+          other.withoutTaxonId == this.withoutTaxonId &&
+          other.groupLabel == this.groupLabel &&
           other.speciesCount == this.speciesCount &&
-          other.builtAt == this.builtAt);
+          other.recordCount == this.recordCount &&
+          other.seasonMonth == this.seasonMonth &&
+          other.seasonRecords == this.seasonRecords &&
+          other.builtAt == this.builtAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
-class LocalPacksCompanion extends UpdateCompanion<LocalPackRow> {
+class ChecklistsCompanion extends UpdateCompanion<ChecklistRow> {
   final Value<String> id;
   final Value<String> name;
-  final Value<double> centerLat;
-  final Value<double> centerLng;
-  final Value<double> radiusKm;
+  final Value<int> placeId;
+  final Value<String> placeName;
+  final Value<String> placeLabel;
+  final Value<String> placeAncestry;
+  final Value<String?> area;
+  final Value<double?> minLat;
+  final Value<double?> minLng;
+  final Value<double?> maxLat;
+  final Value<double?> maxLng;
+  final Value<String> groupTaxonId;
+  final Value<String?> withoutTaxonId;
+  final Value<String> groupLabel;
   final Value<int> speciesCount;
-  final Value<int> builtAt;
+  final Value<int> recordCount;
+  final Value<int?> seasonMonth;
+  final Value<int?> seasonRecords;
+  final Value<int?> builtAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
-  const LocalPacksCompanion({
+  const ChecklistsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.centerLat = const Value.absent(),
-    this.centerLng = const Value.absent(),
-    this.radiusKm = const Value.absent(),
+    this.placeId = const Value.absent(),
+    this.placeName = const Value.absent(),
+    this.placeLabel = const Value.absent(),
+    this.placeAncestry = const Value.absent(),
+    this.area = const Value.absent(),
+    this.minLat = const Value.absent(),
+    this.minLng = const Value.absent(),
+    this.maxLat = const Value.absent(),
+    this.maxLng = const Value.absent(),
+    this.groupTaxonId = const Value.absent(),
+    this.withoutTaxonId = const Value.absent(),
+    this.groupLabel = const Value.absent(),
     this.speciesCount = const Value.absent(),
+    this.recordCount = const Value.absent(),
+    this.seasonMonth = const Value.absent(),
+    this.seasonRecords = const Value.absent(),
     this.builtAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  LocalPacksCompanion.insert({
+  ChecklistsCompanion.insert({
     required String id,
     required String name,
-    required double centerLat,
-    required double centerLng,
-    required double radiusKm,
-    required int speciesCount,
-    required int builtAt,
+    required int placeId,
+    required String placeName,
+    required String placeLabel,
+    required String placeAncestry,
+    this.area = const Value.absent(),
+    this.minLat = const Value.absent(),
+    this.minLng = const Value.absent(),
+    this.maxLat = const Value.absent(),
+    this.maxLng = const Value.absent(),
+    required String groupTaxonId,
+    this.withoutTaxonId = const Value.absent(),
+    required String groupLabel,
+    this.speciesCount = const Value.absent(),
+    this.recordCount = const Value.absent(),
+    this.seasonMonth = const Value.absent(),
+    this.seasonRecords = const Value.absent(),
+    this.builtAt = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
-       centerLat = Value(centerLat),
-       centerLng = Value(centerLng),
-       radiusKm = Value(radiusKm),
-       speciesCount = Value(speciesCount),
-       builtAt = Value(builtAt);
-  static Insertable<LocalPackRow> custom({
+       placeId = Value(placeId),
+       placeName = Value(placeName),
+       placeLabel = Value(placeLabel),
+       placeAncestry = Value(placeAncestry),
+       groupTaxonId = Value(groupTaxonId),
+       groupLabel = Value(groupLabel),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ChecklistRow> custom({
     Expression<String>? id,
     Expression<String>? name,
-    Expression<double>? centerLat,
-    Expression<double>? centerLng,
-    Expression<double>? radiusKm,
+    Expression<int>? placeId,
+    Expression<String>? placeName,
+    Expression<String>? placeLabel,
+    Expression<String>? placeAncestry,
+    Expression<String>? area,
+    Expression<double>? minLat,
+    Expression<double>? minLng,
+    Expression<double>? maxLat,
+    Expression<double>? maxLng,
+    Expression<String>? groupTaxonId,
+    Expression<String>? withoutTaxonId,
+    Expression<String>? groupLabel,
     Expression<int>? speciesCount,
+    Expression<int>? recordCount,
+    Expression<int>? seasonMonth,
+    Expression<int>? seasonRecords,
     Expression<int>? builtAt,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (centerLat != null) 'center_lat': centerLat,
-      if (centerLng != null) 'center_lng': centerLng,
-      if (radiusKm != null) 'radius_km': radiusKm,
+      if (placeId != null) 'place_id': placeId,
+      if (placeName != null) 'place_name': placeName,
+      if (placeLabel != null) 'place_label': placeLabel,
+      if (placeAncestry != null) 'place_ancestry': placeAncestry,
+      if (area != null) 'area': area,
+      if (minLat != null) 'min_lat': minLat,
+      if (minLng != null) 'min_lng': minLng,
+      if (maxLat != null) 'max_lat': maxLat,
+      if (maxLng != null) 'max_lng': maxLng,
+      if (groupTaxonId != null) 'group_taxon_id': groupTaxonId,
+      if (withoutTaxonId != null) 'without_taxon_id': withoutTaxonId,
+      if (groupLabel != null) 'group_label': groupLabel,
       if (speciesCount != null) 'species_count': speciesCount,
+      if (recordCount != null) 'record_count': recordCount,
+      if (seasonMonth != null) 'season_month': seasonMonth,
+      if (seasonRecords != null) 'season_records': seasonRecords,
       if (builtAt != null) 'built_at': builtAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  LocalPacksCompanion copyWith({
+  ChecklistsCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
-    Value<double>? centerLat,
-    Value<double>? centerLng,
-    Value<double>? radiusKm,
+    Value<int>? placeId,
+    Value<String>? placeName,
+    Value<String>? placeLabel,
+    Value<String>? placeAncestry,
+    Value<String?>? area,
+    Value<double?>? minLat,
+    Value<double?>? minLng,
+    Value<double?>? maxLat,
+    Value<double?>? maxLng,
+    Value<String>? groupTaxonId,
+    Value<String?>? withoutTaxonId,
+    Value<String>? groupLabel,
     Value<int>? speciesCount,
-    Value<int>? builtAt,
+    Value<int>? recordCount,
+    Value<int?>? seasonMonth,
+    Value<int?>? seasonRecords,
+    Value<int?>? builtAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
-    return LocalPacksCompanion(
+    return ChecklistsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      centerLat: centerLat ?? this.centerLat,
-      centerLng: centerLng ?? this.centerLng,
-      radiusKm: radiusKm ?? this.radiusKm,
+      placeId: placeId ?? this.placeId,
+      placeName: placeName ?? this.placeName,
+      placeLabel: placeLabel ?? this.placeLabel,
+      placeAncestry: placeAncestry ?? this.placeAncestry,
+      area: area ?? this.area,
+      minLat: minLat ?? this.minLat,
+      minLng: minLng ?? this.minLng,
+      maxLat: maxLat ?? this.maxLat,
+      maxLng: maxLng ?? this.maxLng,
+      groupTaxonId: groupTaxonId ?? this.groupTaxonId,
+      withoutTaxonId: withoutTaxonId ?? this.withoutTaxonId,
+      groupLabel: groupLabel ?? this.groupLabel,
       speciesCount: speciesCount ?? this.speciesCount,
+      recordCount: recordCount ?? this.recordCount,
+      seasonMonth: seasonMonth ?? this.seasonMonth,
+      seasonRecords: seasonRecords ?? this.seasonRecords,
       builtAt: builtAt ?? this.builtAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6373,20 +6969,62 @@ class LocalPacksCompanion extends UpdateCompanion<LocalPackRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (centerLat.present) {
-      map['center_lat'] = Variable<double>(centerLat.value);
+    if (placeId.present) {
+      map['place_id'] = Variable<int>(placeId.value);
     }
-    if (centerLng.present) {
-      map['center_lng'] = Variable<double>(centerLng.value);
+    if (placeName.present) {
+      map['place_name'] = Variable<String>(placeName.value);
     }
-    if (radiusKm.present) {
-      map['radius_km'] = Variable<double>(radiusKm.value);
+    if (placeLabel.present) {
+      map['place_label'] = Variable<String>(placeLabel.value);
+    }
+    if (placeAncestry.present) {
+      map['place_ancestry'] = Variable<String>(placeAncestry.value);
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(area.value);
+    }
+    if (minLat.present) {
+      map['min_lat'] = Variable<double>(minLat.value);
+    }
+    if (minLng.present) {
+      map['min_lng'] = Variable<double>(minLng.value);
+    }
+    if (maxLat.present) {
+      map['max_lat'] = Variable<double>(maxLat.value);
+    }
+    if (maxLng.present) {
+      map['max_lng'] = Variable<double>(maxLng.value);
+    }
+    if (groupTaxonId.present) {
+      map['group_taxon_id'] = Variable<String>(groupTaxonId.value);
+    }
+    if (withoutTaxonId.present) {
+      map['without_taxon_id'] = Variable<String>(withoutTaxonId.value);
+    }
+    if (groupLabel.present) {
+      map['group_label'] = Variable<String>(groupLabel.value);
     }
     if (speciesCount.present) {
       map['species_count'] = Variable<int>(speciesCount.value);
     }
+    if (recordCount.present) {
+      map['record_count'] = Variable<int>(recordCount.value);
+    }
+    if (seasonMonth.present) {
+      map['season_month'] = Variable<int>(seasonMonth.value);
+    }
+    if (seasonRecords.present) {
+      map['season_records'] = Variable<int>(seasonRecords.value);
+    }
     if (builtAt.present) {
       map['built_at'] = Variable<int>(builtAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -6396,33 +7034,47 @@ class LocalPacksCompanion extends UpdateCompanion<LocalPackRow> {
 
   @override
   String toString() {
-    return (StringBuffer('LocalPacksCompanion(')
+    return (StringBuffer('ChecklistsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('centerLat: $centerLat, ')
-          ..write('centerLng: $centerLng, ')
-          ..write('radiusKm: $radiusKm, ')
+          ..write('placeId: $placeId, ')
+          ..write('placeName: $placeName, ')
+          ..write('placeLabel: $placeLabel, ')
+          ..write('placeAncestry: $placeAncestry, ')
+          ..write('area: $area, ')
+          ..write('minLat: $minLat, ')
+          ..write('minLng: $minLng, ')
+          ..write('maxLat: $maxLat, ')
+          ..write('maxLng: $maxLng, ')
+          ..write('groupTaxonId: $groupTaxonId, ')
+          ..write('withoutTaxonId: $withoutTaxonId, ')
+          ..write('groupLabel: $groupLabel, ')
           ..write('speciesCount: $speciesCount, ')
+          ..write('recordCount: $recordCount, ')
+          ..write('seasonMonth: $seasonMonth, ')
+          ..write('seasonRecords: $seasonRecords, ')
           ..write('builtAt: $builtAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class LocalPackMembers extends Table with TableInfo<LocalPackMembers, LocalPackMemberRow> {
+class ChecklistSpecies extends Table with TableInfo<ChecklistSpecies, ChecklistSpeciesRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  LocalPackMembers(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _packIdMeta = const VerificationMeta('packId');
-  late final GeneratedColumn<String> packId = GeneratedColumn<String>(
-    'pack_id',
+  ChecklistSpecies(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _checklistIdMeta = const VerificationMeta('checklistId');
+  late final GeneratedColumn<String> checklistId = GeneratedColumn<String>(
+    'checklist_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES local_packs(id)',
+    $customConstraints: 'NOT NULL REFERENCES checklists(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _taxonIdMeta = const VerificationMeta('taxonId');
   late final GeneratedColumn<String> taxonId = GeneratedColumn<String>(
@@ -6431,7 +7083,7 @@ class LocalPackMembers extends Table with TableInfo<LocalPackMembers, LocalPackM
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    $customConstraints: 'NOT NULL REFERENCES taxa(id)',
   );
   static const VerificationMeta _recordCountMeta = const VerificationMeta('recordCount');
   late final GeneratedColumn<int> recordCount = GeneratedColumn<int>(
@@ -6442,24 +7094,92 @@ class LocalPackMembers extends Table with TableInfo<LocalPackMembers, LocalPackM
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _seasonRecordsMeta = const VerificationMeta('seasonRecords');
+  late final GeneratedColumn<int> seasonRecords = GeneratedColumn<int>(
+    'season_records',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _establishmentMeta = const VerificationMeta('establishment');
+  late final GeneratedColumn<String> establishment = GeneratedColumn<String>(
+    'establishment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _statusIucnMeta = const VerificationMeta('statusIucn');
+  late final GeneratedColumn<int> statusIucn = GeneratedColumn<int>(
+    'status_iucn',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _statusAuthorityMeta = const VerificationMeta('statusAuthority');
+  late final GeneratedColumn<String> statusAuthority = GeneratedColumn<String>(
+    'status_authority',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _statusPlaceMeta = const VerificationMeta('statusPlace');
+  late final GeneratedColumn<String> statusPlace = GeneratedColumn<String>(
+    'status_place',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _photoCheckedAtMeta = const VerificationMeta('photoCheckedAt');
+  late final GeneratedColumn<int> photoCheckedAt = GeneratedColumn<int>(
+    'photo_checked_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
-  List<GeneratedColumn> get $columns => [packId, taxonId, recordCount];
+  List<GeneratedColumn> get $columns => [
+    checklistId,
+    taxonId,
+    recordCount,
+    seasonRecords,
+    establishment,
+    statusIucn,
+    statusAuthority,
+    statusPlace,
+    photoCheckedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'local_pack_members';
+  static const String $name = 'checklist_species';
   @override
   VerificationContext validateIntegrity(
-    Insertable<LocalPackMemberRow> instance, {
+    Insertable<ChecklistSpeciesRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('pack_id')) {
-      context.handle(_packIdMeta, packId.isAcceptableOrUnknown(data['pack_id']!, _packIdMeta));
+    if (data.containsKey('checklist_id')) {
+      context.handle(
+        _checklistIdMeta,
+        checklistId.isAcceptableOrUnknown(data['checklist_id']!, _checklistIdMeta),
+      );
     } else if (isInserting) {
-      context.missing(_packIdMeta);
+      context.missing(_checklistIdMeta);
     }
     if (data.containsKey('taxon_id')) {
       context.handle(_taxonIdMeta, taxonId.isAcceptableOrUnknown(data['taxon_id']!, _taxonIdMeta));
@@ -6474,18 +7194,54 @@ class LocalPackMembers extends Table with TableInfo<LocalPackMembers, LocalPackM
     } else if (isInserting) {
       context.missing(_recordCountMeta);
     }
+    if (data.containsKey('season_records')) {
+      context.handle(
+        _seasonRecordsMeta,
+        seasonRecords.isAcceptableOrUnknown(data['season_records']!, _seasonRecordsMeta),
+      );
+    }
+    if (data.containsKey('establishment')) {
+      context.handle(
+        _establishmentMeta,
+        establishment.isAcceptableOrUnknown(data['establishment']!, _establishmentMeta),
+      );
+    }
+    if (data.containsKey('status_iucn')) {
+      context.handle(
+        _statusIucnMeta,
+        statusIucn.isAcceptableOrUnknown(data['status_iucn']!, _statusIucnMeta),
+      );
+    }
+    if (data.containsKey('status_authority')) {
+      context.handle(
+        _statusAuthorityMeta,
+        statusAuthority.isAcceptableOrUnknown(data['status_authority']!, _statusAuthorityMeta),
+      );
+    }
+    if (data.containsKey('status_place')) {
+      context.handle(
+        _statusPlaceMeta,
+        statusPlace.isAcceptableOrUnknown(data['status_place']!, _statusPlaceMeta),
+      );
+    }
+    if (data.containsKey('photo_checked_at')) {
+      context.handle(
+        _photoCheckedAtMeta,
+        photoCheckedAt.isAcceptableOrUnknown(data['photo_checked_at']!, _photoCheckedAtMeta),
+      );
+    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {packId, taxonId};
+  Set<GeneratedColumn> get $primaryKey => {checklistId, taxonId};
   @override
-  LocalPackMemberRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ChecklistSpeciesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LocalPackMemberRow(
-      packId: attachedDatabase.typeMapping.read(
+    return ChecklistSpeciesRow(
+      checklistId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}pack_id'],
+        data['${effectivePrefix}checklist_id'],
       )!,
       taxonId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -6495,146 +7251,321 @@ class LocalPackMembers extends Table with TableInfo<LocalPackMembers, LocalPackM
         DriftSqlType.int,
         data['${effectivePrefix}record_count'],
       )!,
+      seasonRecords: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season_records'],
+      )!,
+      establishment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}establishment'],
+      ),
+      statusIucn: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}status_iucn'],
+      ),
+      statusAuthority: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_authority'],
+      ),
+      statusPlace: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_place'],
+      ),
+      photoCheckedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}photo_checked_at'],
+      ),
     );
   }
 
   @override
-  LocalPackMembers createAlias(String alias) {
-    return LocalPackMembers(attachedDatabase, alias);
+  ChecklistSpecies createAlias(String alias) {
+    return ChecklistSpecies(attachedDatabase, alias);
   }
 
   @override
   bool get withoutRowId => true;
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(pack_id, taxon_id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY(checklist_id, taxon_id)'];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class LocalPackMemberRow extends DataClass implements Insertable<LocalPackMemberRow> {
-  final String packId;
+class ChecklistSpeciesRow extends DataClass implements Insertable<ChecklistSpeciesRow> {
+  final String checklistId;
   final String taxonId;
   final int recordCount;
-  const LocalPackMemberRow({
-    required this.packId,
+
+  /// research-grade records in the place
+  final int seasonRecords;
+
+  /// of those, in the checklist's season month
+  final String? establishment;
+
+  /// 'native' | 'introduced' | 'endemic' in the place
+  final int? statusIucn;
+
+  /// conservation status there on the IUCN scale: 20 NT, 30 VU … 70 EX
+  final String? statusAuthority;
+
+  /// 'IUCN Red List', '2014 A Vascular Plant Red List for England'
+  final String? statusPlace;
+
+  /// where the status applies, such as 'Europe'; NULL worldwide
+  final int? photoCheckedAt;
+  const ChecklistSpeciesRow({
+    required this.checklistId,
     required this.taxonId,
     required this.recordCount,
+    required this.seasonRecords,
+    this.establishment,
+    this.statusIucn,
+    this.statusAuthority,
+    this.statusPlace,
+    this.photoCheckedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['pack_id'] = Variable<String>(packId);
+    map['checklist_id'] = Variable<String>(checklistId);
     map['taxon_id'] = Variable<String>(taxonId);
     map['record_count'] = Variable<int>(recordCount);
+    map['season_records'] = Variable<int>(seasonRecords);
+    if (!nullToAbsent || establishment != null) {
+      map['establishment'] = Variable<String>(establishment);
+    }
+    if (!nullToAbsent || statusIucn != null) {
+      map['status_iucn'] = Variable<int>(statusIucn);
+    }
+    if (!nullToAbsent || statusAuthority != null) {
+      map['status_authority'] = Variable<String>(statusAuthority);
+    }
+    if (!nullToAbsent || statusPlace != null) {
+      map['status_place'] = Variable<String>(statusPlace);
+    }
+    if (!nullToAbsent || photoCheckedAt != null) {
+      map['photo_checked_at'] = Variable<int>(photoCheckedAt);
+    }
     return map;
   }
 
-  LocalPackMembersCompanion toCompanion(bool nullToAbsent) {
-    return LocalPackMembersCompanion(
-      packId: Value(packId),
+  ChecklistSpeciesCompanion toCompanion(bool nullToAbsent) {
+    return ChecklistSpeciesCompanion(
+      checklistId: Value(checklistId),
       taxonId: Value(taxonId),
       recordCount: Value(recordCount),
+      seasonRecords: Value(seasonRecords),
+      establishment: establishment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(establishment),
+      statusIucn: statusIucn == null && nullToAbsent ? const Value.absent() : Value(statusIucn),
+      statusAuthority: statusAuthority == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statusAuthority),
+      statusPlace: statusPlace == null && nullToAbsent ? const Value.absent() : Value(statusPlace),
+      photoCheckedAt: photoCheckedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoCheckedAt),
     );
   }
 
-  factory LocalPackMemberRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory ChecklistSpeciesRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LocalPackMemberRow(
-      packId: serializer.fromJson<String>(json['pack_id']),
+    return ChecklistSpeciesRow(
+      checklistId: serializer.fromJson<String>(json['checklist_id']),
       taxonId: serializer.fromJson<String>(json['taxon_id']),
       recordCount: serializer.fromJson<int>(json['record_count']),
+      seasonRecords: serializer.fromJson<int>(json['season_records']),
+      establishment: serializer.fromJson<String?>(json['establishment']),
+      statusIucn: serializer.fromJson<int?>(json['status_iucn']),
+      statusAuthority: serializer.fromJson<String?>(json['status_authority']),
+      statusPlace: serializer.fromJson<String?>(json['status_place']),
+      photoCheckedAt: serializer.fromJson<int?>(json['photo_checked_at']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'pack_id': serializer.toJson<String>(packId),
+      'checklist_id': serializer.toJson<String>(checklistId),
       'taxon_id': serializer.toJson<String>(taxonId),
       'record_count': serializer.toJson<int>(recordCount),
+      'season_records': serializer.toJson<int>(seasonRecords),
+      'establishment': serializer.toJson<String?>(establishment),
+      'status_iucn': serializer.toJson<int?>(statusIucn),
+      'status_authority': serializer.toJson<String?>(statusAuthority),
+      'status_place': serializer.toJson<String?>(statusPlace),
+      'photo_checked_at': serializer.toJson<int?>(photoCheckedAt),
     };
   }
 
-  LocalPackMemberRow copyWith({String? packId, String? taxonId, int? recordCount}) =>
-      LocalPackMemberRow(
-        packId: packId ?? this.packId,
-        taxonId: taxonId ?? this.taxonId,
-        recordCount: recordCount ?? this.recordCount,
-      );
-  LocalPackMemberRow copyWithCompanion(LocalPackMembersCompanion data) {
-    return LocalPackMemberRow(
-      packId: data.packId.present ? data.packId.value : this.packId,
+  ChecklistSpeciesRow copyWith({
+    String? checklistId,
+    String? taxonId,
+    int? recordCount,
+    int? seasonRecords,
+    Value<String?> establishment = const Value.absent(),
+    Value<int?> statusIucn = const Value.absent(),
+    Value<String?> statusAuthority = const Value.absent(),
+    Value<String?> statusPlace = const Value.absent(),
+    Value<int?> photoCheckedAt = const Value.absent(),
+  }) => ChecklistSpeciesRow(
+    checklistId: checklistId ?? this.checklistId,
+    taxonId: taxonId ?? this.taxonId,
+    recordCount: recordCount ?? this.recordCount,
+    seasonRecords: seasonRecords ?? this.seasonRecords,
+    establishment: establishment.present ? establishment.value : this.establishment,
+    statusIucn: statusIucn.present ? statusIucn.value : this.statusIucn,
+    statusAuthority: statusAuthority.present ? statusAuthority.value : this.statusAuthority,
+    statusPlace: statusPlace.present ? statusPlace.value : this.statusPlace,
+    photoCheckedAt: photoCheckedAt.present ? photoCheckedAt.value : this.photoCheckedAt,
+  );
+  ChecklistSpeciesRow copyWithCompanion(ChecklistSpeciesCompanion data) {
+    return ChecklistSpeciesRow(
+      checklistId: data.checklistId.present ? data.checklistId.value : this.checklistId,
       taxonId: data.taxonId.present ? data.taxonId.value : this.taxonId,
       recordCount: data.recordCount.present ? data.recordCount.value : this.recordCount,
+      seasonRecords: data.seasonRecords.present ? data.seasonRecords.value : this.seasonRecords,
+      establishment: data.establishment.present ? data.establishment.value : this.establishment,
+      statusIucn: data.statusIucn.present ? data.statusIucn.value : this.statusIucn,
+      statusAuthority: data.statusAuthority.present
+          ? data.statusAuthority.value
+          : this.statusAuthority,
+      statusPlace: data.statusPlace.present ? data.statusPlace.value : this.statusPlace,
+      photoCheckedAt: data.photoCheckedAt.present ? data.photoCheckedAt.value : this.photoCheckedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('LocalPackMemberRow(')
-          ..write('packId: $packId, ')
+    return (StringBuffer('ChecklistSpeciesRow(')
+          ..write('checklistId: $checklistId, ')
           ..write('taxonId: $taxonId, ')
-          ..write('recordCount: $recordCount')
+          ..write('recordCount: $recordCount, ')
+          ..write('seasonRecords: $seasonRecords, ')
+          ..write('establishment: $establishment, ')
+          ..write('statusIucn: $statusIucn, ')
+          ..write('statusAuthority: $statusAuthority, ')
+          ..write('statusPlace: $statusPlace, ')
+          ..write('photoCheckedAt: $photoCheckedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(packId, taxonId, recordCount);
+  int get hashCode => Object.hash(
+    checklistId,
+    taxonId,
+    recordCount,
+    seasonRecords,
+    establishment,
+    statusIucn,
+    statusAuthority,
+    statusPlace,
+    photoCheckedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LocalPackMemberRow &&
-          other.packId == this.packId &&
+      (other is ChecklistSpeciesRow &&
+          other.checklistId == this.checklistId &&
           other.taxonId == this.taxonId &&
-          other.recordCount == this.recordCount);
+          other.recordCount == this.recordCount &&
+          other.seasonRecords == this.seasonRecords &&
+          other.establishment == this.establishment &&
+          other.statusIucn == this.statusIucn &&
+          other.statusAuthority == this.statusAuthority &&
+          other.statusPlace == this.statusPlace &&
+          other.photoCheckedAt == this.photoCheckedAt);
 }
 
-class LocalPackMembersCompanion extends UpdateCompanion<LocalPackMemberRow> {
-  final Value<String> packId;
+class ChecklistSpeciesCompanion extends UpdateCompanion<ChecklistSpeciesRow> {
+  final Value<String> checklistId;
   final Value<String> taxonId;
   final Value<int> recordCount;
-  const LocalPackMembersCompanion({
-    this.packId = const Value.absent(),
+  final Value<int> seasonRecords;
+  final Value<String?> establishment;
+  final Value<int?> statusIucn;
+  final Value<String?> statusAuthority;
+  final Value<String?> statusPlace;
+  final Value<int?> photoCheckedAt;
+  const ChecklistSpeciesCompanion({
+    this.checklistId = const Value.absent(),
     this.taxonId = const Value.absent(),
     this.recordCount = const Value.absent(),
+    this.seasonRecords = const Value.absent(),
+    this.establishment = const Value.absent(),
+    this.statusIucn = const Value.absent(),
+    this.statusAuthority = const Value.absent(),
+    this.statusPlace = const Value.absent(),
+    this.photoCheckedAt = const Value.absent(),
   });
-  LocalPackMembersCompanion.insert({
-    required String packId,
+  ChecklistSpeciesCompanion.insert({
+    required String checklistId,
     required String taxonId,
     required int recordCount,
-  }) : packId = Value(packId),
+    this.seasonRecords = const Value.absent(),
+    this.establishment = const Value.absent(),
+    this.statusIucn = const Value.absent(),
+    this.statusAuthority = const Value.absent(),
+    this.statusPlace = const Value.absent(),
+    this.photoCheckedAt = const Value.absent(),
+  }) : checklistId = Value(checklistId),
        taxonId = Value(taxonId),
        recordCount = Value(recordCount);
-  static Insertable<LocalPackMemberRow> custom({
-    Expression<String>? packId,
+  static Insertable<ChecklistSpeciesRow> custom({
+    Expression<String>? checklistId,
     Expression<String>? taxonId,
     Expression<int>? recordCount,
+    Expression<int>? seasonRecords,
+    Expression<String>? establishment,
+    Expression<int>? statusIucn,
+    Expression<String>? statusAuthority,
+    Expression<String>? statusPlace,
+    Expression<int>? photoCheckedAt,
   }) {
     return RawValuesInsertable({
-      if (packId != null) 'pack_id': packId,
+      if (checklistId != null) 'checklist_id': checklistId,
       if (taxonId != null) 'taxon_id': taxonId,
       if (recordCount != null) 'record_count': recordCount,
+      if (seasonRecords != null) 'season_records': seasonRecords,
+      if (establishment != null) 'establishment': establishment,
+      if (statusIucn != null) 'status_iucn': statusIucn,
+      if (statusAuthority != null) 'status_authority': statusAuthority,
+      if (statusPlace != null) 'status_place': statusPlace,
+      if (photoCheckedAt != null) 'photo_checked_at': photoCheckedAt,
     });
   }
 
-  LocalPackMembersCompanion copyWith({
-    Value<String>? packId,
+  ChecklistSpeciesCompanion copyWith({
+    Value<String>? checklistId,
     Value<String>? taxonId,
     Value<int>? recordCount,
+    Value<int>? seasonRecords,
+    Value<String?>? establishment,
+    Value<int?>? statusIucn,
+    Value<String?>? statusAuthority,
+    Value<String?>? statusPlace,
+    Value<int?>? photoCheckedAt,
   }) {
-    return LocalPackMembersCompanion(
-      packId: packId ?? this.packId,
+    return ChecklistSpeciesCompanion(
+      checklistId: checklistId ?? this.checklistId,
       taxonId: taxonId ?? this.taxonId,
       recordCount: recordCount ?? this.recordCount,
+      seasonRecords: seasonRecords ?? this.seasonRecords,
+      establishment: establishment ?? this.establishment,
+      statusIucn: statusIucn ?? this.statusIucn,
+      statusAuthority: statusAuthority ?? this.statusAuthority,
+      statusPlace: statusPlace ?? this.statusPlace,
+      photoCheckedAt: photoCheckedAt ?? this.photoCheckedAt,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (packId.present) {
-      map['pack_id'] = Variable<String>(packId.value);
+    if (checklistId.present) {
+      map['checklist_id'] = Variable<String>(checklistId.value);
     }
     if (taxonId.present) {
       map['taxon_id'] = Variable<String>(taxonId.value);
@@ -6642,15 +7573,574 @@ class LocalPackMembersCompanion extends UpdateCompanion<LocalPackMemberRow> {
     if (recordCount.present) {
       map['record_count'] = Variable<int>(recordCount.value);
     }
+    if (seasonRecords.present) {
+      map['season_records'] = Variable<int>(seasonRecords.value);
+    }
+    if (establishment.present) {
+      map['establishment'] = Variable<String>(establishment.value);
+    }
+    if (statusIucn.present) {
+      map['status_iucn'] = Variable<int>(statusIucn.value);
+    }
+    if (statusAuthority.present) {
+      map['status_authority'] = Variable<String>(statusAuthority.value);
+    }
+    if (statusPlace.present) {
+      map['status_place'] = Variable<String>(statusPlace.value);
+    }
+    if (photoCheckedAt.present) {
+      map['photo_checked_at'] = Variable<int>(photoCheckedAt.value);
+    }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('LocalPackMembersCompanion(')
-          ..write('packId: $packId, ')
+    return (StringBuffer('ChecklistSpeciesCompanion(')
+          ..write('checklistId: $checklistId, ')
           ..write('taxonId: $taxonId, ')
-          ..write('recordCount: $recordCount')
+          ..write('recordCount: $recordCount, ')
+          ..write('seasonRecords: $seasonRecords, ')
+          ..write('establishment: $establishment, ')
+          ..write('statusIucn: $statusIucn, ')
+          ..write('statusAuthority: $statusAuthority, ')
+          ..write('statusPlace: $statusPlace, ')
+          ..write('photoCheckedAt: $photoCheckedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SightingPlaces extends Table with TableInfo<SightingPlaces, SightingPlaceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  SightingPlaces(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sightingIdMeta = const VerificationMeta('sightingId');
+  late final GeneratedColumn<String> sightingId = GeneratedColumn<String>(
+    'sighting_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY REFERENCES sightings(id)ON DELETE CASCADE',
+  );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
+  late final GeneratedColumn<int> placeId = GeneratedColumn<int>(
+    'place_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _placeAncestryMeta = const VerificationMeta('placeAncestry');
+  late final GeneratedColumn<String> placeAncestry = GeneratedColumn<String>(
+    'place_ancestry',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sightingId, placeId, placeAncestry];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sighting_places';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SightingPlaceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sighting_id')) {
+      context.handle(
+        _sightingIdMeta,
+        sightingId.isAcceptableOrUnknown(data['sighting_id']!, _sightingIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sightingIdMeta);
+    }
+    if (data.containsKey('place_id')) {
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
+    } else if (isInserting) {
+      context.missing(_placeIdMeta);
+    }
+    if (data.containsKey('place_ancestry')) {
+      context.handle(
+        _placeAncestryMeta,
+        placeAncestry.isAcceptableOrUnknown(data['place_ancestry']!, _placeAncestryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_placeAncestryMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sightingId};
+  @override
+  SightingPlaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SightingPlaceRow(
+      sightingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sighting_id'],
+      )!,
+      placeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place_id'],
+      )!,
+      placeAncestry: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place_ancestry'],
+      )!,
+    );
+  }
+
+  @override
+  SightingPlaces createAlias(String alias) {
+    return SightingPlaces(attachedDatabase, alias);
+  }
+
+  @override
+  bool get withoutRowId => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class SightingPlaceRow extends DataClass implements Insertable<SightingPlaceRow> {
+  final String sightingId;
+  final int placeId;
+  final String placeAncestry;
+  const SightingPlaceRow({
+    required this.sightingId,
+    required this.placeId,
+    required this.placeAncestry,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sighting_id'] = Variable<String>(sightingId);
+    map['place_id'] = Variable<int>(placeId);
+    map['place_ancestry'] = Variable<String>(placeAncestry);
+    return map;
+  }
+
+  SightingPlacesCompanion toCompanion(bool nullToAbsent) {
+    return SightingPlacesCompanion(
+      sightingId: Value(sightingId),
+      placeId: Value(placeId),
+      placeAncestry: Value(placeAncestry),
+    );
+  }
+
+  factory SightingPlaceRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SightingPlaceRow(
+      sightingId: serializer.fromJson<String>(json['sighting_id']),
+      placeId: serializer.fromJson<int>(json['place_id']),
+      placeAncestry: serializer.fromJson<String>(json['place_ancestry']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sighting_id': serializer.toJson<String>(sightingId),
+      'place_id': serializer.toJson<int>(placeId),
+      'place_ancestry': serializer.toJson<String>(placeAncestry),
+    };
+  }
+
+  SightingPlaceRow copyWith({String? sightingId, int? placeId, String? placeAncestry}) =>
+      SightingPlaceRow(
+        sightingId: sightingId ?? this.sightingId,
+        placeId: placeId ?? this.placeId,
+        placeAncestry: placeAncestry ?? this.placeAncestry,
+      );
+  SightingPlaceRow copyWithCompanion(SightingPlacesCompanion data) {
+    return SightingPlaceRow(
+      sightingId: data.sightingId.present ? data.sightingId.value : this.sightingId,
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
+      placeAncestry: data.placeAncestry.present ? data.placeAncestry.value : this.placeAncestry,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SightingPlaceRow(')
+          ..write('sightingId: $sightingId, ')
+          ..write('placeId: $placeId, ')
+          ..write('placeAncestry: $placeAncestry')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sightingId, placeId, placeAncestry);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SightingPlaceRow &&
+          other.sightingId == this.sightingId &&
+          other.placeId == this.placeId &&
+          other.placeAncestry == this.placeAncestry);
+}
+
+class SightingPlacesCompanion extends UpdateCompanion<SightingPlaceRow> {
+  final Value<String> sightingId;
+  final Value<int> placeId;
+  final Value<String> placeAncestry;
+  const SightingPlacesCompanion({
+    this.sightingId = const Value.absent(),
+    this.placeId = const Value.absent(),
+    this.placeAncestry = const Value.absent(),
+  });
+  SightingPlacesCompanion.insert({
+    required String sightingId,
+    required int placeId,
+    required String placeAncestry,
+  }) : sightingId = Value(sightingId),
+       placeId = Value(placeId),
+       placeAncestry = Value(placeAncestry);
+  static Insertable<SightingPlaceRow> custom({
+    Expression<String>? sightingId,
+    Expression<int>? placeId,
+    Expression<String>? placeAncestry,
+  }) {
+    return RawValuesInsertable({
+      if (sightingId != null) 'sighting_id': sightingId,
+      if (placeId != null) 'place_id': placeId,
+      if (placeAncestry != null) 'place_ancestry': placeAncestry,
+    });
+  }
+
+  SightingPlacesCompanion copyWith({
+    Value<String>? sightingId,
+    Value<int>? placeId,
+    Value<String>? placeAncestry,
+  }) {
+    return SightingPlacesCompanion(
+      sightingId: sightingId ?? this.sightingId,
+      placeId: placeId ?? this.placeId,
+      placeAncestry: placeAncestry ?? this.placeAncestry,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sightingId.present) {
+      map['sighting_id'] = Variable<String>(sightingId.value);
+    }
+    if (placeId.present) {
+      map['place_id'] = Variable<int>(placeId.value);
+    }
+    if (placeAncestry.present) {
+      map['place_ancestry'] = Variable<String>(placeAncestry.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SightingPlacesCompanion(')
+          ..write('sightingId: $sightingId, ')
+          ..write('placeId: $placeId, ')
+          ..write('placeAncestry: $placeAncestry')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class PlaceMonths extends Table with TableInfo<PlaceMonths, PlaceMonthsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  PlaceMonths(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
+  late final GeneratedColumn<int> placeId = GeneratedColumn<int>(
+    'place_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _taxonIdMeta = const VerificationMeta('taxonId');
+  late final GeneratedColumn<String> taxonId = GeneratedColumn<String>(
+    'taxon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _countsMeta = const VerificationMeta('counts');
+  late final GeneratedColumn<String> counts = GeneratedColumn<String>(
+    'counts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta('fetchedAt');
+  late final GeneratedColumn<int> fetchedAt = GeneratedColumn<int>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [placeId, taxonId, counts, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'place_months';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaceMonthsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('place_id')) {
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
+    } else if (isInserting) {
+      context.missing(_placeIdMeta);
+    }
+    if (data.containsKey('taxon_id')) {
+      context.handle(_taxonIdMeta, taxonId.isAcceptableOrUnknown(data['taxon_id']!, _taxonIdMeta));
+    } else if (isInserting) {
+      context.missing(_taxonIdMeta);
+    }
+    if (data.containsKey('counts')) {
+      context.handle(_countsMeta, counts.isAcceptableOrUnknown(data['counts']!, _countsMeta));
+    } else if (isInserting) {
+      context.missing(_countsMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {placeId, taxonId};
+  @override
+  PlaceMonthsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaceMonthsRow(
+      placeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place_id'],
+      )!,
+      taxonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taxon_id'],
+      )!,
+      counts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counts'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  PlaceMonths createAlias(String alias) {
+    return PlaceMonths(attachedDatabase, alias);
+  }
+
+  @override
+  bool get withoutRowId => true;
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(place_id, taxon_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class PlaceMonthsRow extends DataClass implements Insertable<PlaceMonthsRow> {
+  final int placeId;
+  final String taxonId;
+  final String counts;
+
+  /// JSON array of 12 record counts, January first
+  final int fetchedAt;
+  const PlaceMonthsRow({
+    required this.placeId,
+    required this.taxonId,
+    required this.counts,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['place_id'] = Variable<int>(placeId);
+    map['taxon_id'] = Variable<String>(taxonId);
+    map['counts'] = Variable<String>(counts);
+    map['fetched_at'] = Variable<int>(fetchedAt);
+    return map;
+  }
+
+  PlaceMonthsCompanion toCompanion(bool nullToAbsent) {
+    return PlaceMonthsCompanion(
+      placeId: Value(placeId),
+      taxonId: Value(taxonId),
+      counts: Value(counts),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory PlaceMonthsRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaceMonthsRow(
+      placeId: serializer.fromJson<int>(json['place_id']),
+      taxonId: serializer.fromJson<String>(json['taxon_id']),
+      counts: serializer.fromJson<String>(json['counts']),
+      fetchedAt: serializer.fromJson<int>(json['fetched_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'place_id': serializer.toJson<int>(placeId),
+      'taxon_id': serializer.toJson<String>(taxonId),
+      'counts': serializer.toJson<String>(counts),
+      'fetched_at': serializer.toJson<int>(fetchedAt),
+    };
+  }
+
+  PlaceMonthsRow copyWith({int? placeId, String? taxonId, String? counts, int? fetchedAt}) =>
+      PlaceMonthsRow(
+        placeId: placeId ?? this.placeId,
+        taxonId: taxonId ?? this.taxonId,
+        counts: counts ?? this.counts,
+        fetchedAt: fetchedAt ?? this.fetchedAt,
+      );
+  PlaceMonthsRow copyWithCompanion(PlaceMonthsCompanion data) {
+    return PlaceMonthsRow(
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
+      taxonId: data.taxonId.present ? data.taxonId.value : this.taxonId,
+      counts: data.counts.present ? data.counts.value : this.counts,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaceMonthsRow(')
+          ..write('placeId: $placeId, ')
+          ..write('taxonId: $taxonId, ')
+          ..write('counts: $counts, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(placeId, taxonId, counts, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaceMonthsRow &&
+          other.placeId == this.placeId &&
+          other.taxonId == this.taxonId &&
+          other.counts == this.counts &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class PlaceMonthsCompanion extends UpdateCompanion<PlaceMonthsRow> {
+  final Value<int> placeId;
+  final Value<String> taxonId;
+  final Value<String> counts;
+  final Value<int> fetchedAt;
+  const PlaceMonthsCompanion({
+    this.placeId = const Value.absent(),
+    this.taxonId = const Value.absent(),
+    this.counts = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+  });
+  PlaceMonthsCompanion.insert({
+    required int placeId,
+    required String taxonId,
+    required String counts,
+    required int fetchedAt,
+  }) : placeId = Value(placeId),
+       taxonId = Value(taxonId),
+       counts = Value(counts),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<PlaceMonthsRow> custom({
+    Expression<int>? placeId,
+    Expression<String>? taxonId,
+    Expression<String>? counts,
+    Expression<int>? fetchedAt,
+  }) {
+    return RawValuesInsertable({
+      if (placeId != null) 'place_id': placeId,
+      if (taxonId != null) 'taxon_id': taxonId,
+      if (counts != null) 'counts': counts,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+    });
+  }
+
+  PlaceMonthsCompanion copyWith({
+    Value<int>? placeId,
+    Value<String>? taxonId,
+    Value<String>? counts,
+    Value<int>? fetchedAt,
+  }) {
+    return PlaceMonthsCompanion(
+      placeId: placeId ?? this.placeId,
+      taxonId: taxonId ?? this.taxonId,
+      counts: counts ?? this.counts,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (placeId.present) {
+      map['place_id'] = Variable<int>(placeId.value);
+    }
+    if (taxonId.present) {
+      map['taxon_id'] = Variable<String>(taxonId.value);
+    }
+    if (counts.present) {
+      map['counts'] = Variable<String>(counts.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<int>(fetchedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaceMonthsCompanion(')
+          ..write('placeId: $placeId, ')
+          ..write('taxonId: $taxonId, ')
+          ..write('counts: $counts, ')
+          ..write('fetchedAt: $fetchedAt')
           ..write(')'))
         .toString();
   }
@@ -6897,8 +8387,14 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
   );
   late final SightingPhotos sightingPhotos = SightingPhotos(this);
   late final TaxonomyChanges taxonomyChanges = TaxonomyChanges(this);
-  late final LocalPacks localPacks = LocalPacks(this);
-  late final LocalPackMembers localPackMembers = LocalPackMembers(this);
+  late final Checklists checklists = Checklists(this);
+  late final ChecklistSpecies checklistSpecies = ChecklistSpecies(this);
+  late final Index checklistSpeciesTaxon = Index(
+    'checklist_species_taxon',
+    'CREATE INDEX checklist_species_taxon ON checklist_species (taxon_id)',
+  );
+  late final SightingPlaces sightingPlaces = SightingPlaces(this);
+  late final PlaceMonths placeMonths = PlaceMonths(this);
   late final Settings settings = Settings(this);
   Selectable<LifeListEntriesResult> lifeListEntries({
     required bool countHybrids,
@@ -6983,6 +8479,81 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
     );
   }
 
+  Selectable<ChecklistEntriesResult> checklistEntries({required String checklistId}) {
+    return customSelect(
+      'SELECT"cs"."checklist_id" AS "nested_0.checklist_id", "cs"."taxon_id" AS "nested_0.taxon_id", "cs"."record_count" AS "nested_0.record_count", "cs"."season_records" AS "nested_0.season_records", "cs"."establishment" AS "nested_0.establishment", "cs"."status_iucn" AS "nested_0.status_iucn", "cs"."status_authority" AS "nested_0.status_authority", "cs"."status_place" AS "nested_0.status_place", "cs"."photo_checked_at" AS "nested_0.photo_checked_at","t"."id" AS "nested_1.id", "t"."source" AS "nested_1.source", "t"."source_id" AS "nested_1.source_id", "t"."scientific_name" AS "nested_1.scientific_name", "t"."common_name" AS "nested_1.common_name", "t"."authority" AS "nested_1.authority", "t"."rank" AS "nested_1.rank", "t"."rank_level" AS "nested_1.rank_level", "t"."parent_id" AS "nested_1.parent_id", "t"."iconic_group" AS "nested_1.iconic_group", "t"."is_active" AS "nested_1.is_active", "t"."successor_ids" AS "nested_1.successor_ids", "t"."extinct" AS "nested_1.extinct", "t"."iucn_status" AS "nested_1.iucn_status", "t"."establishment_means" AS "nested_1.establishment_means", "t"."observations_count" AS "nested_1.observations_count", "t"."species_total" AS "nested_1.species_total", "t"."species_total_fetched_at" AS "nested_1.species_total_fetched_at", "t"."wikipedia_url" AS "nested_1.wikipedia_url", "t"."fetched_at" AS "nested_1.fetched_at", "t"."details_fetched_at" AS "nested_1.details_fetched_at", "t"."children_fetched_at" AS "nested_1.children_fetched_at","p"."taxon_id" AS "nested_2.taxon_id", "p"."photo_id" AS "nested_2.photo_id", "p"."position" AS "nested_2.position", "p"."url_square" AS "nested_2.url_square", "p"."url_medium" AS "nested_2.url_medium", "p"."url_large" AS "nested_2.url_large", "p"."license" AS "nested_2.license", "p"."attribution" AS "nested_2.attribution", "p"."source" AS "nested_2.source", "p"."source_url" AS "nested_2.source_url", "p"."fetched_at" AS "nested_2.fetched_at" FROM checklist_species AS cs INNER JOIN taxa AS t ON t.id = cs.taxon_id LEFT OUTER JOIN taxon_photos AS p ON p.taxon_id = t.id AND p.position = 0 WHERE cs.checklist_id = ?1 ORDER BY cs.record_count DESC, t.scientific_name',
+      variables: [Variable<String>(checklistId)],
+      readsFrom: {this.checklistSpecies, this.taxa, this.taxonPhotos},
+    ).asyncMap(
+      (QueryRow row) async => ChecklistEntriesResult(
+        cs: await this.checklistSpecies.mapFromRow(row, tablePrefix: 'nested_0'),
+        t: await this.taxa.mapFromRow(row, tablePrefix: 'nested_1'),
+        p: await this.taxonPhotos.mapFromRowOrNull(row, tablePrefix: 'nested_2'),
+      ),
+    );
+  }
+
+  Selectable<ChecklistSightingsResult> checklistSightings({
+    required int placeId,
+    required String checklistId,
+    required bool countHybrids,
+    required bool countCaptive,
+    required bool countHeard,
+  }) {
+    return customSelect(
+      'SELECT cs.taxon_id AS species_id, s.id AS sighting_id, s.observed_at, s.latitude, s.longitude, CASE WHEN sp.place_ancestry LIKE(\'%,\' || ?1 || \',%\')THEN TRUE ELSE FALSE END AS ticked_here FROM checklist_species AS cs INNER JOIN taxa AS t ON t.id = cs.taxon_id INNER JOIN taxon_ancestors AS a ON a.ancestor_id = cs.taxon_id INNER JOIN sightings AS s ON s.taxon_id = a.descendant_id LEFT OUTER JOIN sighting_places AS sp ON sp.sighting_id = s.id WHERE cs.checklist_id = ?2 AND(t.rank <> \'hybrid\' OR ?3)AND s.deleted_at IS NULL AND(s.is_wild OR ?4)AND(s.evidence <> \'heard\' OR ?5)',
+      variables: [
+        Variable<int>(placeId),
+        Variable<String>(checklistId),
+        Variable<bool>(countHybrids),
+        Variable<bool>(countCaptive),
+        Variable<bool>(countHeard),
+      ],
+      readsFrom: {
+        this.checklistSpecies,
+        this.sightings,
+        this.sightingPlaces,
+        this.taxa,
+        this.taxonAncestors,
+      },
+    ).map(
+      (QueryRow row) => ChecklistSightingsResult(
+        speciesId: row.read<String>('species_id'),
+        sightingId: row.read<String>('sighting_id'),
+        observedAt: row.read<int>('observed_at'),
+        latitude: row.readNullable<double>('latitude'),
+        longitude: row.readNullable<double>('longitude'),
+        tickedHere: row.read<bool>('ticked_here'),
+      ),
+    );
+  }
+
+  Selectable<ChecklistFamiliesResult> checklistFamilies({required String checklistId}) {
+    return customSelect(
+      'SELECT cs.taxon_id AS species_id,"f"."id" AS "nested_0.id", "f"."source" AS "nested_0.source", "f"."source_id" AS "nested_0.source_id", "f"."scientific_name" AS "nested_0.scientific_name", "f"."common_name" AS "nested_0.common_name", "f"."authority" AS "nested_0.authority", "f"."rank" AS "nested_0.rank", "f"."rank_level" AS "nested_0.rank_level", "f"."parent_id" AS "nested_0.parent_id", "f"."iconic_group" AS "nested_0.iconic_group", "f"."is_active" AS "nested_0.is_active", "f"."successor_ids" AS "nested_0.successor_ids", "f"."extinct" AS "nested_0.extinct", "f"."iucn_status" AS "nested_0.iucn_status", "f"."establishment_means" AS "nested_0.establishment_means", "f"."observations_count" AS "nested_0.observations_count", "f"."species_total" AS "nested_0.species_total", "f"."species_total_fetched_at" AS "nested_0.species_total_fetched_at", "f"."wikipedia_url" AS "nested_0.wikipedia_url", "f"."fetched_at" AS "nested_0.fetched_at", "f"."details_fetched_at" AS "nested_0.details_fetched_at", "f"."children_fetched_at" AS "nested_0.children_fetched_at" FROM checklist_species AS cs INNER JOIN taxon_ancestors AS a ON a.descendant_id = cs.taxon_id INNER JOIN taxa AS f ON f.id = a.ancestor_id WHERE cs.checklist_id = ?1 AND f.rank = \'family\'',
+      variables: [Variable<String>(checklistId)],
+      readsFrom: {this.checklistSpecies, this.taxonAncestors, this.taxa},
+    ).asyncMap(
+      (QueryRow row) async => ChecklistFamiliesResult(
+        speciesId: row.read<String>('species_id'),
+        f: await this.taxa.mapFromRow(row, tablePrefix: 'nested_0'),
+      ),
+    );
+  }
+
+  Selectable<ChecklistTotalsResult> checklistTotals({required bool countHybrids}) {
+    return customSelect(
+      'SELECT cs.checklist_id, COUNT(*) AS total FROM checklist_species AS cs INNER JOIN taxa AS t ON t.id = cs.taxon_id WHERE t.rank <> \'hybrid\' OR ?1 GROUP BY cs.checklist_id',
+      variables: [Variable<bool>(countHybrids)],
+      readsFrom: {this.checklistSpecies, this.taxa},
+    ).map(
+      (QueryRow row) => ChecklistTotalsResult(
+        checklistId: row.read<String>('checklist_id'),
+        total: row.read<int>('total'),
+      ),
+    );
+  }
+
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7008,8 +8579,11 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
     sightingsObserved,
     sightingPhotos,
     taxonomyChanges,
-    localPacks,
-    localPackMembers,
+    checklists,
+    checklistSpecies,
+    checklistSpeciesTaxon,
+    sightingPlaces,
+    placeMonths,
     settings,
   ];
   @override
@@ -7025,6 +8599,14 @@ abstract class _$LiferDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('taxon_names', limitUpdateKind: UpdateKind.update),
       result: [TableUpdate('taxon_names_fts', kind: UpdateKind.insert)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('checklists', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('checklist_species', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('sightings', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('sighting_places', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -7070,4 +8652,40 @@ class SearchNamesResult {
     required this.isPreferred,
     required this.score,
   });
+}
+
+class ChecklistEntriesResult {
+  final ChecklistSpeciesRow cs;
+  final TaxonRow t;
+  final TaxonPhotoRow? p;
+  ChecklistEntriesResult({required this.cs, required this.t, this.p});
+}
+
+class ChecklistSightingsResult {
+  final String speciesId;
+  final String sightingId;
+  final int observedAt;
+  final double? latitude;
+  final double? longitude;
+  final bool tickedHere;
+  ChecklistSightingsResult({
+    required this.speciesId,
+    required this.sightingId,
+    required this.observedAt,
+    this.latitude,
+    this.longitude,
+    required this.tickedHere,
+  });
+}
+
+class ChecklistFamiliesResult {
+  final String speciesId;
+  final TaxonRow f;
+  ChecklistFamiliesResult({required this.speciesId, required this.f});
+}
+
+class ChecklistTotalsResult {
+  final String checklistId;
+  final int total;
+  ChecklistTotalsResult({required this.checklistId, required this.total});
 }

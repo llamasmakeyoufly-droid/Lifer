@@ -141,12 +141,15 @@ class SearchRepository {
     return (await query.map((row) => row.read(a.ancestorId)!).get()).toSet();
   }
 
+  /// Records of each of [ids] in the places of your checklists (the most in
+  /// any one), so species around you rank first.
   Future<Map<String, int>> _localRecords(List<String> ids) async {
-    final m = _db.localPackMembers;
+    final m = _db.checklistSpecies;
     final rows = await (_db.select(m)..where((row) => row.taxonId.isIn(ids))).get();
     final counts = <String, int>{};
     for (final row in rows) {
-      counts[row.taxonId] = (counts[row.taxonId] ?? 0) + row.recordCount;
+      final known = counts[row.taxonId];
+      if (known == null || row.recordCount > known) counts[row.taxonId] = row.recordCount;
     }
     return counts;
   }

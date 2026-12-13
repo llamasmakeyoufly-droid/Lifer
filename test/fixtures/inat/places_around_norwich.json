@@ -1,0 +1,129 @@
+{
+ "request": "https://api.inaturalist.org/v2/places/6857,6858,30379,59614,67952,80627,81490,96372,97391,108692,149139,201397?fields=(id:!t,name:!t,display_name:!t,admin_level:!t,bbox_area:!t,ancestor_place_ids:!t)",
+ "status": 200,
+ "body": {
+  "total_results": 11,
+  "page": 1,
+  "per_page": 11,
+  "results": [
+   {
+    "id": 201397,
+    "name": "Norwich City Council",
+    "display_name": "Norwich City Council, England, GB",
+    "admin_level": null,
+    "bbox_area": 0.04363558429230762,
+    "ancestor_place_ids": [
+     97391,
+     6857,
+     6858,
+     201397
+    ]
+   },
+   {
+    "id": 149139,
+    "name": "VC-27 - East Norfolk",
+    "display_name": "VC-27 - East Norfolk",
+    "admin_level": null,
+    "bbox_area": 0.5595887439086427,
+    "ancestor_place_ids": [
+     97391,
+     149139
+    ]
+   },
+   {
+    "id": 108692,
+    "name": "Europe and N Africa",
+    "display_name": "Europe and N Africa",
+    "admin_level": null,
+    "bbox_area": 4034.409353402154,
+    "ancestor_place_ids": null
+   },
+   {
+    "id": 97391,
+    "name": "Europe",
+    "display_name": "Europe",
+    "admin_level": -10,
+    "bbox_area": 4804.06002701,
+    "ancestor_place_ids": null
+   },
+   {
+    "id": 96372,
+    "name": "Europe, incl. Canary islands and Svalbard.",
+    "display_name": "Europe, incl. Canary islands and Svalbard.",
+    "admin_level": null,
+    "bbox_area": 9528.440578027408,
+    "ancestor_place_ids": null
+   },
+   {
+    "id": 81490,
+    "name": "Europe, Turkey, North Afrika",
+    "display_name": "Europe, Turkey, North Afrika",
+    "admin_level": null,
+    "bbox_area": 7853.861155800632,
+    "ancestor_place_ids": [
+     59614,
+     67952,
+     81490
+    ]
+   },
+   {
+    "id": 80627,
+    "name": "Western Palearctic",
+    "display_name": "Western Palearctic",
+    "admin_level": null,
+    "bbox_area": 7321.512573179621,
+    "ancestor_place_ids": [
+     59614,
+     80627
+    ]
+   },
+   {
+    "id": 67952,
+    "name": "Europe (incl. oceans)",
+    "display_name": "Europe (incl. oceans)",
+    "admin_level": null,
+    "bbox_area": 5517.264540352447,
+    "ancestor_place_ids": [
+     59614,
+     67952
+    ]
+   },
+   {
+    "id": 30379,
+    "name": "Norfolk",
+    "display_name": "Norfolk, England, GB",
+    "admin_level": 20,
+    "bbox_area": 1.119434869853601,
+    "ancestor_place_ids": [
+     97391,
+     6857,
+     6858,
+     30379
+    ]
+   },
+   {
+    "id": 6858,
+    "name": "England",
+    "display_name": "England, GB",
+    "admin_level": 10,
+    "bbox_area": 49.88161799426898,
+    "ancestor_place_ids": [
+     97391,
+     6857,
+     6858
+    ]
+   },
+   {
+    "id": 6857,
+    "name": "United Kingdom",
+    "display_name": "United Kingdom",
+    "admin_level": 0,
+    "bbox_area": 182.95096716,
+    "ancestor_place_ids": [
+     97391,
+     6857
+    ]
+   }
+  ]
+ }
+}

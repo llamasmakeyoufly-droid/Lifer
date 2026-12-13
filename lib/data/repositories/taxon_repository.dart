@@ -269,27 +269,38 @@ class TaxonRepository {
       if (count > 0) return;
     }
     for (var i = 0; i < allowed.length; i++) {
-      final photo = allowed[i];
       await _db
           .into(photos)
-          .insert(
-            TaxonPhotosCompanion.insert(
-              taxonId: id,
-              photoId: 'inat-photo:${photo.id}',
-              position: Value(i),
-              urlSquare: Value(photo.squareUrl),
-              urlMedium: Value(photo.mediumUrl),
-              urlLarge: Value(photo.largeUrl),
-              license: photo.licenseCode!.toLowerCase(),
-              attribution: photo.attribution,
-              source: 'inat',
-              sourceUrl: Value(photo.pageUrl),
-              fetchedAt: now,
-            ),
-            mode: InsertMode.insertOrReplace,
-          );
+          .insert(_photo(id, allowed[i], i, now), mode: InsertMode.insertOrReplace);
     }
   }
+
+  /// Stores [photo] as the default for [taxonId] when iNaturalist's default
+  /// photo is one Lifer may not show (checklists look among its others).
+  Future<void> storeFallbackPhoto(String taxonId, INatPhoto photo) async {
+    if (!PhotoLicences.isAllowed(photo.licenseCode)) return;
+    await _db
+        .into(_db.taxonPhotos)
+        .insert(
+          _photo(taxonId, photo, 0, _now().millisecondsSinceEpoch),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  static TaxonPhotosCompanion _photo(String taxonId, INatPhoto photo, int position, int now) =>
+      TaxonPhotosCompanion.insert(
+        taxonId: taxonId,
+        photoId: 'inat-photo:${photo.id}',
+        position: Value(position),
+        urlSquare: Value(photo.squareUrl),
+        urlMedium: Value(photo.mediumUrl),
+        urlLarge: Value(photo.largeUrl),
+        license: photo.licenseCode!.toLowerCase(),
+        attribution: photo.attribution,
+        source: 'inat',
+        sourceUrl: Value(photo.pageUrl),
+        fetchedAt: now,
+      );
 
   // --------------------------------------------------------------- fetching
 

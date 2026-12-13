@@ -1,0 +1,1177 @@
+{
+ "request": "https://api.inaturalist.org/v2/taxa?taxon_id=47792&rank=family&is_active=true&per_page=200&locale=en&preferred_place_id=6857&fields=(id:!t,name:!t,rank:!t,rank_level:!t,ancestor_ids:!t,preferred_common_name:!t,iconic_taxon_name:!t,is_active:!t)",
+ "status": 200,
+ "body": {
+  "total_results": 57,
+  "page": 1,
+  "per_page": 200,
+  "results": [
+   {
+    "id": 47819,
+    "name": "Libellulidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     47819
+    ],
+    "preferred_common_name": "Skimmers",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 47925,
+    "name": "Coenagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     426081,
+     47925
+    ],
+    "preferred_common_name": "Narrow-winged Damselflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 51469,
+    "name": "Aeshnidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317180,
+     51469
+    ],
+    "preferred_common_name": "Hawkers and Emperors",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 47929,
+    "name": "Calopterygidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     47929
+    ],
+    "preferred_common_name": "Broad-winged Damselflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 51128,
+    "name": "Gomphidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317178,
+     51128
+    ],
+    "preferred_common_name": "Clubtails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 47930,
+    "name": "Lestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317183,
+     47930
+    ],
+    "preferred_common_name": "Spreadwings and allies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85991,
+    "name": "Platycnemididae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     426081,
+     85991
+    ],
+    "preferred_common_name": "White-legged damselflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 61430,
+    "name": "Corduliidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     61430
+    ],
+    "preferred_common_name": "Emerald Dragonflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 57448,
+    "name": "Cordulegastridae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317177,
+     57448
+    ],
+    "preferred_common_name": "Spiketails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85688,
+    "name": "Chlorocyphidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85688
+    ],
+    "preferred_common_name": "Jewels",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85773,
+    "name": "Euphaeidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85773
+    ],
+    "preferred_common_name": "Gossamerwings and allies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 67722,
+    "name": "Macromiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     67722
+    ],
+    "preferred_common_name": "Cruisers",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 550512,
+    "name": "Argiolestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     550512
+    ],
+    "preferred_common_name": "Flatwing Family",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85867,
+    "name": "Lestoideidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85867
+    ],
+    "preferred_common_name": "Bluestreaks and Rockmasters",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 86096,
+    "name": "Synthemistidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     86096
+    ],
+    "preferred_common_name": "Tigertails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 67721,
+    "name": "Petaluridae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317179,
+     67721
+    ],
+    "preferred_common_name": "Petaltails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 86095,
+    "name": "Synlestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317183,
+     86095
+    ],
+    "preferred_common_name": "Sylphs",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85993,
+    "name": "Platystictidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317182,
+     85993
+    ],
+    "preferred_common_name": "Shadowdamsels",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 446663,
+    "name": "Heteragrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     446663
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 86016,
+    "name": "Protoneuridae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     426081,
+     86016
+    ],
+    "preferred_common_name": "Threadtails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 86004,
+    "name": "Polythoridae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     86004
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85845,
+    "name": "Isostictidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     426081,
+     85845
+    ],
+    "preferred_common_name": "Pinflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655230,
+    "name": "Idomacromiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655230
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304667,
+    "name": "Rhipidolestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304667
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655229,
+    "name": "Austrocorduliidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655229
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655231,
+    "name": "Idionychidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655231
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560979,
+    "name": "Devadattidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560979
+    ],
+    "preferred_common_name": "Asian Grisettes",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560978,
+    "name": "Philosinidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560978
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85689,
+    "name": "Chlorogomphidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317177,
+     85689
+    ],
+    "preferred_common_name": "Chlorogomphid Dragonflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560977,
+    "name": "Philogeniidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560977
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655233,
+    "name": "Macromidiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655233
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85886,
+    "name": "Megapodagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85886
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560976,
+    "name": "Philogangidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560976
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655228,
+    "name": "Gomphomacromiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655228
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85619,
+    "name": "Austropetaliidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317180,
+     85619
+    ],
+    "preferred_common_name": "Redspots",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 86022,
+    "name": "Pseudolestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     86022
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 446662,
+    "name": "Thaumatoneuridae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     446662
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560975,
+    "name": "Hypolestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560975
+    ],
+    "preferred_common_name": "Caribbean Flatwings",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85818,
+    "name": "Hemiphlebiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317183,
+     85818
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304674,
+    "name": "Perilestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317183,
+     1304674
+    ],
+    "preferred_common_name": "Shortwings and Twigtails",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304669,
+    "name": "Mesopodagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304669
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655227,
+    "name": "Aeschnosomatidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655227
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304672,
+    "name": "Tatocnemididae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304672
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85735,
+    "name": "Dicteriadidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85735
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85762,
+    "name": "Epiophlebiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     85551,
+     85762
+    ],
+    "preferred_common_name": "Relict Dragonflies",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304673,
+    "name": "Priscagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304673
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304671,
+    "name": "Protolestidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304671
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85922,
+    "name": "Neopetaliidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317177,
+     85922
+    ],
+    "preferred_common_name": "Spotwings",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 85577,
+    "name": "Amphipterygidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     85577
+    ],
+    "preferred_common_name": "Mayan Damsels",
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655235,
+    "name": "Pseudocorduliidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655235
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560980,
+    "name": "Pentaphlebiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560980
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304670,
+    "name": "Mesagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304670
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655232,
+    "name": "Lauromacromiidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655232
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1304668,
+    "name": "Amanipodagrionidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     1304668
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 560981,
+    "name": "Rimanellidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47928,
+     1317181,
+     560981
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1632620,
+    "name": "Protolindeniidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1632620
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   },
+   {
+    "id": 1655234,
+    "name": "Neophyidae",
+    "rank": "family",
+    "rank_level": 30,
+    "ancestor_ids": [
+     48460,
+     1,
+     47120,
+     372739,
+     47158,
+     184884,
+     47792,
+     47927,
+     1317176,
+     1655234
+    ],
+    "iconic_taxon_name": "Insecta",
+    "is_active": true
+   }
+  ]
+ }
+}

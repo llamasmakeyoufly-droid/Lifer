@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifer/app/format.dart';
 import 'package:lifer/app/providers.dart';
@@ -10,6 +9,7 @@ import 'package:lifer/app/routes.dart';
 import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
+import 'package:lifer/core/location.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
@@ -158,32 +158,10 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _locating = true);
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        throw const _LocationUnavailable('Location services are turned off.');
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        throw const _LocationUnavailable('Lifer has no permission to use your location.');
-      }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
+      final fix = await ref.read(locatorProvider).current();
       if (!mounted) return;
-      setState(() {
-        _location = (
-          latitude: position.latitude,
-          longitude: position.longitude,
-          accuracy: position.accuracy,
-        );
-      });
-    } on _LocationUnavailable catch (problem) {
+      setState(() => _location = fix);
+    } on LocationUnavailable catch (problem) {
       messenger.showSnackBar(
         SnackBar(content: Text('${problem.message} You can type a place instead.')),
       );
@@ -455,12 +433,6 @@ class _LogSightingScreenState extends ConsumerState<LogSightingScreen> {
     }
     return null;
   }
-}
-
-class _LocationUnavailable implements Exception {
-  const new(this.message);
-
-  final String message;
 }
 
 class _Status {

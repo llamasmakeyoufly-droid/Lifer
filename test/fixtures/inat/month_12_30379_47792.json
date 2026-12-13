@@ -1,0 +1,10 @@
+{
+ "request": "https://api.inaturalist.org/v2/observations/species_counts?place_id=30379&taxon_id=47792&verifiable=true&quality_grade=research&month=12&per_page=500&fields=(count:!t,taxon:(id:!t))",
+ "status": 200,
+ "body": {
+  "total_results": 0,
+  "page": 1,
+  "per_page": 500,
+  "results": []
+ }
+}

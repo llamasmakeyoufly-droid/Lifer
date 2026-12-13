@@ -28,8 +28,9 @@ void main() {
     expect(find.text('Start your list'), findsOneWidget);
     expect(find.text('Your first milestone is 10 species.'), findsOneWidget);
     expect(find.byType(FieldLandscape), findsOneWidget);
-    expect(find.text('Log sighting'), findsOneWidget);
-    await app.tester.tap(find.text('Log sighting'));
+    // On a phone, with four tabs, the log button is a round "+".
+    expect(find.byTooltip('Log sighting'), findsOneWidget);
+    await app.tester.tap(find.byTooltip('Log sighting'));
     await app.tester.pumpAndSettle();
     expect(find.text('What did you see?'), findsOneWidget);
   });

@@ -1,0 +1,25 @@
+{
+ "request": "https://api.inaturalist.org/v1/observations/histogram?taxon_id=55625&place_id=30379&verifiable=true&quality_grade=research&interval=month_of_year&date_field=observed",
+ "status": 200,
+ "body": {
+  "total_results": 12,
+  "page": 1,
+  "per_page": 12,
+  "results": {
+   "month_of_year": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 25,
+    "7": 112,
+    "8": 263,
+    "9": 272,
+    "10": 159,
+    "11": 25,
+    "12": 0
+   }
+  }
+ }
+}

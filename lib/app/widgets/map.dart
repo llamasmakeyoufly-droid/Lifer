@@ -77,12 +77,18 @@ class CoverBand extends StatelessWidget {
 /// A screen's band with its title: back, when the screen was opened from
 /// another, the title and its [actions] on the first line, and [below]
 /// under the title in the band's own ink.
+///
+/// When a word of the title would not fit beside the back button and the
+/// actions, as with large text, the title takes a line of its own under
+/// them rather than breaking mid-word.
 class TitleBand extends StatelessWidget {
   const new({
     required this.title,
     super.key,
     this.back = false,
     this.scene,
+    this.swift = false,
+    this.maxLines = 2,
     this.actions = const [],
     this.below = const [],
   });
@@ -92,6 +98,15 @@ class TitleBand extends StatelessWidget {
   /// Shows a back button before the title.
   final bool back;
   final FieldScene? scene;
+
+  /// Sets the title as the main tabs do, after the swift, for a tab without
+  /// a panorama. Android only, like [scene].
+  final bool swift;
+
+  /// The most lines the title takes before it is cut short.
+  final int maxLines;
+
+  /// Buttons after the title, each a touch target wide.
   final List<Widget> actions;
   final List<Widget> below;
 
@@ -99,66 +114,100 @@ class TitleBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final android = context.isAndroid;
     final scene = android ? this.scene : null;
+    final tab = scene != null || (android && swift);
     final ink = context.colors.ink;
+    final style = !tab
+        ? context.textStyles.headlineLarge?.copyWith(color: android ? context.colors.link : ink)
+        : context.textStyles.wordmark.copyWith(
+            color: context.colors.link,
+            fontSize: 29,
+            letterSpacing: -0.9,
+          );
     return CoverBand(
       // With a back button, its glyph sits on the screen margin.
       padding: EdgeInsetsDirectional.fromSTEB(
         back ? Insets.xxs : Insets.screen,
-        scene == null ? Insets.xxs : Insets.xs,
+        tab ? Insets.xs : Insets.xxs,
         scene == null ? Insets.xxs : Insets.screen,
         scene == null ? Insets.md : Insets.xxs,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Insets.touch),
-            child: Row(
-              children: [
-                if (back) const BackButton(),
-                if (scene != null) ...[const SwiftMark(), const SizedBox(width: Insets.xxs)],
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: scene == null
-                          ? context.textStyles.headlineLarge?.copyWith(
-                              color: android ? context.colors.link : ink,
-                            )
-                          : context.textStyles.wordmark.copyWith(
-                              color: context.colors.link,
-                              fontSize: 29,
-                              letterSpacing: -0.9,
-                            ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final buttons = (actions.length + 1) * Insets.touch;
+          final ownLine = back && _widestWord(context, style) > constraints.maxWidth - buttons;
+          // On a line of its own, the title starts on the screen margin, under
+          // the back button's glyph, and what is below it follows.
+          const margin = Insets.screen - Insets.xxs;
+          final heading = Semantics(
+            header: true,
+            child: Text(title, style: style, maxLines: maxLines, overflow: TextOverflow.ellipsis),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Insets.touch),
+                child: Row(
+                  children: [
+                    if (back) const BackButton(),
+                    if (tab) ...[const SwiftMark(), const SizedBox(width: Insets.xxs)],
+                    if (ownLine) const Spacer() else Expanded(child: heading),
+                    ...actions,
+                  ],
+                ),
+              ),
+              if (ownLine)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: margin, end: Insets.sm),
+                  child: heading,
+                ),
+              if (scene != null) ...[
+                const SizedBox(height: Insets.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(Radii.sheet),
+                  child: AspectRatio(aspectRatio: 3, child: FieldLandscape(scene)),
+                ),
+                if (below.isNotEmpty) const SizedBox(height: Insets.md),
+              ],
+              if (below.isNotEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: !back
+                        ? 0
+                        : ownLine
+                        ? margin
+                        : Insets.touch,
+                    end: Insets.sm,
+                  ),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: ink),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
                   ),
                 ),
-                ...actions,
-              ],
-            ),
-          ),
-          if (scene != null) ...[
-            const SizedBox(height: Insets.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(Radii.sheet),
-              child: AspectRatio(aspectRatio: 3, child: FieldLandscape(scene)),
-            ),
-            if (below.isNotEmpty) const SizedBox(height: Insets.md),
-          ],
-          if (below.isNotEmpty)
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: back ? Insets.touch : 0, end: Insets.sm),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(color: ink),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
+  }
+
+  /// The width of the title's longest word, set in [style].
+  double _widestWord(BuildContext context, TextStyle? style) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    final merged = DefaultTextStyle.of(context).style.merge(style);
+    var widest = 0.0;
+    for (final word in title.split(RegExp(r'\s+'))) {
+      painter
+        ..text = TextSpan(text: word, style: merged)
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+    return widest;
   }
 }
 

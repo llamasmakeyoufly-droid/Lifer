@@ -6,8 +6,10 @@ import 'package:lifer/core/config.dart';
 import 'package:lifer/core/files.dart';
 import 'package:lifer/core/http/http_client.dart';
 import 'package:lifer/core/http/rate_limiter.dart';
+import 'package:lifer/core/location.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/backup_service.dart';
+import 'package:lifer/data/repositories/checklist_repository.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/search_repository.dart';
 import 'package:lifer/data/repositories/settings_repository.dart';
@@ -33,6 +35,9 @@ final databaseProvider = Provider<LiferDatabase>((ref) {
 
 /// The share sheet and file picker. Tests swap in a fake.
 final filesProvider = Provider<FileGateway>((ref) => const PlatformFiles());
+
+/// Where the phone is. Tests swap in a fake.
+final locatorProvider = Provider<Locator>((ref) => const DeviceLocator());
 
 /// Whether Lifer checks for taxonomy changes by itself when it starts.
 /// Widget tests turn this off, so it only runs when a test asks.
@@ -100,6 +105,16 @@ final taxonomyRefresherProvider = Provider<TaxonomyRefresher>(
     ref.watch(taxonRepositoryProvider),
     ref.watch(sightingRepositoryProvider),
     ref.watch(settingsRepositoryProvider),
+    now: ref.watch(clockProvider),
+  ),
+);
+
+final checklistRepositoryProvider = Provider<ChecklistRepository>(
+  (ref) => ChecklistRepository(
+    ref.watch(databaseProvider),
+    ref.watch(inatClientProvider),
+    ref.watch(taxonRepositoryProvider),
+    ref.watch(sightingRepositoryProvider),
     now: ref.watch(clockProvider),
   ),
 );

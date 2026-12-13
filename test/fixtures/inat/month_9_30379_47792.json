@@ -1,0 +1,113 @@
+{
+ "request": "https://api.inaturalist.org/v2/observations/species_counts?place_id=30379&taxon_id=47792&verifiable=true&quality_grade=research&month=9&per_page=500&fields=(count:!t,taxon:(id:!t))",
+ "status": 200,
+ "body": {
+  "total_results": 17,
+  "page": 1,
+  "per_page": 500,
+  "results": [
+   {
+    "count": 272,
+    "taxon": {
+     "id": 55625
+    }
+   },
+   {
+    "count": 125,
+    "taxon": {
+     "id": 124488
+    }
+   },
+   {
+    "count": 89,
+    "taxon": {
+     "id": 93437
+    }
+   },
+   {
+    "count": 53,
+    "taxon": {
+     "id": 113525
+    }
+   },
+   {
+    "count": 17,
+    "taxon": {
+     "id": 99901
+    }
+   },
+   {
+    "count": 13,
+    "taxon": {
+     "id": 52519
+    }
+   },
+   {
+    "count": 7,
+    "taxon": {
+     "id": 130408
+    }
+   },
+   {
+    "count": 4,
+    "taxon": {
+     "id": 82106
+    }
+   },
+   {
+    "count": 4,
+    "taxon": {
+     "id": 113507
+    }
+   },
+   {
+    "count": 3,
+    "taxon": {
+     "id": 113503
+    }
+   },
+   {
+    "count": 2,
+    "taxon": {
+     "id": 61508
+    }
+   },
+   {
+    "count": 2,
+    "taxon": {
+     "id": 62067
+    }
+   },
+   {
+    "count": 2,
+    "taxon": {
+     "id": 131846
+    }
+   },
+   {
+    "count": 1,
+    "taxon": {
+     "id": 94041
+    }
+   },
+   {
+    "count": 1,
+    "taxon": {
+     "id": 94048
+    }
+   },
+   {
+    "count": 1,
+    "taxon": {
+     "id": 107954
+    }
+   },
+   {
+    "count": 1,
+    "taxon": {
+     "id": 209688
+    }
+   }
+  ]
+ }
+}

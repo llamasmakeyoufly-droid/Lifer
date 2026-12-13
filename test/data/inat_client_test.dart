@@ -126,4 +126,112 @@ void main() {
       expect(match.acceptedName, 'Nannus troglodytes');
     });
   });
+
+  group('INatClient for checklists', () {
+    test('searches places, without their boundaries', () async {
+      final clients = fixtureClients();
+      final places = await clients.inat.places('Norfolk');
+      final norfolk = places.firstWhere((p) => p.id == 30379);
+      expect(norfolk.name, 'Norfolk');
+      expect(norfolk.displayName, 'Norfolk, England, GB');
+      expect(norfolk.ancestorPlaceIds, [97391, 6857, 6858, 30379]);
+      expect(norfolk.isCommunity, isFalse);
+      expect(norfolk.geometry, isNull);
+      // A place with no ancestors still lists itself.
+      expect(places.firstWhere((p) => p.id == 207092).ancestorPlaceIds, [207092]);
+      expect(clients.adapter.requests.single.uri.path, '/v2/search');
+    });
+
+    test('finds the places around you from a position rounded to about a kilometre', () async {
+      final clients = fixtureClients();
+      final places = await clients.inat.placesAround(52.6309, 1.2974);
+      expect(places.map((p) => p.id), containsAll([30379, 6858, 6857, 149139]));
+      expect(places.firstWhere((p) => p.id == 149139).isCommunity, isTrue);
+      final sent = clients.adapter.requests.first.uri.queryParameters;
+      expect((sent['lat'], sent['lng']), ('52.63', '1.30'));
+    });
+
+    test('looks places up by ID', () async {
+      final clients = fixtureClients();
+      final places = await clients.inat.placesById([97391]);
+      expect(places.single.name, 'Europe');
+      expect(places.single.adminLevel, -10);
+      expect(await clients.inat.placesById([]), isEmpty);
+      expect(clients.adapter.requests, hasLength(1));
+    });
+
+    test("reads a place's boundary", () async {
+      final clients = fixtureClients();
+      final geometry = await clients.inat.placeArea(30379);
+      expect(geometry?['type'], 'Polygon');
+    });
+
+    test('lists species with their records and status in the place', () async {
+      final clients = fixtureClients();
+      final page = await clients.inat.speciesCounts(placeId: 30379, taxonId: 47792, names: ukNames);
+      expect(page.totalResults, 35);
+      expect(page.results, hasLength(35));
+      final first = page.results.first;
+      expect(first.taxon.name, 'Sympetrum striolatum');
+      expect(first.taxon.preferredCommonName, 'Common Darter');
+      expect(first.count, greaterThan(page.results.last.count));
+
+      final blue = page.results.firstWhere((r) => r.taxon.id == 99901).taxon;
+      expect(blue.establishmentMeans, 'native');
+      expect(blue.establishmentPlaceId, 30379);
+      final hawker = page.results.firstWhere((r) => r.taxon.id == 82106).taxon;
+      expect(hawker.conservationStatus?.iucn, 30);
+      expect(hawker.conservationStatus?.placeId, 97391);
+
+      final uri = clients.adapter.requests.single.uri;
+      expect(uri.path, '/v2/observations/species_counts');
+      expect(uri.queryParameters['quality_grade'], 'research');
+      expect(uri.queryParameters['fields'], INatClient.speciesCountFields);
+    });
+
+    test('counts species without listing them', () async {
+      final clients = fixtureClients();
+      expect(await clients.inat.speciesTotal(placeId: 30379, taxonId: 47792), 35);
+    });
+
+    test("reads one month's records for each species", () async {
+      final clients = fixtureClients();
+      final september = await clients.inat.recordCounts(placeId: 30379, taxonId: 47792, month: 9);
+      expect(september, hasLength(17));
+      expect(september[55625], 272);
+      final december = await clients.inat.recordCounts(placeId: 30379, taxonId: 47792, month: 12);
+      expect(december, isEmpty);
+    });
+
+    test('finds other photos of taxa, in batches', () async {
+      final clients = fixtureClients();
+      final photos = await clients.inat.taxonPhotos([
+        208111,
+        61536,
+        93437,
+        94041,
+        94048,
+        109650,
+        130407,
+      ]);
+      expect(photos.keys, hasLength(7));
+      expect(photos[61536]!.first.squareUrl, contains('square'));
+    });
+
+    test('lists the families of a group', () async {
+      final clients = fixtureClients();
+      final families = await clients.inat.families(47792, names: ukNames);
+      expect(families, hasLength(57));
+      expect(families.every((f) => f.rank == 'family'), isTrue);
+      expect(families.map((f) => f.name), contains('Libellulidae'));
+    });
+
+    test('reads records by month of the year', () async {
+      final clients = fixtureClients();
+      final months = await clients.inat.monthCounts(taxonId: 55625, placeId: 30379);
+      expect(months, hasLength(12));
+      expect(months[7], 263);
+      expect(months.first, 0);
+    });
+  });
 }

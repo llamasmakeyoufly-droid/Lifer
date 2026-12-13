@@ -10,7 +10,7 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   testApp('find a species, then save it as a lifer', (app) async {
-    await app.tester.tap(find.text('Log sighting'));
+    await app.tester.tap(find.byTooltip('Log sighting'));
     await app.tester.pumpAndSettle();
     await app.type('blackbird');
     expect(find.text('Matches'), findsOneWidget);

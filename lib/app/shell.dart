@@ -6,11 +6,9 @@ import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tab shell: Home, Tree and Profile in a Material navigation bar, or
-/// in a rail at the side on a wide screen, and one button to log a
+/// The tab shell: Home, Tree, Lists and Profile in a Material navigation
+/// bar, or in a rail at the side on a wide screen, and one button to log a
 /// sighting alongside the tabs so it never covers a record.
-///
-/// "Nearby" joins the tabs with local packs in milestone 2.
 class AppShell extends StatelessWidget {
   const new({required this.shell, super.key});
 
@@ -28,6 +26,7 @@ class AppShell extends StatelessWidget {
     final tabs = [
       (icon: Icons.home_outlined, selected: Icons.home, label: l10n.tabHome),
       (icon: Icons.account_tree_outlined, selected: Icons.account_tree, label: l10n.tabTree),
+      (icon: Icons.fact_check_outlined, selected: Icons.fact_check, label: l10n.tabLists),
       (icon: Icons.person_outline, selected: Icons.person, label: l10n.tabProfile),
     ];
     final wide = MediaQuery.sizeOf(context).width >= Insets.railFrom;
@@ -81,10 +80,11 @@ class AppShell extends StatelessWidget {
                 top: false,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    // Reserve space for the three tab labels. Let the log
-                    // action collapse to its labelled icon on small screens.
+                    // Keep each tab about 64 dp wide beside the extended
+                    // log action, which collapses to its labelled icon on
+                    // phones and with enlarged text.
                     final compact =
-                        constraints.maxWidth < 360 ||
+                        constraints.maxWidth < _extendedLogWidth + tabs.length * 64 ||
                         MediaQuery.textScalerOf(context).scale(15) > 18;
                     return Row(
                       children: [
@@ -118,6 +118,9 @@ class AppShell extends StatelessWidget {
     );
   }
 }
+
+/// The extended log action and its margins, at the standard text size.
+const _extendedLogWidth = 170.0;
 
 class _LogButton extends StatelessWidget {
   const new({required this.onPressed, required this.compact});

@@ -5,6 +5,9 @@ import 'package:lifer/features/add_sighting/find_species_screen.dart';
 import 'package:lifer/features/add_sighting/log_sighting_screen.dart';
 import 'package:lifer/features/home/home_screen.dart';
 import 'package:lifer/features/life_list/full_list_screen.dart';
+import 'package:lifer/features/lists/checklist_screen.dart';
+import 'package:lifer/features/lists/lists_screen.dart';
+import 'package:lifer/features/lists/new_checklist_screen.dart';
 import 'package:lifer/features/settings/credits_screen.dart';
 import 'package:lifer/features/settings/settings_screen.dart';
 import 'package:lifer/features/sighting/sighting_detail_screen.dart';
@@ -16,8 +19,8 @@ import 'package:material_ui/material_ui.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-/// Routes. Tabs keep their own stacks; the species page, the add flow and
-/// sighting screens open above the tab bar.
+/// Routes. Tabs keep their own stacks; the species page, the add flow,
+/// sighting screens and a new checklist open above the tab bar.
 ///
 /// Deep links map onto these paths: `lifer://taxon/{id}` → `/taxon/inat:{id}`.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -54,6 +57,33 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: ':taxonId',
                     builder: (context, state) =>
                         TreeScreen(taxonId: state.pathParameters['taxonId']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/lists',
+                builder: (context, state) => const ListsScreen(),
+                routes: [
+                  // Before ':id', which would match it too.
+                  GoRoute(
+                    path: 'new',
+                    parentNavigatorKey: rootNavigatorKey,
+                    pageBuilder: (context, state) => MaterialPage<void>(
+                      key: state.pageKey,
+                      fullscreenDialog: true,
+                      child: const NewChecklistScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => ChecklistScreen(
+                      key: ValueKey(state.pathParameters['id']),
+                      id: state.pathParameters['id']!,
+                    ),
                   ),
                 ],
               ),

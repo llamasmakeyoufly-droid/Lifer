@@ -1,4 +1,4 @@
--- Lifer's on-device database, schema v1. See docs/05-data-model.md.
+-- Lifer's on-device database, schema v2. See docs/05-data-model.md.
 -- Times are Unix milliseconds (UTC). Booleans are stored as 0/1.
 
 -- Taxa from the reference taxonomy, cached on demand (never bulk-copied).
@@ -179,23 +179,64 @@ CREATE TABLE taxonomy_changes (
   resolved_at INTEGER
 ) AS TaxonomyChangeRow;
 
--- Local packs (milestone 2): species recorded in an area, for offline search and ranking.
-CREATE TABLE local_packs (
-  id TEXT NOT NULL PRIMARY KEY,
-  name TEXT NOT NULL,
-  center_lat REAL NOT NULL,
-  center_lng REAL NOT NULL,
-  radius_km REAL NOT NULL,
-  species_count INTEGER NOT NULL,
-  built_at INTEGER NOT NULL
-) AS LocalPackRow;
+-- Checklists (milestone 2): the species recorded in a place for one group,
+-- such as the birds of Norfolk, built from iNaturalist research-grade records.
+CREATE TABLE checklists (
+  id TEXT NOT NULL PRIMARY KEY,               -- UUIDv7
+  name TEXT NOT NULL,                         -- 'Birds of Norfolk'
+  place_id INTEGER NOT NULL,                  -- iNaturalist place ID, e.g. 30379
+  place_name TEXT NOT NULL,                   -- 'Norfolk'
+  place_label TEXT NOT NULL,                  -- 'Norfolk, England, GB'
+  place_ancestry TEXT NOT NULL,               -- ',97391,6857,6858,30379,': the places it lies in, and itself
+  area TEXT,                                  -- the place's boundary as a GeoJSON geometry
+  min_lat REAL,                               -- the boundary's bounding box
+  min_lng REAL,
+  max_lat REAL,
+  max_lng REAL,
+  group_taxon_id TEXT NOT NULL,               -- 'inat:3' (birds)
+  without_taxon_id TEXT,                      -- a group left out, e.g. 'inat:47224' (butterflies, for moths)
+  group_label TEXT NOT NULL,                  -- 'Birds'
+  species_count INTEGER NOT NULL DEFAULT 0,
+  record_count INTEGER NOT NULL DEFAULT 0,    -- research-grade records behind the list
+  season_month INTEGER,                       -- the month season_records counts, 1–12
+  season_records INTEGER,                     -- records in that month, every species
+  built_at INTEGER,                           -- NULL until the species have been downloaded
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+) AS ChecklistRow;
 
-CREATE TABLE local_pack_members (
-  pack_id TEXT NOT NULL REFERENCES local_packs (id),
+CREATE TABLE checklist_species (
+  checklist_id TEXT NOT NULL REFERENCES checklists (id) ON DELETE CASCADE,
+  taxon_id TEXT NOT NULL REFERENCES taxa (id),
+  record_count INTEGER NOT NULL,              -- research-grade records in the place
+  season_records INTEGER NOT NULL DEFAULT 0,  -- of those, in the checklist's season month
+  establishment TEXT,                         -- 'native' | 'introduced' | 'endemic' in the place
+  status_iucn INTEGER,                        -- conservation status there on the IUCN scale: 20 NT, 30 VU … 70 EX
+  status_authority TEXT,                      -- 'IUCN Red List', '2014 A Vascular Plant Red List for England'
+  status_place TEXT,                          -- where the status applies, such as 'Europe'; NULL worldwide
+  photo_checked_at INTEGER,                   -- when other photos were last searched for an open licence
+  PRIMARY KEY (checklist_id, taxon_id)
+) WITHOUT ROWID AS ChecklistSpeciesRow;
+
+CREATE INDEX checklist_species_taxon ON checklist_species (taxon_id);
+
+-- Where a sighting was, as an iNaturalist place, when it was ticked off a
+-- checklist rather than placed by GPS. It counts for checklists of that place
+-- and of every place containing it.
+CREATE TABLE sighting_places (
+  sighting_id TEXT NOT NULL PRIMARY KEY REFERENCES sightings (id) ON DELETE CASCADE,
+  place_id INTEGER NOT NULL,
+  place_ancestry TEXT NOT NULL                -- as checklists.place_ancestry
+) WITHOUT ROWID AS SightingPlaceRow;
+
+-- Records of a species in each month of the year, in a place (species page).
+CREATE TABLE place_months (
+  place_id INTEGER NOT NULL,
   taxon_id TEXT NOT NULL,
-  record_count INTEGER NOT NULL,              -- research-grade iNaturalist records in the area
-  PRIMARY KEY (pack_id, taxon_id)
-) WITHOUT ROWID AS LocalPackMemberRow;
+  counts TEXT NOT NULL,                       -- JSON array of 12 record counts, January first
+  fetched_at INTEGER NOT NULL,
+  PRIMARY KEY (place_id, taxon_id)
+) WITHOUT ROWID AS PlaceMonthsRow;
 
 -- App settings as key/value pairs.
 CREATE TABLE settings (
@@ -264,3 +305,50 @@ INNER JOIN taxon_names n ON n.rowid = taxon_names_fts.rowid
 WHERE taxon_names_fts MATCH :query
 ORDER BY score
 LIMIT :max;
+
+-- A checklist's species with their records and default photos, commonest first.
+checklistEntries(:checklist_id AS TEXT):
+SELECT cs.**, t.**, p.**
+FROM checklist_species cs
+INNER JOIN taxa t ON t.id = cs.taxon_id
+LEFT OUTER JOIN taxon_photos p ON p.taxon_id = t.id AND p.position = 0
+WHERE cs.checklist_id = :checklist_id
+ORDER BY cs.record_count DESC, t.scientific_name;
+
+-- Your counting sightings of a checklist's species, with where each was: its
+-- coordinates, and whether it was ticked off in the checklist's place or a
+-- place within it.
+checklistSightings(:checklist_id AS TEXT, :place_id AS INTEGER, :count_heard AS BOOLEAN, :count_captive AS BOOLEAN, :count_hybrids AS BOOLEAN):
+SELECT cs.taxon_id AS species_id,
+       s.id AS sighting_id,
+       s.observed_at,
+       s.latitude,
+       s.longitude,
+       CASE WHEN sp.place_ancestry LIKE ('%,' || :place_id || ',%') THEN TRUE ELSE FALSE END AS ticked_here
+FROM checklist_species cs
+INNER JOIN taxa t ON t.id = cs.taxon_id
+INNER JOIN taxon_ancestors a ON a.ancestor_id = cs.taxon_id
+INNER JOIN sightings s ON s.taxon_id = a.descendant_id
+LEFT OUTER JOIN sighting_places sp ON sp.sighting_id = s.id
+WHERE cs.checklist_id = :checklist_id
+  AND (t.rank <> 'hybrid' OR :count_hybrids)
+  AND s.deleted_at IS NULL
+  AND (s.is_wild OR :count_captive)
+  AND (s.evidence <> 'heard' OR :count_heard);
+
+-- The family of each species on a checklist, where the family is cached.
+checklistFamilies(:checklist_id AS TEXT):
+SELECT cs.taxon_id AS species_id, f.**
+FROM checklist_species cs
+INNER JOIN taxon_ancestors a ON a.descendant_id = cs.taxon_id
+INNER JOIN taxa f ON f.id = a.ancestor_id
+WHERE cs.checklist_id = :checklist_id
+  AND f.rank = 'family';
+
+-- How many species each checklist has; hybrids only when they count.
+checklistTotals(:count_hybrids AS BOOLEAN):
+SELECT cs.checklist_id, COUNT(*) AS total
+FROM checklist_species cs
+INNER JOIN taxa t ON t.id = cs.taxon_id
+WHERE t.rank <> 'hybrid' OR :count_hybrids
+GROUP BY cs.checklist_id;

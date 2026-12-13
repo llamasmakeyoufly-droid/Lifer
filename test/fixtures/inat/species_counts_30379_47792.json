@@ -1,0 +1,1330 @@
+{
+ "request": "https://api.inaturalist.org/v2/observations/species_counts?place_id=30379&taxon_id=47792&verifiable=true&quality_grade=research&per_page=500&locale=en&preferred_place_id=6857&fields=(count:!t,taxon:(id:!t,name:!t,rank:!t,rank_level:!t,ancestor_ids:!t,parent_id:!t,preferred_common_name:!t,iconic_taxon_name:!t,is_active:!t,extinct:!t,observations_count:!t,wikipedia_url:!t,default_photo:(id:!t,square_url:!t,url:!t,license_code:!t,attribution:!t),establishment_means:(establishment_means:!t,place:(id:!t)),conservation_status:(iucn:!t,authority:!t,status:!t,place:(id:!t))))",
+ "status": 200,
+ "body": {
+  "total_results": 35,
+  "page": 1,
+  "per_page": 500,
+  "results": [
+   {
+    "count": 856,
+    "taxon": {
+     "id": 55625,
+     "name": "Sympetrum striolatum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      51556,
+      55625
+     ],
+     "parent_id": 51556,
+     "preferred_common_name": "Common Darter",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 65234,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Common_darter",
+     "default_photo": {
+      "id": 49426670,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/49426670/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/49426670/square.jpg",
+      "license_code": "cc-by",
+      "attribution": "(c) Frank Sengpiel, some rights reserved (CC BY), uploaded by Frank Sengpiel"
+     }
+    }
+   },
+   {
+    "count": 594,
+    "taxon": {
+     "id": 113525,
+     "name": "Sympetrum sanguineum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      51556,
+      113525
+     ],
+     "parent_id": 51556,
+     "preferred_common_name": "Ruddy Darter",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 47710,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Ruddy_darter",
+     "default_photo": {
+      "id": 148342913,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/148342913/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/148342913/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Hennadii Tarasenko, some rights reserved (CC BY-NC), uploaded by Hennadii Tarasenko"
+     }
+    }
+   },
+   {
+    "count": 522,
+    "taxon": {
+     "id": 99901,
+     "name": "Enallagma cyathigerum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      50175,
+      99901
+     ],
+     "parent_id": 50175,
+     "preferred_common_name": "Common Blue Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 45372,
+     "wikipedia_url": "https://en.wikipedia.org/wiki/Enallagma_cyathigerum",
+     "default_photo": {
+      "id": 427065574,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/427065574/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/427065574/square.jpeg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) frankielee91, some rights reserved (CC BY-NC), uploaded by frankielee91"
+     },
+     "establishment_means": {
+      "establishment_means": "native",
+      "place": {
+       "id": 30379
+      }
+     }
+    }
+   },
+   {
+    "count": 520,
+    "taxon": {
+     "id": 51678,
+     "name": "Coenagrion puella",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      51679,
+      51678
+     ],
+     "parent_id": 51679,
+     "preferred_common_name": "Azure Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 49965,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Azure_damselfly",
+     "default_photo": {
+      "id": 394160155,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/394160155/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/394160155/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Alison Place, some rights reserved (CC BY-NC), uploaded by Alison Place"
+     }
+    }
+   },
+   {
+    "count": 473,
+    "taxon": {
+     "id": 51824,
+     "name": "Calopteryx splendens",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317181,
+      47929,
+      51825,
+      51824
+     ],
+     "parent_id": 51825,
+     "preferred_common_name": "Banded Demoiselle",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 47436,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Banded_demoiselle",
+     "default_photo": {
+      "id": 351222487,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/351222487/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/351222487/square.jpeg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) bsteer, some rights reserved (CC BY-NC), uploaded by bsteer"
+     }
+    }
+   },
+   {
+    "count": 413,
+    "taxon": {
+     "id": 62067,
+     "name": "Orthetrum cancellatum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      62071,
+      62067
+     ],
+     "parent_id": 62071,
+     "preferred_common_name": "Black-tailed Skimmer",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 50036,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Black-tailed_skimmer",
+     "default_photo": {
+      "id": 107352800,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107352800/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107352800/square.jpeg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Felix Riegel, some rights reserved (CC BY-NC), uploaded by Felix Riegel"
+     }
+    }
+   },
+   {
+    "count": 393,
+    "taxon": {
+     "id": 61152,
+     "name": "Pyrrhosoma nymphula",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      61153,
+      61152
+     ],
+     "parent_id": 61153,
+     "preferred_common_name": "Large Red Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 30251,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Large_red_damselfly",
+     "default_photo": {
+      "id": 128448193,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/128448193/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/128448193/square.jpeg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) rguinness, some rights reserved (CC BY-NC), uploaded by rguinness"
+     }
+    }
+   },
+   {
+    "count": 384,
+    "taxon": {
+     "id": 61508,
+     "name": "Ischnura elegans",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      52054,
+      61508
+     ],
+     "parent_id": 52054,
+     "preferred_common_name": "Blue-tailed Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 63792,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Blue-tailed_damselfly",
+     "default_photo": {
+      "id": 67913859,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/67913859/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/67913859/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Jiri Hodecek, some rights reserved (CC BY-NC), uploaded by Jiri Hodecek"
+     }
+    }
+   },
+   {
+    "count": 327,
+    "taxon": {
+     "id": 131846,
+     "name": "Libellula fulva",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      47818,
+      131846
+     ],
+     "parent_id": 47818,
+     "preferred_common_name": "Scarce Chaser",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 14292,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Scarce_chaser",
+     "default_photo": {
+      "id": 73563387,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/73563387/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/73563387/square.jpeg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Degtyarev Nikolai Ivanovich, some rights reserved (CC BY-NC), uploaded by Degtyarev Nikolai Ivanovich"
+     }
+    }
+   },
+   {
+    "count": 287,
+    "taxon": {
+     "id": 57443,
+     "name": "Libellula quadrimaculata",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      47818,
+      57443
+     ],
+     "parent_id": 47818,
+     "preferred_common_name": "Four-spotted Chaser",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 43142,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Four-spotted_chaser",
+     "default_photo": {
+      "id": 2003511,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2003511/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2003511/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Susan Elliott, some rights reserved (CC BY-NC), uploaded by Susan Elliott"
+     }
+    }
+   },
+   {
+    "count": 280,
+    "taxon": {
+     "id": 124488,
+     "name": "Chalcolestes viridis",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317183,
+      47930,
+      124490,
+      124488
+     ],
+     "parent_id": 124490,
+     "preferred_common_name": "Willow Emerald Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 19932,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Chalcolestes_viridis",
+     "default_photo": {
+      "id": 272435,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/272435/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/272435/square.jpg",
+      "license_code": "cc-by",
+      "attribution": "(c) Thomas Bresson, some rights reserved (CC BY)"
+     }
+    }
+   },
+   {
+    "count": 262,
+    "taxon": {
+     "id": 93437,
+     "name": "Aeshna mixta",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      52520,
+      93437
+     ],
+     "parent_id": 52520,
+     "preferred_common_name": "Migrant Hawker",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 16791,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Migrant_hawker",
+     "default_photo": {
+      "id": 26276150,
+      "square_url": "https://static.inaturalist.org/photos/26276150/square.jpg",
+      "url": "https://static.inaturalist.org/photos/26276150/square.jpg",
+      "license_code": null,
+      "attribution": "(c) Alexandro Minicò, all rights reserved, uploaded by Alexandro Minicò"
+     }
+    }
+   },
+   {
+    "count": 175,
+    "taxon": {
+     "id": 1510501,
+     "name": "Isoaeschna isoceles",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      1510500,
+      1510501
+     ],
+     "parent_id": 1510500,
+     "preferred_common_name": "Norfolk Hawker",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 4911,
+     "wikipedia_url": null,
+     "default_photo": {
+      "id": 1981654,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1981654/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1981654/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools"
+     }
+    }
+   },
+   {
+    "count": 156,
+    "taxon": {
+     "id": 52519,
+     "name": "Aeshna cyanea",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      52520,
+      52519
+     ],
+     "parent_id": 52520,
+     "preferred_common_name": "Southern Hawker",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 30102,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Southern_hawker",
+     "default_photo": {
+      "id": 263853977,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/263853977/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/263853977/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Anna Kranz, some rights reserved (CC BY-NC), uploaded by Anna Kranz"
+     }
+    }
+   },
+   {
+    "count": 144,
+    "taxon": {
+     "id": 563098,
+     "name": "Libellula depressa",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      47818,
+      563098
+     ],
+     "parent_id": 47818,
+     "preferred_common_name": "Broad-bodied Chaser",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 25745,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Libellula_depressa",
+     "default_photo": {
+      "id": 16473,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/16473/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/16473/square.jpg",
+      "license_code": "cc-by",
+      "attribution": "(c) Thomas Bresson, some rights reserved (CC BY)"
+     }
+    }
+   },
+   {
+    "count": 137,
+    "taxon": {
+     "id": 94043,
+     "name": "Anax imperator",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      51468,
+      94043
+     ],
+     "parent_id": 51468,
+     "preferred_common_name": "Emperor Dragonfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 23950,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Emperor_(dragonfly)",
+     "default_photo": {
+      "id": 205761223,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/205761223/square.jpeg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/205761223/square.jpeg",
+      "license_code": "cc-by",
+      "attribution": "(c) Ludivine Lamare, some rights reserved (CC BY), uploaded by Ludivine Lamare"
+     }
+    }
+   },
+   {
+    "count": 116,
+    "taxon": {
+     "id": 208111,
+     "name": "Coenagrion pulchellum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      51679,
+      208111
+     ],
+     "parent_id": 51679,
+     "preferred_common_name": "Variable Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 11840,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Variable_damselfly",
+     "default_photo": {
+      "id": 17704144,
+      "square_url": "https://static.inaturalist.org/photos/17704144/square.jpg",
+      "url": "https://static.inaturalist.org/photos/17704144/square.jpg",
+      "license_code": null,
+      "attribution": "(c) Alexandro Minicò, all rights reserved, uploaded by Alexandro Minicò"
+     }
+    }
+   },
+   {
+    "count": 114,
+    "taxon": {
+     "id": 209688,
+     "name": "Erythromma najas",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      88249,
+      209688
+     ],
+     "parent_id": 88249,
+     "preferred_common_name": "Red-eyed Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 11020,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Erythromma_najas",
+     "default_photo": {
+      "id": 1847171,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1847171/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1847171/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools"
+     }
+    }
+   },
+   {
+    "count": 106,
+    "taxon": {
+     "id": 130408,
+     "name": "Lestes sponsa",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317183,
+      47930,
+      89475,
+      130408
+     ],
+     "parent_id": 89475,
+     "preferred_common_name": "Emerald Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 12331,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Lestes_sponsa",
+     "default_photo": {
+      "id": 606987155,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606987155/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606987155/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Lukas Thiess, some rights reserved (CC BY-NC), uploaded by Lukas Thiess"
+     }
+    }
+   },
+   {
+    "count": 88,
+    "taxon": {
+     "id": 59955,
+     "name": "Brachytron pratense",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      59956,
+      59955
+     ],
+     "parent_id": 59956,
+     "preferred_common_name": "Hairy Dragonfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 3532,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Hairy_dragonfly",
+     "default_photo": {
+      "id": 74054991,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/74054991/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/74054991/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) marcel-silvius, some rights reserved (CC BY-NC)"
+     }
+    }
+   },
+   {
+    "count": 80,
+    "taxon": {
+     "id": 107954,
+     "name": "Orthetrum coerulescens",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      62071,
+      107954
+     ],
+     "parent_id": 62071,
+     "preferred_common_name": "Keeled Skimmer",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 18793,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Keeled_skimmer",
+     "default_photo": {
+      "id": 607989461,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/607989461/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/607989461/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) David Barros Cardona, some rights reserved (CC BY-NC), uploaded by David Barros Cardona"
+     }
+    }
+   },
+   {
+    "count": 76,
+    "taxon": {
+     "id": 82106,
+     "name": "Aeshna grandis",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      52520,
+      82106
+     ],
+     "parent_id": 52520,
+     "preferred_common_name": "Brown Hawker",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 7256,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Brown_hawker",
+     "default_photo": {
+      "id": 35173026,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/35173026/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/35173026/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Erland Refling Nielsen, some rights reserved (CC BY-NC)"
+     },
+     "conservation_status": {
+      "id": 510050,
+      "iucn": 30,
+      "authority": "IUCN",
+      "status": "vu",
+      "place": {
+       "id": 97391
+      }
+     }
+    }
+   },
+   {
+    "count": 73,
+    "taxon": {
+     "id": 209683,
+     "name": "Erythromma viridulum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      88249,
+      209683
+     ],
+     "parent_id": 88249,
+     "preferred_common_name": "Small Red-eyed Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 8735,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Small_red-eyed_damselfly",
+     "default_photo": {
+      "id": 109136351,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/109136351/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/109136351/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) elbebiber, some rights reserved (CC BY-NC)"
+     }
+    }
+   },
+   {
+    "count": 32,
+    "taxon": {
+     "id": 104429,
+     "name": "Lestes dryas",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317183,
+      47930,
+      89475,
+      104429
+     ],
+     "parent_id": 89475,
+     "preferred_common_name": "Scarce Emerald Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 8955,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Lestes_dryas",
+     "default_photo": {
+      "id": 8867553,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8867553/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8867553/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) BJ Stacey, some rights reserved (CC BY-NC), uploaded by BJ Stacey"
+     }
+    }
+   },
+   {
+    "count": 30,
+    "taxon": {
+     "id": 113503,
+     "name": "Sympetrum danae",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      51556,
+      113503
+     ],
+     "parent_id": 51556,
+     "preferred_common_name": "Black Darter",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 17413,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Sympetrum_danae",
+     "default_photo": {
+      "id": 28296436,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28296436/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28296436/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Cameron Eckert, some rights reserved (CC BY-NC), uploaded by Cameron Eckert"
+     },
+     "conservation_status": {
+      "id": 510021,
+      "iucn": 40,
+      "authority": "IUCN",
+      "status": "en",
+      "place": {
+       "id": 97391
+      }
+     }
+    }
+   },
+   {
+    "count": 14,
+    "taxon": {
+     "id": 93426,
+     "name": "Aeshna affinis",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      52520,
+      93426
+     ],
+     "parent_id": 52520,
+     "preferred_common_name": "Southern Migrant Hawker",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 3507,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Aeshna_affinis",
+     "default_photo": {
+      "id": 88029029,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/88029029/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/88029029/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Sylvester Kociniak, some rights reserved (CC BY-NC), uploaded by Sylvester Kociniak"
+     }
+    }
+   },
+   {
+    "count": 13,
+    "taxon": {
+     "id": 113507,
+     "name": "Sympetrum fonscolombii",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      51556,
+      113507
+     ],
+     "parent_id": 51556,
+     "preferred_common_name": "Red-veined Darter",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 38440,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Red-veined_darter",
+     "default_photo": {
+      "id": 59689076,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/59689076/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/59689076/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) elisabraz, some rights reserved (CC BY-NC), uploaded by elisabraz"
+     }
+    }
+   },
+   {
+    "count": 10,
+    "taxon": {
+     "id": 318452,
+     "name": "Ischnura pumilio",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      52054,
+      318452
+     ],
+     "parent_id": 52054,
+     "preferred_common_name": "Scarce Blue-tailed Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 4080,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Scarce_blue-tailed_damselfly",
+     "default_photo": {
+      "id": 5720595,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/5720595/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/5720595/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Erland Refling Nielsen, some rights reserved (CC BY-NC)"
+     }
+    }
+   },
+   {
+    "count": 9,
+    "taxon": {
+     "id": 94048,
+     "name": "Anax parthenope",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      51468,
+      94048
+     ],
+     "parent_id": 51468,
+     "preferred_common_name": "Lesser Emperor",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 7779,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Anax_parthenope",
+     "default_photo": {
+      "id": 245142794,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/245142794/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/245142794/square.jpg",
+      "license_code": "cc-by-nc-nd",
+      "attribution": "(c) simben, some rights reserved (CC BY-NC-ND), uploaded by simben"
+     }
+    }
+   },
+   {
+    "count": 6,
+    "taxon": {
+     "id": 94041,
+     "name": "Anax ephippiger",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317180,
+      51469,
+      51468,
+      94041
+     ],
+     "parent_id": 51468,
+     "preferred_common_name": "Vagrant Emperor",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 3170,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Hemianax_ephippiger",
+     "default_photo": {
+      "id": 335895157,
+      "square_url": "https://static.inaturalist.org/photos/335895157/square.jpg",
+      "url": "https://static.inaturalist.org/photos/335895157/square.jpg",
+      "license_code": null,
+      "attribution": "(c) Ian N. White, all rights reserved, uploaded by Ian N. White"
+     }
+    }
+   },
+   {
+    "count": 3,
+    "taxon": {
+     "id": 61536,
+     "name": "Calopteryx virgo",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317181,
+      47929,
+      51825,
+      61536
+     ],
+     "parent_id": 51825,
+     "preferred_common_name": "Beautiful Demoiselle",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 40408,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Beautiful_demoiselle",
+     "default_photo": {
+      "id": 10091137,
+      "square_url": "https://static.inaturalist.org/photos/10091137/square.jpg",
+      "url": "https://static.inaturalist.org/photos/10091137/square.jpg",
+      "license_code": null,
+      "attribution": "(c) Alexandro Minicò, all rights reserved, uploaded by Alexandro Minicò"
+     }
+    }
+   },
+   {
+    "count": 3,
+    "taxon": {
+     "id": 130407,
+     "name": "Ceriagrion tenellum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      47925,
+      87308,
+      130407
+     ],
+     "parent_id": 87308,
+     "preferred_common_name": "Small Red Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 3924,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Small_red_damselfly",
+     "default_photo": {
+      "id": 134382823,
+      "square_url": "https://static.inaturalist.org/photos/134382823/square.png",
+      "url": "https://static.inaturalist.org/photos/134382823/square.png",
+      "license_code": null,
+      "attribution": "(c) Fernando Delgado, all rights reserved, uploaded by Fernando Delgado"
+     }
+    }
+   },
+   {
+    "count": 2,
+    "taxon": {
+     "id": 104420,
+     "name": "Lestes barbarus",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      1317183,
+      47930,
+      89475,
+      104420
+     ],
+     "parent_id": 89475,
+     "preferred_common_name": "Southern Emerald Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 5306,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Lestes_barbarus",
+     "default_photo": {
+      "id": 74052667,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/74052667/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/74052667/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) marcel-silvius, some rights reserved (CC BY-NC)"
+     }
+    }
+   },
+   {
+    "count": 2,
+    "taxon": {
+     "id": 117294,
+     "name": "Sympetrum flaveolum",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47927,
+      1317176,
+      47819,
+      51556,
+      117294
+     ],
+     "parent_id": 51556,
+     "preferred_common_name": "Yellow-winged Darter",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 12354,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/Yellow-winged_darter",
+     "default_photo": {
+      "id": 1860172,
+      "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1860172/square.jpg",
+      "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1860172/square.jpg",
+      "license_code": "cc-by-nc",
+      "attribution": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools"
+     }
+    }
+   },
+   {
+    "count": 1,
+    "taxon": {
+     "id": 109650,
+     "name": "Platycnemis pennipes",
+     "rank": "species",
+     "rank_level": 10,
+     "ancestor_ids": [
+      48460,
+      1,
+      47120,
+      372739,
+      47158,
+      184884,
+      47792,
+      47928,
+      426081,
+      85991,
+      91123,
+      109650
+     ],
+     "parent_id": 91123,
+     "preferred_common_name": "White-legged Damselfly",
+     "iconic_taxon_name": "Insecta",
+     "is_active": true,
+     "extinct": false,
+     "observations_count": 47904,
+     "wikipedia_url": "http://en.wikipedia.org/wiki/White-legged_damselfly",
+     "default_photo": {
+      "id": 151297766,
+      "square_url": "https://static.inaturalist.org/photos/151297766/square.jpg",
+      "url": "https://static.inaturalist.org/photos/151297766/square.jpg",
+      "license_code": null,
+      "attribution": "(c) h2omacro, all rights reserved, uploaded by h2omacro"
+     }
+    }
+   }
+  ]
+ }
+}

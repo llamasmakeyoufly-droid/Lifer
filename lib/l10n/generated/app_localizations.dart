@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'Tree'**
   String get tabTree;
 
+  /// No description provided for @tabLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get tabLists;
+
   /// No description provided for @tabProfile.
   ///
   /// In en, this message translates to:

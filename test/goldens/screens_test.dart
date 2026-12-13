@@ -17,6 +17,7 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 import 'package:lifer/data/repositories/taxon_repository.dart';
 
 import '../helpers/app.dart';
+import '../helpers/checklists.dart';
 import '../helpers/fakes.dart';
 import '../helpers/fonts.dart';
 import '../helpers/tree.dart';
@@ -45,6 +46,10 @@ Future<void> _seed(LiferDatabase db) async {
   );
   await sightings.add(sightingOf(waterMint, at: DateTime(2026, 7, 9, 12), place: 'River Yare'));
   await sightings.add(sightingOf(null, at: DateTime(2026, 2, 1, 6), place: 'Marsh'));
+}
+
+Future<void> _seedChecklist(LiferDatabase db) async {
+  await seedDragonflies(db, ticked: [commonDarter, azureDamselfly]);
 }
 
 // Image decoding runs outside the widget tester’s fake clock. Wait for
@@ -125,6 +130,10 @@ void main() {
     'tree_birds': (Routes.treeAt('inat:${aves.$1}'), _seed),
     'sighting': (Routes.sighting('s1'), _seed),
     'profile': (Routes.profile, _seed),
+    'lists_empty': (Routes.lists, null),
+    'lists': (Routes.lists, _seedChecklist),
+    'new_checklist': (Routes.newChecklist, null),
+    'checklist': (Routes.checklist(dragonfliesId), _seedChecklist),
     'credits': (Routes.credits, null),
     'taxonomy_updates': (Routes.updates, seedWrensChecked),
   };
@@ -133,6 +142,11 @@ void main() {
   final steps = <String, Future<void> Function(TestApp app)>{
     'find_species': (app) => app.type('blackbird'),
     'tree_all': (app) => app.tap(find.text('All life')),
+    'new_checklist': (app) async {
+      await app.type('Norfolk');
+      await app.tap(find.text('County · Norfolk, England, GB'));
+      await app.tap(find.text('Dragonflies and damselflies'));
+    },
   };
 
   // Screens also checked in the dark, which changes more than their colours.
