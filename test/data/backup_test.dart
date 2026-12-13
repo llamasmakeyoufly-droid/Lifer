@@ -4,11 +4,14 @@ import 'package:csv/csv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/backup_service.dart';
+import 'package:lifer/data/repositories/checklist_repository.dart';
 import 'package:lifer/data/repositories/life_list_repository.dart';
 import 'package:lifer/data/repositories/settings_repository.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/data/repositories/taxon_repository.dart';
 import 'package:lifer/domain/settings.dart';
 
+import '../helpers/checklists.dart';
 import '../helpers/fakes.dart';
 import '../helpers/tree.dart';
 
@@ -116,6 +119,42 @@ void main() {
       expect(settings.rules.countCaptive, isTrue);
       final ancestors = await restored.select(restored.taxonAncestors).get();
       expect(ancestors, isNotEmpty, reason: 'counts per group work offline after a restore');
+    });
+
+    test('restores checklists empty, and the place of each tick', () async {
+      await seedDragonflies(db, ticked: [commonDarter]);
+      final file = jsonEncode(await backup.exportJson());
+      expect(BackupService.describe(jsonDecode(file)).checklists, 1);
+
+      final restored = memoryDatabase();
+      addTearDown(restored.close);
+      final result = await BackupService(restored)
+          .importJson(jsonDecode(file) as Map<String, dynamic>);
+      expect(result.checklists, 1);
+      final checklist = (await restored.select(restored.checklists).get()).single;
+      expect(checklist.name, 'Dragonflies and damselflies of Norfolk');
+      expect(checklist.builtAt, isNull, reason: 'its species are downloaded again');
+      expect(checklist.area, isNotNull);
+
+      // Downloaded again, the tick counts there, though it has no GPS fix.
+      final clock = FakeClock(DateTime(2026, 12, 9, 12));
+      final clients = fixtureClients(clock: clock);
+      final taxa = TaxonRepository(restored, clients.inat, clients.gbif, now: clock.call);
+      final checklists = ChecklistRepository(
+        restored,
+        clients.inat,
+        taxa,
+        SightingRepository(restored, now: clock.call),
+        now: clock.call,
+      );
+      await checklists.download(checklist.id, names: ukNames);
+      final view = (await checklists.watchView(checklist.id, const CountingRules()).first)!;
+      expect(view.entries.firstWhere((e) => e.id == commonDarter).seenHere, isTrue);
+      expect(view.seenHere, 1);
+
+      final again = await BackupService(restored)
+          .importJson(jsonDecode(file) as Map<String, dynamic>);
+      expect(again.checklists, 0, reason: 'a checklist already on the phone is kept');
     });
 
     test('importing twice adds nothing new', () async {

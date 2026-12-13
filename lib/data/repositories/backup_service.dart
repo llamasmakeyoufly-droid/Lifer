@@ -7,19 +7,25 @@ import 'package:lifer/data/repositories/sighting_repository.dart';
 
 /// What a backup holds, to show before restoring it.
 class BackupSummary {
-  const new({required this.sightings, required this.exportedAt});
+  const new({required this.sightings, required this.exportedAt, this.checklists = 0});
 
   /// Sightings in the backup, deleted ones aside.
   final int sightings;
+
+  /// Checklists in the backup.
+  final int checklists;
   final DateTime? exportedAt;
 }
 
 /// What an import restored.
 class ImportResult {
-  const new({required this.sightings, required this.taxa});
+  const new({required this.sightings, required this.taxa, this.checklists = 0});
 
   final int sightings;
   final int taxa;
+
+  /// Checklists new to this phone. Their species are downloaded again.
+  final int checklists;
 }
 
 class BackupFormatException implements Exception {
@@ -117,7 +123,9 @@ class BackupService {
 
   /// Everything needed to restore your records on a new phone, offline:
   /// sightings, places, taxonomy changes and settings, plus the taxa they
-  /// point at with their ancestors, names and default photos.
+  /// point at with their ancestors, names and default photos. Checklists
+  /// come without their species, which are downloaded again, but with the
+  /// place each tick was made in.
   Future<Map<String, Object?>> exportJson() async {
     final sightings = await _db.select(_db.sightings).get();
     final referenced = {
@@ -149,6 +157,10 @@ class BackupService {
       'exportedAt': _now().toUtc().toIso8601String(),
       'sightings': [for (final row in sightings) row.toJson()],
       'places': [for (final row in await _db.select(_db.places).get()) row.toJson()],
+      'sightingPlaces': [
+        for (final row in await _db.select(_db.sightingPlaces).get()) row.toJson(),
+      ],
+      'checklists': [for (final row in await _db.select(_db.checklists).get()) row.toJson()],
       'taxonomyChanges': [for (final row in changes) row.toJson()],
       'settings': [for (final row in await _db.select(_db.settings).get()) row.toJson()],
       'taxa': [for (final row in taxa) row.toJson()],
@@ -171,6 +183,7 @@ class BackupService {
     final exportedAt = json['exportedAt'];
     return BackupSummary(
       sightings: _list(json, 'sightings').where((s) => s['deleted_at'] == null).length,
+      checklists: _list(json, 'checklists').length,
       exportedAt: exportedAt is String ? DateTime.tryParse(exportedAt)?.toLocal() : null,
     );
   }
@@ -187,6 +200,7 @@ class BackupService {
     List<Map<String, dynamic>> list(String key) => _list(json, key);
 
     var sightingCount = 0;
+    var checklistCount = 0;
     final taxa = list('taxa');
     await _db.transaction(() async {
       for (final row in taxa) {
@@ -223,6 +237,33 @@ class BackupService {
           sightingCount++;
         }
       }
+      // Where each tick was made, for the sightings now on this phone.
+      final restored = {for (final row in list('sightings')) row['id']};
+      for (final row in list('sightingPlaces')) {
+        final place = SightingPlaceRow.fromJson(row);
+        if (!restored.contains(place.sightingId)) continue;
+        await _db.into(_db.sightingPlaces).insert(place, mode: InsertMode.insertOrIgnore);
+      }
+      // Checklists come back empty, to be downloaded again.
+      for (final row in list('checklists')) {
+        final checklist = ChecklistRow.fromJson(row);
+        final existing = await (_db.select(
+          _db.checklists,
+        )..where((c) => c.id.equals(checklist.id))).getSingleOrNull();
+        if (existing != null) continue;
+        await _db
+            .into(_db.checklists)
+            .insert(
+              checklist.copyWith(
+                speciesCount: 0,
+                recordCount: 0,
+                seasonMonth: const Value(null),
+                seasonRecords: const Value(null),
+                builtAt: const Value(null),
+              ),
+            );
+        checklistCount++;
+      }
       for (final row in list('taxonomyChanges')) {
         await _db
             .into(_db.taxonomyChanges)
@@ -232,6 +273,6 @@ class BackupService {
         await _db.into(_db.settings).insertOnConflictUpdate(SettingRow.fromJson(row));
       }
     });
-    return ImportResult(sightings: sightingCount, taxa: taxa.length);
+    return ImportResult(sightings: sightingCount, taxa: taxa.length, checklists: checklistCount);
   }
 }

@@ -320,16 +320,23 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   }
 
   final saved = summary.exportedAt;
-  final count = summary.sightings;
-  final holds = '${Format.count(count)} ${count == 1 ? 'sighting' : 'sightings'}';
+  final lists = summary.checklists;
+  final holds = [
+    _count(summary.sightings, 'sighting'),
+    if (lists > 0) _count(lists, 'checklist'),
+  ].join(' and ');
   final when = saved == null ? '' : ', saved on ${Format.date(saved)}';
+  final relist = lists == 0
+      ? ''
+      : 'Checklists come back without their species: open each one to download them again. ';
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('Restore this backup?'),
       content: Text(
         'It holds $holds$when. They join the sightings on this phone, keeping the newer '
-        'copy of any that are in both. Your settings are replaced by the ones in the backup.',
+        'copy of any that are in both. $relist'
+        'Your settings are replaced by the ones in the backup.',
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
@@ -341,11 +348,15 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
 
   try {
     final result = await backup.importJson(json);
-    say(switch (result.sightings) {
-      0 => 'Nothing new to restore: this phone already has those sightings.',
-      1 => 'Restored 1 sighting.',
-      final n => 'Restored ${Format.count(n)} sightings.',
-    });
+    final restored = [
+      if (result.sightings > 0) _count(result.sightings, 'sighting'),
+      if (result.checklists > 0) _count(result.checklists, 'checklist'),
+    ];
+    say(
+      restored.isEmpty
+          ? 'Nothing new to restore: this phone already has everything in it.'
+          : 'Restored ${restored.join(' and ')}.',
+    );
   } on Object catch (error) {
     say("Couldn't restore the backup: $error");
   }
@@ -499,3 +510,6 @@ class _TaxonomyTile extends ConsumerWidget {
     );
   }
 }
+
+/// "1 sighting", "1,204 sightings".
+String _count(int n, String noun) => '${Format.count(n)} $noun${n == 1 ? '' : 's'}';
