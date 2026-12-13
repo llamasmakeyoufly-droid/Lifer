@@ -26,22 +26,25 @@ The [JetNews home screen](https://github.com/android/compose-samples/blob/main/J
 
 ## Navigation
 
-- **Home, Tree and Profile** share a bottom navigation bar. At 600 dp and wider the same tabs move to a side rail.
-- **Log sighting** sits alongside the tabs, outside the scrolling content. A plus icon with a tooltip replaces the extended button on small screens, at larger text sizes and in the rail.
-- **Opening a record** pushes a new page. These pages include species, tree levels, the full life list, sighting detail and edit, taxonomy updates and settings.
+- **Home, Tree, Lists and Profile** share a bottom navigation bar. At 600 dp and wider the same tabs move to a side rail.
+- **Log sighting** sits alongside the tabs, outside the scrolling content. A plus icon with a tooltip replaces the extended button on phones, at larger text sizes and in the rail.
+- **Opening a record** pushes a new page. These pages include species, tree levels, checklists, the full life list, sighting detail and edit, taxonomy updates and settings.
 - **Logging** opens a modal flow to find the species and record the details.
 - **Wide screens** centre the content in one column up to 600 dp across. Full-width photos may run to the edges.
-- **Deep links** use the routes `/taxon/{id}` and `/sighting/{id}` internally. The `lifer://` scheme still needs registration with iOS and Android.
+- **Deep links** use the routes `/taxon/{id}`, `/taxon/{id}?place={iNaturalist place ID}`, `/lists/{id}` and `/sighting/{id}` internally. The `lifer://` scheme still needs registration with iOS and Android.
 
-## Screens in v1
+## Screens
 
-| Screen | Purpose | In mockups | Built in milestone 1 |
+| Screen | Purpose | In mockups | Built |
 |---|---|---|---|
 | Home | The wordmark, search and date. A notice for taxonomy changes that need a choice. The latest sighting and its route, followed by the life-list summary, identification link, next milestone and group links. Earlier sightings appear in dated rows | Yes, as the earlier life list home | Yes |
 | Tree · Your tree | A branching view from Life down to every species seen. A filled node and a soft wash mark the new branch. Counts and folding controls sit beside their groups. Tap a group to open it in All life | No, designed in the app | Yes |
 | Tree · All life | A neutral header gives each group’s name, rank, other name and species count. Its route runs from the kingdom. Sort members by most seen, A–Z or largest, and show or hide unseen groups | Yes | Yes |
-| Species page | Full-width photo with its credit, names and authority, whether you have seen it ("2 sightings, 1 heard only"; "First seen 14 Mar, last heard 20 May, always at Garden."), your latest note, your sightings, its route through the tree and your count at each level (never fewer at a rank than at the rank beneath it), Wikipedia summary, cross-reference IDs | Yes | Yes |
-| Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes, except "Near you", which needs the local packs of milestone 2 |
+| Species page | Full-width photo with its credit, names and authority, whether you have seen it ("2 sightings, 1 heard only"; "First seen 14 Mar, last heard 20 May, always at Garden."), your latest note, your sightings, the species in a place ("In Norfolk": its records there, origin and status, and a chart of its records by month with "Recorded from June to November, most often in September."), a world map of its records from GBIF, its route through the tree and your count at each level (never fewer at a rank than at the rank beneath it), Wikipedia summary, cross-reference IDs | Yes | Yes. The place and the map came in milestone 2 |
+| Lists | Your checklists, each with its place and "2 of 35 seen here" over a progress bar, and a way to make a new one. Explains checklists until you have one | No, designed in the app | Yes, in milestone 2 |
+| New checklist | Where: a place by name or around you. What: a group, under Animals, Plants and Fungi. The bar counts the species the choice would give ("**35 species** recorded in Norfolk") above Make checklist | No, designed in the app | Yes, in milestone 2 |
+| Checklist | Every species of the group recorded in the place, commonest first, each with a photo, records and a tick box. "2 of 35 seen here"; filters for all, to find, seen here, lifers and in season; search; sort by most recorded, A–Z or family. Ticking logs a sighting there; unticking offers undo. Date new ticks, hide introduced species, update and delete | No, designed in the app | Yes, in milestone 2 |
+| Add 1 · find the species | Search with group filters; "Near you" first; former names searchable; "Save as unidentified" | Yes | Yes. Species recorded in your checklists' places rank first; a "Near you" section from your position is still to come |
 | Add 2 · log the sighting | Lifer line; when, where, how many; how you detected it (seen / heard only / signs / other); wild or not; notes; your photos; save works offline | Yes (the mockup still shows an older "photo" option) | Yes, except your own photos |
 | Full life list | Filter by group, year and evidence; sort by recent, A–Z or taxonomic; list or photo-grid view | Grid tile on design board | Partly: filter by group or name; sort by newest or oldest lifer, A–Z or most seen; list or grid. Year and evidence filters and taxonomic order are still to come |
 | Sighting detail and edit | An available photo across the top, with "No. N on your list" on a lifer; the names; the sighting told as a sentence ("Two birds heard at Garden this morning."); its route through the tree, with the ground it broke softly highlighted, or which sighting of the species it was; your note as a quotation; then the exact time, the place to the metre and the name as recorded. Edit everything; delete with undo | No, designed in the app | Yes |

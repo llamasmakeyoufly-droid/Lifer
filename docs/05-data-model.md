@@ -194,22 +194,63 @@ CREATE TABLE taxonomy_changes (
   resolved_at INTEGER
 );
 
--- Local packs (milestone 2): species recorded in an area, for offline search and ranking.
-CREATE TABLE local_packs (
-  id TEXT NOT NULL PRIMARY KEY,
-  name TEXT NOT NULL,
-  center_lat REAL NOT NULL,
-  center_lng REAL NOT NULL,
-  radius_km REAL NOT NULL,
-  species_count INTEGER NOT NULL,
-  built_at INTEGER NOT NULL
+-- Checklists (milestone 2): the species recorded in a place for one group,
+-- such as the birds of Norfolk, built from iNaturalist research-grade records.
+CREATE TABLE checklists (
+  id TEXT NOT NULL PRIMARY KEY,               -- UUIDv7
+  name TEXT NOT NULL,                         -- 'Birds of Norfolk'
+  place_id INTEGER NOT NULL,                  -- iNaturalist place ID, e.g. 30379
+  place_name TEXT NOT NULL,                   -- 'Norfolk'
+  place_label TEXT NOT NULL,                  -- 'Norfolk, England, GB'
+  place_ancestry TEXT NOT NULL,               -- ',97391,6857,6858,30379,': the places it lies in, and itself
+  area TEXT,                                  -- the place's boundary as a GeoJSON geometry
+  min_lat REAL,                               -- the boundary's bounding box
+  min_lng REAL,
+  max_lat REAL,
+  max_lng REAL,
+  group_taxon_id TEXT NOT NULL,               -- 'inat:3' (birds)
+  without_taxon_id TEXT,                      -- a group left out, e.g. 'inat:47224' (butterflies, for moths)
+  group_label TEXT NOT NULL,                  -- 'Birds'
+  species_count INTEGER NOT NULL DEFAULT 0,
+  record_count INTEGER NOT NULL DEFAULT 0,    -- research-grade records behind the list
+  season_month INTEGER,                       -- the month season_records counts, 1–12
+  season_records INTEGER,                     -- records in that month, every species
+  built_at INTEGER,                           -- NULL until the species have been downloaded
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
 );
 
-CREATE TABLE local_pack_members (
-  pack_id TEXT NOT NULL REFERENCES local_packs (id),
+CREATE TABLE checklist_species (
+  checklist_id TEXT NOT NULL REFERENCES checklists (id) ON DELETE CASCADE,
+  taxon_id TEXT NOT NULL REFERENCES taxa (id),
+  record_count INTEGER NOT NULL,              -- research-grade records in the place
+  season_records INTEGER NOT NULL DEFAULT 0,  -- of those, in the checklist's season month
+  establishment TEXT,                         -- 'native' | 'introduced' | 'endemic' in the place
+  status_iucn INTEGER,                        -- conservation status there on the IUCN scale: 20 NT, 30 VU … 70 EX
+  status_authority TEXT,                      -- 'IUCN Red List', '2014 A Vascular Plant Red List for England'
+  status_place TEXT,                          -- where the status applies, such as 'Europe'; NULL worldwide
+  photo_checked_at INTEGER,                   -- when other photos were last searched for an open licence
+  PRIMARY KEY (checklist_id, taxon_id)
+) WITHOUT ROWID;
+
+CREATE INDEX checklist_species_taxon ON checklist_species (taxon_id);
+
+-- Where a sighting was, as an iNaturalist place, when it was ticked off a
+-- checklist rather than placed by GPS. It counts for checklists of that place
+-- and of every place containing it.
+CREATE TABLE sighting_places (
+  sighting_id TEXT NOT NULL PRIMARY KEY REFERENCES sightings (id) ON DELETE CASCADE,
+  place_id INTEGER NOT NULL,
+  place_ancestry TEXT NOT NULL                -- as checklists.place_ancestry
+) WITHOUT ROWID;
+
+-- Records of a species in each month of the year, in a place (species page).
+CREATE TABLE place_months (
+  place_id INTEGER NOT NULL,
   taxon_id TEXT NOT NULL,
-  record_count INTEGER NOT NULL,              -- research-grade iNaturalist records in the area
-  PRIMARY KEY (pack_id, taxon_id)
+  counts TEXT NOT NULL,                       -- JSON array of 12 record counts, January first
+  fetched_at INTEGER NOT NULL,
+  PRIMARY KEY (place_id, taxon_id)
 ) WITHOUT ROWID;
 
 -- App settings as key/value pairs.
@@ -284,9 +325,10 @@ The `recorded_*` fields are never changed, so what you originally wrote is alway
 ## Export and backup
 
 - **CSV**, one row per sighting, using Darwin Core column names where they exist (`scientificName`, `vernacularName`, `eventDate`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `individualCount`, `occurrenceRemarks`). Extra columns hold the recorded name, evidence, wild flag and taxon IDs. That makes the export readable by spreadsheets and by GBIF-style tools.
-- **JSON backup**: one file holding your sightings, places and settings, and the cached taxa they point at. Restoring merges it in and skips anything already there, so restoring twice adds nothing. Your own photos will join the backup (as a zip) once sightings can have them.
+- **JSON backup**: one file holding your sightings, places and settings, the cached taxa they point at, your checklists and the place each tick was made in (`sighting_places`). Restoring merges it in and skips anything already there, so restoring twice adds nothing. Checklists come back without their species, which are downloaded again when you open them: species lists are public data, and leaving them out keeps backups small. Your own photos will join the backup (as a zip) once sightings can have them.
 
 ## Migrations and size
 
 - Every schema change bumps drift's `schemaVersion`. drift's migration tooling stores schema snapshots and generates migration tests, so no release can lose data on upgrade.
+- **Version 2** (checklists) drops the never-used `local_packs` and `local_pack_members` tables and adds `checklists`, `checklist_species`, `sighting_places` and `place_months`. Nothing already stored changes.
 - **Expected size for a heavy user** (5,000 species, 50,000 sightings, 20,000 cached taxa): roughly 40–60 MB, excluding photos.

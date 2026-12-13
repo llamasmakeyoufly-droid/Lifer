@@ -21,7 +21,7 @@ Lifer is a personal life list for all of life. When you see a species (a bird in
 | **Lifer** | Your first sighting of a species. |
 | **Reference taxonomy** | The single classification Lifer uses to build its tree. Lifer uses iNaturalist's (see [data sources](04-data-sources.md)). |
 | **Cross-reference** | The same taxon's ID in other databases (Catalogue of Life, GBIF, Wikidata, Open Tree of Life). |
-| **Local pack** | A downloaded list of the species recorded in an area. It powers offline search and "near you" ranking. |
+| **Checklist** | Every species of one group recorded in a place, such as the dragonflies of Norfolk, downloaded from research-grade iNaturalist records. You tick species off as you see them, and each tick is a sighting. Checklists also make their species searchable offline and rank them first in search. |
 | **Taxonomy change** | A rename, split, merge or reclassification in the reference taxonomy that affects your records. |
 
 ## What counts towards the life list
@@ -42,10 +42,15 @@ Lifer is a personal life list for all of life. When you see a species (a bird in
 6. **Taxonomy refresh** keeps your list current. Renames are applied automatically; splits come to you to review.
 7. **Your data is yours:** export to CSV and JSON at any time.
 
+## Milestone 2: checklists
+
+8. **Checklists** in the Lists tab: choose a place, by name or around you, and a group such as birds, dragonflies or orchids. Lifer downloads every species recorded there, commonest first, with photos, records, origin and conservation status. Filters show what you still have to find, what you have seen there, possible lifers and what is in season now. Ticking a species off logs a sighting in that place.
+9. **A species in its place:** the species page says how often it is recorded in the checklist's place or your region, in which months, and shows a world map of its records from GBIF.
+
 ## Later (see the [roadmap](07-roadmap.md))
 
 Later milestones add:
-- local packs and "Nearby" (species near you that you have not seen yet);
+- "Nearby": species recorded near you that you have not seen yet, built on checklists;
 - statistics, year lists and place lists;
 - maps;
 - a phylogenetic "your tree of life" view;
@@ -57,7 +62,7 @@ Later milestones add:
 
 - **Offline-first.** Logging sightings and browsing your list never need a connection.
 - **Fast.** Local search results appear within about 100 ms. Screens render from the local database first.
-- **Private.** No account is needed. Your location stays on your phone, and there are no third-party analytics by default.
+- **Private.** No account is needed. Your location stays on your phone, except when you ask for the places around you to make a checklist: then a position rounded to about a kilometre goes to iNaturalist. There are no third-party analytics by default.
 - **Accessible.** WCAG 2.2 AA contrast, screen-reader labels, text scaling to 200%, and touch targets of 44 pt or more.
 - **A good API citizen.** The app identifies itself, respects rate limits and caches aggressively.
 - **Correct attribution.** Every photo and text excerpt shows its author or source and its licence.

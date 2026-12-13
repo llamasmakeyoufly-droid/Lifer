@@ -7,6 +7,7 @@ import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
 
 import '../helpers/app.dart';
+import '../helpers/checklists.dart';
 import '../helpers/tree.dart';
 import '../helpers/wrens.dart';
 
@@ -17,6 +18,9 @@ Future<void> _seed(LiferDatabase db) async {
   await sightings.add(sightingOf(waterMint, evidence: Evidence.sign));
   await sightings.add(sightingOf(null));
 }
+
+Future<void> _seedChecklist(LiferDatabase db) =>
+    seedDragonflies(db, ticked: [commonDarter, azureDamselfly]);
 
 void main() {
   setUpAll(initializeDateFormatting);
@@ -35,6 +39,11 @@ void main() {
     'profile': (Routes.profile, _seed),
     'sources and credits': (Routes.credits, null),
     'taxonomy updates': (Routes.updates, seedWrensChecked),
+    'lists, empty': (Routes.lists, null),
+    'lists': (Routes.lists, _seedChecklist),
+    'new checklist': (Routes.newChecklist, null),
+    'checklist': (Routes.checklist(dragonfliesId), _seedChecklist),
+    'species from a checklist': (Routes.taxon(commonDarter, placeId: norfolk.id), _seedChecklist),
   };
 
   for (final (route, label) in [(Routes.profile, 'Region'), (Routes.updates, 'Check now')]) {

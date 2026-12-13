@@ -81,12 +81,33 @@ Routes lay names alternately above and below the line. When names cannot fit at 
 
 ### Controls and navigation
 
-- Home, Tree and Profile share a 72 dp bottom navigation bar. The selected tab has a filled icon and a heavier label in the action colour. From 600 dp the destinations move to a scrollable side rail.
-- Log sighting sits alongside the tabs on every screen in the shell. Its extended button becomes a labelled plus icon with a tooltip on narrow screens, with enlarged text or in the rail. The action has its own space outside the scroll view.
+- Home, Tree, Lists and Profile share a 72 dp bottom navigation bar. The selected tab has a filled icon and a heavier label in the action colour. From 600 dp the destinations move to a scrollable side rail.
+- Log sighting sits alongside the tabs on every screen in the shell. Each tab keeps about 64 dp beside it, so on phones it is a plus icon with a tooltip, as it is with enlarged text and in the rail. Wider bars show the extended button. The action has its own space outside the scroll view.
 - Android uses rounded chips and buttons, 16 dp field corners and a tinted circle for each missing thumbnail. The other platforms retain 12 dp corners. Dialogs and sheets use 20 dp.
 - Selected chips have a pale tonal fill and an action-coloured stroke. The active Android segment uses the action colour and its matching text ink. Field and outlined-button boundaries remain distinct, with a 2 dp focus border.
 - Lifer and identification labels use small unbordered tonal backgrounds.
 - Species, sighting and settings rows sit on the page with optional separators. Recessed `Well` surfaces are reserved for related facts or controls.
+
+### Lists and checklists
+
+A checklist is every species recorded in a place, from research-grade iNaturalist records, ready to tick off. The Lists tab explains this in a sentence and opens with a tonal New checklist row. Each checklist row has the group glyph, the name, the place and "2 of 35 seen here" over a thin progress bar in the `path` colour. The tab has no panorama yet.
+
+- **New checklist.** One page with two choices. Where searches iNaturalist's places by name or finds the places around you. What offers groups as chips, under Animals, Plants and Fungi. The bar at the bottom says how many species the choice would give, such as "**35 species** recorded in Norfolk", above Make checklist. A long list carries on downloading if you leave the screen.
+- **The checklist.** The title takes up to four lines and the place sits below it. A floating header holds "2 of 35 seen here", the progress bar and "2 on your life list · 0 in season in December". Below are search, filter chips (All, To find, Seen here, Lifers, In season) with counts, and a summary row with the sort menu (Most recorded, A to Z, By family). The More menu holds Date new ticks, Hide introduced species, Update from iNaturalist and Delete.
+- **Rows.** Each row has a thumbnail, the name in the user's name order and the number of records. The tick box on the right is labelled "Seen [name] here" for screen readers. Ticking logs a sighting at the checklist's place, dated today or as chosen under Date new ticks, and a snackbar names any new lifer. Sightings with a GPS fix inside the place's boundary tick themselves. Unticking deletes the sightings ticked off in the place, with Undo, and keeps those with a GPS fix.
+- **In season** means at least a quarter as large a share of the species' records falls in the current month as of the whole list's records. Comparing with the whole list allows for how many people go out recording in each month. It is a hint for what to look for now, not a claim about the species.
+- Photos on checklists are openly licensed only, with a credit on the species page. Rows without one use the group glyph.
+
+### Species page: a place and the world
+
+Below Your sightings, a section describes the species in one place. Opened from a checklist it is the checklist's place, otherwise the user's region. Its title reads "In Norfolk" or "In the United Kingdom", and "Through the year" when the region is worldwide.
+
+- A sentence gives the research-grade records there. Origin and status rows follow when a checklist knows them, such as "Vulnerable in Europe, IUCN".
+- A twelve-column chart shows the records in each month, January first. Columns are at most 16 dp wide in the `path` colour, with 4 dp rounded tops on a hairline `rule` baseline. Only the highest column carries its number. The current month's letter is bold `ink`; the others are muted. Each column has a tooltip on tap and a screen-reader label such as "September, 272 records".
+- A sentence under the chart says the same in words: "Recorded from June to November, most often in September." The quietest stretch of months, each with under 1% of the records, bounds the season. Under 20 records, it says how few.
+- Offline, the section keeps what the checklist stored and leaves out the chart.
+
+"Where it's recorded" follows: a world map of GBIF records for the species' Catalogue of Life ID, from 75° north to 60° south, in a 12 dp rounded frame. Green hexagons are darker where there are more records. GBIF's light or dark base map matches the appearance. The map has a screen-reader label, the number of records and the credit "Records from GBIF.org. Map © OpenMapTiles © OpenStreetMap contributors."
 
 ### Spacing and width
 

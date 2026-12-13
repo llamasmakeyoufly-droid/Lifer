@@ -13,7 +13,7 @@
 ```mermaid
 flowchart TD
   UI["Screens and widgets (features/*)"] --> P["Riverpod providers and controllers"]
-  P --> R["Repositories: taxa, sightings, media, search, packs"]
+  P --> R["Repositories: taxa, sightings, search, checklists, backup"]
   R --> DB[("drift / SQLite: source of truth")]
   R --> S["Source clients: iNaturalist, COL, GBIF, Wikipedia, Wikidata, Commons, Open Tree"]
   S --> H["HTTP client: User-Agent, rate limits, retry, batching"]
@@ -30,14 +30,15 @@ lib/
   data/
     db/              drift database, tables (.drift SQL files), DAOs, views, migrations
     sources/         inaturalist/ col/ gbif/ wikipedia/ wikidata/ commons/ opentree/   (clients + DTOs)
-    repositories/    TaxonRepository, SightingRepository, MediaRepository, SearchRepository, PackRepository
+    repositories/    TaxonRepository, SightingRepository, SearchRepository, ChecklistRepository,
+                     LifeListRepository, BackupService
   domain/            entities (Taxon, Rank, Sighting, LifeListEntry) and services
                      (TaxonomyRefresher, SearchRanker, LifeListQuery)
   features/
-    life_list/ tree/ species/ add_sighting/ search/ settings/ taxonomy_updates/
+    home/ life_list/ tree/ lists/ species/ sighting/ add_sighting/ settings/ taxonomy_updates/
 test/                unit, database, widget and golden tests; fixtures/ holds recorded API responses
 integration_test/    on-device flows
-tool/                developer scripts (fixture recorder, local-pack builder)
+tool/                developer scripts (fixture recorder)
 ```
 
 ## Key flows
@@ -45,9 +46,9 @@ tool/                developer scripts (fixture recorder, local-pack builder)
 ### Search, online and offline
 
 1. Debounce input by 250 ms, require at least 2 characters, and cancel stale requests.
-2. **Local first:** query SQLite FTS5 over the names of every taxon already in the database (your species, your local pack, anything viewed before). These results appear instantly.
+2. **Local first:** query SQLite FTS5 over the names of every taxon already in the database (your species, your checklists' species, anything viewed before). These results appear instantly.
 3. **Remote:** call iNaturalist `taxa/autocomplete` with `locale` and `preferred_place_id`, and upsert the results into the database.
-4. **Rank the merged results:** exact name match, then in your local pack (by local record count), then already seen by you, then species rank, then iNaturalist popularity. This fixes a problem found in testing: searching "wren" from the UK does not return the Eurasian Wren in iNaturalist's top six.
+4. **Rank the merged results:** exact name match, then on your checklists (by records in their places), then already seen by you, then species rank, then iNaturalist popularity. This fixes a problem found in testing: searching "wren" from the UK does not return the Eurasian Wren in iNaturalist's top six.
 5. **Offline:** show local results only, plus "Save as unidentified", so logging never blocks.
 
 ### Logging a sighting
@@ -62,6 +63,17 @@ On first view, or when a sighting references a new taxon, fetch `/v1/taxa/{id}`,
 
 Weekly, and on demand, batch-fetch every taxon your sightings reference: 30 IDs per request, at most 1 request per second. 1,000 species take about 34 requests. Inactive taxa are resolved through `current_synonymous_taxon_ids`; the [data model](05-data-model.md#taxonomy-changes) has the rules.
 
+### Checklists
+
+1. **Choose a place.** By name, through iNaturalist's place search, or around you: the `Locator` reads one position, rounds it to two decimal places (about a kilometre) and asks iNaturalist which places the nearest observation lies in. Then choose a group. The bar counts the species with one `species_counts` request of `per_page=0`.
+2. **Download.** `species_counts` for the place and group, research grade, 500 species a page, with v2 `fields=` for each taxon's names, ancestry, default photo, establishment means and conservation status. Taxa are cached as each page arrives. The species replace the checklist's old ones in one transaction once every page is in, so a failed download leaves the list as it was. The place's boundary is stored too. Downloads run in a provider, so they carry on when you leave the screen.
+3. **Afterwards**, as the list is opened: the current month's records for "in season", and openly licensed photos for species whose default photo is not.
+4. **Seen here.** A species is seen here when you ticked it off on a checklist of the place, or of a place within it, or when a counting sighting of it has a GPS fix inside the boundary. A tick is an ordinary sighting, dated today unless you choose otherwise, plus a `sighting_places` row naming the iNaturalist place and its ancestry.
+
+### A species in a place
+
+A checklist opens a species at `/taxon/<id>?place=<iNaturalist place ID>`, and the page describes the species there; without `place` it uses your region. Records in each month come from iNaturalist's histogram (`month_of_year`, research grade) and are cached in `place_months` for 30 days. The world map stacks two 1024 px images of the whole world: GBIF's base map and GBIF's map of the species' records, both requested by the Catalogue of Life ID already stored for the species.
+
 ### Cross-references (fetched lazily)
 
 When a taxon joins your life list, resolve its Catalogue of Life ID with GBIF `v2/species/match` against the COL XR checklist. Pass the kingdom and rank: without them, homonyms such as *Morus* (mulberries, a plant genus) and *Morus* (gannets, a bird genus) can be confused. Wikidata and Open Tree IDs are fetched only when a feature needs them.
@@ -75,7 +87,7 @@ When a taxon joins your life list, resolve its Catalogue of Life ID with GBIF `v
   - GBIF and ChecklistBank: at most 2 requests/s.
 - **Retries:** exponential back-off with jitter for network errors and 5xx responses. A 429 waits for its `Retry-After`.
 - **Batching and coalescing:** iNaturalist taxon fetches are batched (the limit is 30 IDs; 31 returns HTTP 422), and identical in-flight requests are merged.
-- **Payload size:** request only the fields needed where an API allows it (iNaturalist v2 `fields=`). Local packs use this.
+- **Payload size:** request only the fields needed where an API allows it (iNaturalist v2 `fields=`). Checklists use this.
 
 ## State management
 
@@ -88,7 +100,7 @@ Repositories return typed results (`Ok` / `Err`). When offline, the UI shows cac
 ## Privacy and security
 
 - No account in v1. All data stays in the app sandbox.
-- Location is read only while logging and stored locally. It is sent only to services you explicitly use; downloading a local pack sends a rounded, approximate area.
+- Location is read only while logging, or when you ask for the places around you, and stored locally. It is sent only to services you explicitly use: asking for the places around you sends iNaturalist a position rounded to two decimal places (about a kilometre). Checklists are otherwise downloaded by place ID.
 - No analytics or crash reporting by default. If added later (for example Sentry), it will be opt-in and stripped of location.
 
 ## Testing strategy
@@ -96,8 +108,8 @@ Repositories return typed results (`Ok` / `Err`). When offline, the UI shows cac
 | Level | What | Where |
 |---|---|---|
 | Unit | Search ranking, life-list rules, taxonomy-change resolution, parsers against recorded API fixtures | Linux CI |
-| Database | In-memory drift database and its queries. Migration tests from schema snapshots start with the first schema change (it is still v1) | Linux CI |
-| Widget and golden | Every screen, with real fonts loaded: so far in light mode at text scale 1.0, with dark mode and 2.0 to come | Linux CI |
+| Database | In-memory drift database and its queries. Migration tests from the stored schema snapshots, v1 to v2 so far | Linux CI |
+| Widget and golden | Every screen, with real fonts loaded: in light mode at text scale 1.0, Home, Tree and a sighting also in dark mode, with 2.0 to come | Linux CI |
 | Accessibility | Flutter's tap-target, label and text-contrast guidelines, on every screen | Linux CI |
 | Integration | Log → list → species flows | Your device; macOS CI later |
 | Contract (live API) | Small smoke suite against the real APIs to catch schema changes, kept within rate limits | Manual or nightly |

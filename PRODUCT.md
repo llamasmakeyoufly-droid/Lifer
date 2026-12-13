@@ -36,11 +36,12 @@ Your sightings as a tree. Lifer draws everything you have seen as your own tree 
 
 - One Flutter codebase for Android and iOS. Material 3 underpins the controls; on iPhone the same build still owes iOS its OS guarantees (safe areas, edge-swipe back, Reduce Motion).
 - Offline-first: logging and browsing never need a connection, screens render from the local database first, and local search answers in about 100 ms.
-- Private: no account, location stays on the phone, no third-party analytics.
-- Sources: iNaturalist taxonomy, names and openly licensed photos; GBIF and Catalogue of Life cross-references; Wikipedia summaries.
+- Private: no account, location stays on the phone unless you ask for the places around you (then a position rounded to about a kilometre goes to iNaturalist), no third-party analytics.
+- Sources: iNaturalist taxonomy, names, openly licensed photos, checklists and records by month; GBIF and Catalogue of Life cross-references; GBIF maps of where species are recorded; Wikipedia summaries.
 - What counts: species rank or below, wild, not deleted. Captive or cultivated sightings and hybrids are left out by default and heard-only ones count; all three are settings.
 - Every rank the source uses is supported, not only the seven classic ones.
-- Later milestones, not yet built: local packs and "Nearby", statistics, maps, sync, imports, identification from photos.
+- Built in milestone 2: checklists of a place's species to tick off, which also rank search results.
+- Later milestones, not yet built: "Nearby", statistics, a map of your sightings, sync, imports, identification from photos.
 
 ## Brand Commitments
 

@@ -50,8 +50,8 @@ Build in this order, so each step is usable on its own:
 | Licensed and credited photos | Met. Photos with other licences are dropped before display |
 | Swap and split logic from the wren fixtures | Met, in the repository tests and on the Taxonomy updates screen |
 | At most 60 iNaturalist requests a minute | Met |
-| Screenshots of every screen; labels | Partly. 12 screens have screenshot tests in light mode at text scale 1.0, and 14 are checked for labels, tap targets and contrast. Dark mode and 2× text are still to add |
-| Backup round trip | Met: a backup restores sightings, taxa and settings into an empty database, and importing twice adds nothing |
+| Screenshots of every screen; labels | Partly. 22 screenshots cover 13 screens in light mode at text scale 1.0, three of them also in dark mode, and 19 screens are checked for labels, tap targets and contrast in both appearances. Screenshots at 2× text are still to add |
+| Backup round trip | Met: a backup restores sightings, taxa, settings, checklists and the place of each tick into an empty database, and importing twice adds nothing |
 
 **Left from milestone 1's designs**
 - A split suggests the species recorded nearest each sighting ([data model](05-data-model.md)); for now you choose each one yourself.
@@ -63,11 +63,26 @@ Build in this order, so each step is usable on its own:
 
 **Then:** internal testing on TestFlight and Google Play.
 
+## Milestone 2 · Checklists and Nearby
+
+Planned as "local packs": a downloaded list of an area's species, for offline search and ranking species near you first. It became checklists, after iGoTerra's: you choose a place and a group, Lifer downloads every species recorded there from research-grade iNaturalist records, and you tick them off as you see them. The same lists rank search results and make their species searchable offline.
+
+**Status (December 2026):** checklists are built.
+- The Lists tab, and New checklist: a place by name or around you, and one of 25 groups.
+- The checklist: photos, records, origin and status; ticking that logs a sighting in the place, with undo and a choice of date; filters for to find, seen here, lifers and in season; search; sorting by records, name or family; hiding introduced species; updating from iNaturalist.
+- The species page describes the species in the checklist's place or your region, with its records by month, and shows a world map of its records from GBIF.
+- Search ranks species on your checklists first.
+- Backups keep checklists, without their species, and the place of each tick.
+
+**Still to do**
+- The Nearby tab: species recorded around you that you have not seen.
+- Wikimedia Commons photos for species with no openly licensed photo on iNaturalist.
+- A panorama for the Lists tab, to match Tree and Profile.
+
 ## Later milestones
 
 | Milestone | Scope |
 |---|---|
-| **2 · Local packs and Nearby** | Download a region's species list (iNaturalist species counts, using v2 `fields=`); offline search over the pack; "near you" ranking; the Nearby tab (species recorded near you that you have not seen); Wikimedia Commons photo fallback |
 | **3 · Stats and lists** | Year, month and place lists; group progress; milestones (e.g. 250 species); a lifer timeline; charts |
 | **4 · Maps and places** | Map of your sightings; place management; a tile provider whose terms allow app use |
 | **5 · Your tree of life** | A phylogeny of everything you have seen, from Open Tree of Life (`induced_subtree`), drawn as a zoomable radial tree |
