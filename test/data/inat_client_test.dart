@@ -125,6 +125,25 @@ void main() {
       expect(match.storedId, 'NEW');
       expect(match.acceptedName, 'Nannus troglodytes');
     });
+
+    test('counts the records it can map for a Catalogue of Life taxon', () async {
+      final clients = fixtureClients();
+      final records = await clients.gbif.records('7CYVX');
+      expect(records.total, 14616233);
+      expect(clients.adapter.requests.single.uri.queryParameters, {
+        'checklistKey': GbifClient.colXrChecklistKey,
+        'taxonKey': '7CYVX',
+      });
+    });
+
+    test('maps a taxon over a pale or a dark world', () {
+      expect(GbifClient.worldBasemap(dark: false), endsWith('?style=gbif-geyser'));
+      expect(GbifClient.worldBasemap(dark: true), endsWith('?style=gbif-tuatara'));
+      final records = Uri.parse(GbifClient.worldRecords('7CYVX'));
+      expect(records.path, '/v2/map/occurrence/density/0/0/0@2x.png');
+      expect(records.queryParameters['taxonKey'], '7CYVX');
+      expect(records.queryParameters['checklistKey'], GbifClient.colXrChecklistKey);
+    });
   });
 
   group('INatClient for checklists', () {

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:lifer/core/clock.dart';
 import 'package:lifer/data/db/database.dart';
@@ -409,6 +412,40 @@ class TaxonRepository {
       await (_db.update(
         _db.taxa,
       )..where((t) => t.id.equals(id))).write(TaxaCompanion(authority: Value(match.authorship)));
+    }
+  }
+
+  /// Research-grade records of species [id] in each month of the year,
+  /// January first, in the iNaturalist place [placeId], or everywhere when it
+  /// is null. Kept for [staleAfter]; offline, an older copy is better than
+  /// none. Null when Lifer has never been able to fetch them.
+  Future<List<int>?> placeMonths(String id, int? placeId) async {
+    final inatId = (await taxon(id))?.inatId;
+    if (inatId == null) return null;
+    // Everywhere is stored as place 0, which iNaturalist does not use.
+    final key = placeId ?? 0;
+    final cached = await (_db.select(
+      _db.placeMonths,
+    )..where((m) => m.placeId.equals(key) & m.taxonId.equals(id))).getSingleOrNull();
+    final kept = cached == null
+        ? null
+        : [for (final count in jsonDecode(cached.counts) as List<dynamic>) (count as num).toInt()];
+    if (cached != null && _isFresh(cached.fetchedAt)) return kept;
+    try {
+      final counts = await _inat.monthCounts(taxonId: inatId, placeId: placeId);
+      await _db
+          .into(_db.placeMonths)
+          .insertOnConflictUpdate(
+            PlaceMonthsCompanion.insert(
+              placeId: key,
+              taxonId: id,
+              counts: jsonEncode(counts),
+              fetchedAt: _now().millisecondsSinceEpoch,
+            ),
+          );
+      return counts;
+    } on DioException {
+      return kept;
     }
   }
 

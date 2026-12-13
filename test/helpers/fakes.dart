@@ -194,6 +194,8 @@ const allFixtures = <String>[
   'inat/species_count_151817.json',
   'inat/species_count_3.json',
   'gbif/match_turdus_merula.json',
+  'inat/histogram_12716_6857.json',
+  'gbif/map_7CYVX.json',
   ...checklistFixtures,
 ];
 

@@ -37,8 +37,9 @@ class CreditsScreen extends StatelessWidget {
               const _Credit(
                 title: 'iNaturalist',
                 body:
-                    'Names in many languages, the classification, photos and species totals. '
-                    'Lifer is an independent app, not made by iNaturalist.',
+                    'Names in many languages, the classification, photos and species totals, '
+                    'the species recorded in each place for checklists, and when in the year '
+                    'they are recorded. Lifer is an independent app, not made by iNaturalist.',
                 links: [
                   ('inaturalist.org', 'https://www.inaturalist.org'),
                   ('Terms of use', 'https://www.inaturalist.org/terms'),
@@ -66,6 +67,17 @@ class CreditsScreen extends StatelessWidget {
                 links: [
                   ('catalogueoflife.org', 'https://www.catalogueoflife.org'),
                   ('gbif.org', 'https://www.gbif.org'),
+                ],
+              ),
+              const _Credit(
+                title: 'Maps of where species are recorded',
+                body:
+                    'Records from GBIF.org, shared there by museums, surveys and recording '
+                    'schemes. The base map is © OpenMapTiles © OpenStreetMap contributors.',
+                links: [
+                  ('gbif.org', 'https://www.gbif.org'),
+                  ('OpenMapTiles', 'https://openmaptiles.org'),
+                  ('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
                 ],
               ),
               const _Credit(

@@ -1,0 +1,14 @@
+{
+ "request": "https://api.gbif.org/v2/map/occurrence/density/capabilities.json?checklistKey=7ddf754f-d193-4cc9-b351-99906754a03b&taxonKey=7CYVX",
+ "status": 200,
+ "body": {
+  "minLat": -55,
+  "maxLat": 82,
+  "minLng": -123,
+  "maxLng": 184,
+  "minYear": 1575,
+  "maxYear": 2026,
+  "total": 14616233,
+  "generated": "2026-12-12T05:00Z"
+ }
+}

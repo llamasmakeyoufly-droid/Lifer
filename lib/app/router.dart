@@ -106,8 +106,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/taxon/:taxonId',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => SpeciesScreen(
-          key: ValueKey(state.pathParameters['taxonId']),
+          key: ValueKey(state.uri.toString()),
           taxonId: state.pathParameters['taxonId']!,
+          placeId: int.tryParse(state.uri.queryParameters['place'] ?? ''),
         ),
       ),
       GoRoute(

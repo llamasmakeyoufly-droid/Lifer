@@ -21,7 +21,10 @@ abstract final class Routes {
 
   static String checklist(String id) => '/lists/$id';
 
-  static String taxon(String taxonId) => '/taxon/${Uri.encodeComponent(taxonId)}';
+  /// A species or group. From a checklist, [placeId] is the checklist's
+  /// place, which the page then describes the species in.
+  static String taxon(String taxonId, {int? placeId}) =>
+      _withQuery('/taxon/${Uri.encodeComponent(taxonId)}', {'place': ?placeId?.toString()});
 
   static String treeAt(String taxonId) => '/tree/${Uri.encodeComponent(taxonId)}';
 

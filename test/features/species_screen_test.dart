@@ -27,6 +27,26 @@ void main() {
 
       await app.scrollTo(find.text('Your sightings'));
       expect(find.textContaining('Seen once, on'), findsOneWidget);
+
+      // When it is about in your region, from its records month by month.
+      await app.scrollTo(find.text('In the United Kingdom'));
+      expect(
+        find.text('32,912 research-grade records in the United Kingdom on iNaturalist.'),
+        findsOneWidget,
+      );
+      await app.scrollTo(find.text('Recorded all year, most often in April.'));
+      expect(find.bySemanticsLabel(RegExp(r'^April, 7,011 records$')), findsOneWidget);
+      expect(
+        app.adapter.requests.map((r) => r.uri.queryParameters),
+        contains(containsPair('place_id', '6857')),
+      );
+
+      // Where in the world it is recorded, from GBIF's map of the Catalogue
+      // of Life species.
+      await app.scrollTo(find.text("Where it's recorded"));
+      await app.scrollTo(find.textContaining('14,616,233 records with a location on GBIF.'));
+      expect(find.textContaining('© OpenStreetMap contributors'), findsOneWidget);
+
       await app.scrollTo(find.text('Where it sits in the tree'));
       expect(find.textContaining('Turdidae', findRichText: true), findsOneWidget);
       await app.scrollTo(find.text('About'));

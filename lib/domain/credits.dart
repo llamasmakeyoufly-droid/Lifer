@@ -1,4 +1,5 @@
 import 'package:lifer/domain/licences.dart';
+import 'package:lifer/domain/place_names.dart';
 
 /// Credits and labels for content shown from open sources.
 abstract final class Credits {
@@ -51,7 +52,7 @@ abstract final class Credits {
   /// "native" → "Native to the United Kingdom".
   static String? establishment(String? means, String regionName) {
     if (means == null || means.isEmpty) return null;
-    final place = regionName.startsWith('United') ? 'the $regionName' : regionName;
+    final place = placeInSentence(regionName);
     return switch (means) {
       'native' => 'Native to $place',
       'endemic' => 'Endemic to $place',

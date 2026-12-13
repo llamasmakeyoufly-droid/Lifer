@@ -309,12 +309,12 @@ class INatClient {
     }
   }
 
-  /// Research-grade records of [taxonId] in [placeId] in each month of the
-  /// year, January first.
-  Future<List<int>> monthCounts({required int taxonId, required int placeId}) async {
+  /// Research-grade records of [taxonId] in [placeId], or everywhere when it
+  /// is null, in each month of the year, January first.
+  Future<List<int>> monthCounts({required int taxonId, int? placeId}) async {
     final json = await _get('/observations/histogram', {
       'taxon_id': taxonId,
-      'place_id': placeId,
+      'place_id': ?placeId,
       'verifiable': true,
       'quality_grade': 'research',
       'interval': 'month_of_year',

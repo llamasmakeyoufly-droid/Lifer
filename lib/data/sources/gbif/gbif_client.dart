@@ -37,7 +37,16 @@ class ColMatch {
   String get storedId => acceptedId ?? colId;
 }
 
-/// GBIF's name-matching API, used to find each species' Catalogue of Life ID.
+/// What GBIF holds for a taxon's occurrence map.
+class GbifRecords {
+  const new({required this.total});
+
+  /// Occurrence records with coordinates, from every dataset GBIF shares.
+  final int total;
+}
+
+/// GBIF's name-matching API, used to find each species' Catalogue of Life
+/// ID, and its maps of where each taxon has been recorded.
 class GbifClient {
   new(this._dio, {this.baseUrl = 'https://api.gbif.org'});
 
@@ -65,6 +74,27 @@ class GbifClient {
     );
     return parseMatch(response.data ?? const {});
   }
+
+  /// How many records GBIF can map for the Catalogue of Life taxon [colId].
+  Future<GbifRecords> records(String colId) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '$baseUrl/v2/map/occurrence/density/capabilities.json',
+      queryParameters: {'checklistKey': colXrChecklistKey, 'taxonKey': colId},
+    );
+    return GbifRecords(total: (response.data?['total'] as num?)?.toInt() ?? 0);
+  }
+
+  /// The whole world, Web Mercator zoom 0, as a 1024-pixel image: a plain
+  /// basemap from GBIF's tile server, pale or [dark].
+  static String worldBasemap({required bool dark}) =>
+      'https://tile.gbif.org/3857/omt/0/0/0@2x.png?style=${dark ? 'gbif-tuatara' : 'gbif-geyser'}';
+
+  /// Where GBIF has records of the Catalogue of Life taxon [colId], to lay
+  /// over [worldBasemap]: green hexagons, darker where there are more.
+  static String worldRecords(String colId) =>
+      'https://api.gbif.org/v2/map/occurrence/density/0/0/0@2x.png?srs=EPSG:3857'
+      '&checklistKey=$colXrChecklistKey&taxonKey=${Uri.encodeQueryComponent(colId)}'
+      '&bin=hex&hexPerTile=70&style=green2.poly';
 
   static ColMatch? parseMatch(Map<String, dynamic> json) {
     final usage = json['usage'];

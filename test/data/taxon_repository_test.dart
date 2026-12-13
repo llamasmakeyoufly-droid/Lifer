@@ -130,4 +130,31 @@ void main() {
     expect(ids.single.value, '7CYVX');
     expect((await taxa.taxon('inat:12716'))!.authority, 'Linnaeus, 1758');
   });
+
+  group('records through the year', () {
+    const blackbirdInTheUk = [2505, 2235, 3020, 7011, 5275, 4052, 2567, 1135, 807, 888, 1622, 1795];
+
+    setUp(() => taxa.refreshDetails('inat:12716', names: ukNames));
+
+    test('are fetched once, then kept while fresh', () async {
+      expect(await taxa.placeMonths('inat:12716', 6857), blackbirdInTheUk);
+      final asked = adapter.requests.length;
+      expect(await taxa.placeMonths('inat:12716', 6857), blackbirdInTheUk);
+      expect(adapter.requests, hasLength(asked));
+    });
+
+    test('are asked for again once stale, and an old copy serves offline', () async {
+      await taxa.placeMonths('inat:12716', 6857);
+      clock.now = clock.now.add(TaxonRepository.staleAfter * 2);
+      adapter.offline = true;
+      final asked = adapter.requests.length;
+      expect(await taxa.placeMonths('inat:12716', 6857), blackbirdInTheUk);
+      expect(adapter.requests.length, greaterThan(asked));
+    });
+
+    test('are unknown offline until first fetched', () async {
+      adapter.offline = true;
+      expect(await taxa.placeMonths('inat:12716', 6857), isNull);
+    });
+  });
 }

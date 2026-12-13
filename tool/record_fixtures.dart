@@ -82,6 +82,11 @@ final fixtures = <String, String>{
       '&quality_grade=research&interval=month_of_year&date_field=observed',
   'gbif/match_turdus_merula.json':
       'https://api.gbif.org/v2/species/match?checklistKey=$_colXr&scientificName=Turdus%20merula&kingdom=Animalia&taxonRank=SPECIES',
+  'inat/histogram_12716_6857.json':
+      '$_inat/observations/histogram?taxon_id=12716&place_id=6857&verifiable=true'
+      '&quality_grade=research&interval=month_of_year&date_field=observed',
+  'gbif/map_7CYVX.json':
+      'https://api.gbif.org/v2/map/occurrence/density/capabilities.json?checklistKey=$_colXr&taxonKey=7CYVX',
 };
 
 Future<void> main(List<String> args) async {

@@ -10,28 +10,35 @@ import 'package:lifer/app/theme/theme.dart';
 import 'package:lifer/app/widgets/common.dart';
 import 'package:lifer/app/widgets/field_photo_header.dart';
 import 'package:lifer/app/widgets/group_icon.dart';
+import 'package:lifer/app/widgets/month_bars.dart';
 import 'package:lifer/app/widgets/photos.dart';
 import 'package:lifer/app/widgets/remote_photo.dart';
 import 'package:lifer/app/widgets/rich_summary.dart';
 import 'package:lifer/app/widgets/taxon_widgets.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/data/sources/gbif/gbif_client.dart';
 import 'package:lifer/domain/credits.dart';
 import 'package:lifer/domain/taxonomy.dart';
 import 'package:lifer/features/life_list/life_list_providers.dart';
 import 'package:lifer/features/sighting/sighting_status.dart';
+import 'package:lifer/features/species/season_text.dart';
 import 'package:lifer/features/species/species_providers.dart';
 import 'package:lifer/features/tree/taxon_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Everything about one taxon: photos, names, your sightings, where it sits
-/// in the tree, a summary and its sources. Shows the cache at once and
-/// refreshes in the background.
+/// Everything about one taxon: photos, names, your sightings, when and
+/// where it is recorded, where it sits in the tree, a summary and its
+/// sources. Shows the cache at once and refreshes in the background.
 class SpeciesScreen extends ConsumerWidget {
-  const new({required this.taxonId, super.key});
+  const new({required this.taxonId, super.key, this.placeId});
 
   final String taxonId;
+
+  /// The place of the checklist the page was opened from, which it then
+  /// describes the species in, rather than your region.
+  final int? placeId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,14 +74,15 @@ class SpeciesScreen extends ConsumerWidget {
         ),
       );
     }
-    return _SpeciesPage(taxon: row);
+    return _SpeciesPage(taxon: row, placeId: placeId);
   }
 }
 
 class _SpeciesPage extends ConsumerWidget {
-  const new({required this.taxon});
+  const new({required this.taxon, this.placeId});
 
   final TaxonRow taxon;
+  final int? placeId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,6 +112,8 @@ class _SpeciesPage extends ConsumerWidget {
                     _InactiveNotice(taxon: taxon),
                   ],
                   _YourSightings(taxon: taxon, sightings: sightings),
+                  _Local(taxon: taxon, placeId: placeId),
+                  _Distribution(taxon: taxon),
                   _Classification(taxon: taxon),
                   _About(taxon: taxon),
                   _Sources(taxon: taxon),
@@ -571,9 +581,9 @@ class _YourSightingsState extends ConsumerState<_YourSightings> {
   }
 }
 
-/// "First seen 14 Mar, last heard 20 May, at 2 places." or, for one
-/// sighting, "Seen once, on 14 Mar at Garden.", each verb true to how the
-/// sighting was made.
+/// "First seen 14 Mar, last heard today, at 2 places." or, for one
+/// sighting, "Seen once, on 14 Mar.", each verb true to how the sighting was
+/// made. One sighting's place is in its row just below.
 String _summary({
   required SightingRow first,
   required SightingRow last,
@@ -586,16 +596,192 @@ String _summary({
     Evidence.heard => 'heard',
     Evidence.sign || Evidence.other => 'recorded',
   };
+  // "today" rather than "Today" within the sentence.
+  String date(SightingRow s) => switch (day(s)) {
+    'Today' => 'today',
+    'Yesterday' => 'yesterday',
+    final d => d,
+  };
   if (count == 1) {
-    final once = '${capitaliseFirst(how(first))} once, on ${day(first)}';
-    return places.length == 1 ? '$once at ${places.single}.' : '$once.';
+    final when = switch ((first.precision, date(first))) {
+      (DatePrecision.month || DatePrecision.year, final d) => 'in $d',
+      (_, final d && ('today' || 'yesterday')) => d,
+      (_, final d) => 'on $d',
+    };
+    return '${capitaliseFirst(how(first))} once, $when.';
   }
   final where = switch (places.length) {
     0 => '',
     1 => ', always at ${places.single}',
     final n => ', at ${Format.count(n)} places',
   };
-  return 'First ${how(first)} ${day(first)}, last ${how(last)} ${day(last)}$where.';
+  return 'First ${how(first)} ${date(first)}, last ${how(last)} ${date(last)}$where.';
+}
+
+/// The species in one place: your checklist's, when the page was opened
+/// from one, otherwise your region. How many records it has there, its
+/// origin and status there when a checklist says, and its records in each
+/// month of the year.
+class _Local extends ConsumerWidget {
+  const new({required this.taxon, required this.placeId});
+
+  final TaxonRow taxon;
+  final int? placeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!taxon.isSpeciesOrBelow || taxon.inatId == null) return const SizedBox.shrink();
+    final text = context.textStyles;
+    final colors = context.colors;
+    final region = ref.watch(settingsProvider.select((s) => s.region));
+    final checklistPlace = placeId;
+    final fromChecklist = checklistPlace == null
+        ? null
+        : ref.watch(speciesInPlaceProvider((taxon.id, checklistPlace)));
+    // Wait for the checklist, so as not to show the region first.
+    if (fromChecklist != null && fromChecklist.isLoading) return const SizedBox.shrink();
+    final local = fromChecklist?.value;
+    final place = local == null
+        ? (id: region.placeId, name: region.placeId == null ? null : region.name)
+        : (id: checklistPlace, name: local.placeName);
+    final months = ref.watch(placeMonthsProvider((taxon.id, place.id)));
+    // The months are usually cached; wait for them rather than grow later.
+    if (months.isLoading && !months.hasValue) return const SizedBox.shrink();
+    final counts = months.value;
+    final species = local?.species;
+    // Offline, a checklist of the place still knows how many records there
+    // are, though not when in the year they were made.
+    final total = counts == null
+        ? species?.recordCount
+        : counts.fold(0, (sum, count) => sum + count);
+    if (total == null) return const SizedBox.shrink();
+
+    final where = switch (place.name) {
+      final name? => ' ${Format.inPlace(name)}',
+      null => '',
+    };
+    final status = Credits.iucnLevelLabel(species?.statusIucn);
+    final facts = [
+      if (species?.establishment case final origin? when origin != 'native')
+        ('Origin', capitaliseFirst(origin)),
+      if (status != null)
+        (
+          'Status',
+          [
+            if (species?.statusPlace case final statusPlace?) '$status in $statusPlace' else status,
+            ?species?.statusAuthority,
+          ].join(', '),
+        ),
+    ];
+    final season = counts == null ? null : SeasonText.describe(counts);
+    final month = ref.watch(clockProvider)().month;
+
+    return _Section(
+      title: switch (place.name) {
+        final name? => capitaliseFirst(Format.inPlace(name)),
+        null => 'Through the year',
+      },
+      children: [
+        Text(
+          total == 0
+              ? 'No research-grade records$where on iNaturalist yet.'
+              : '${total == 1 ? '1 research-grade record' : '${Format.count(total)} research-grade records'}'
+                    '$where on iNaturalist${place.name == null ? ', worldwide' : ''}.',
+          style: text.bodyMedium?.copyWith(color: colors.ink2),
+        ),
+        if (facts.isNotEmpty) ...[
+          const SizedBox(height: Insets.xs),
+          for (final (label, value) in facts) _Fact(label: label, value: value),
+        ],
+        if (counts != null && total > 0) ...[
+          const SizedBox(height: Insets.md),
+          Text('Through the year', style: text.labelMedium?.copyWith(color: colors.muted)),
+          const SizedBox(height: Insets.xs),
+          MonthBars(counts: counts, month: month),
+          if (season != null) ...[
+            const SizedBox(height: Insets.sm),
+            Text(season, style: text.bodyMedium?.copyWith(color: colors.ink2)),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// Where in the world GBIF has records of the species, on a small map: green
+/// hexagons, darker where there are more.
+class _Distribution extends ConsumerWidget {
+  const new({required this.taxon});
+
+  final TaxonRow taxon;
+
+  /// The map runs from 75° north to 60° south, as fractions of the height of
+  /// the square Web Mercator world.
+  static const double _north = 0.1773;
+  static const double _south = 0.7096;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!taxon.isSpeciesOrBelow) return const SizedBox.shrink();
+    final ids = ref.watch(taxonExternalIdsProvider(taxon.id)).value ?? const [];
+    final colId = ids.where((e) => e.system == 'col').firstOrNull?.value;
+    if (colId == null || colId.isEmpty) return const SizedBox.shrink();
+    final records = ref.watch(gbifRecordsProvider(colId)).value;
+    if (records == null || records.total == 0) return const SizedBox.shrink();
+    final text = context.textStyles;
+    final colors = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return _Section(
+      title: "Where it's recorded",
+      children: [
+        Semantics(
+          image: true,
+          label: 'World map, shaded where GBIF has records of ${taxon.displayName}',
+          child: ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.box),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  Widget layer(String url, Widget placeholder) => Positioned(
+                    left: 0,
+                    top: -_north * width,
+                    width: width,
+                    height: width,
+                    child: RemotePhoto(url: url, placeholder: placeholder, fit: BoxFit.fill),
+                  );
+                  return SizedBox(
+                    height: (_south - _north) * width,
+                    child: Stack(
+                      children: [
+                        layer(
+                          GbifClient.worldBasemap(dark: dark),
+                          ColoredBox(color: colors.sheet2),
+                        ),
+                        layer(GbifClient.worldRecords(colId), const SizedBox.shrink()),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Insets.sm),
+        Text(
+          '${Format.count(records.total)} ${records.total == 1 ? 'record' : 'records'} '
+          'with a location on GBIF. The darker the hexagon, the more records in it.',
+          style: text.bodyMedium?.copyWith(color: colors.ink2),
+        ),
+        const SizedBox(height: Insets.xxs),
+        Text(
+          'Records from GBIF.org. Map © OpenMapTiles © OpenStreetMap contributors.',
+          style: text.bodySmall?.copyWith(color: colors.muted),
+        ),
+      ],
+    );
+  }
 }
 
 /// One sighting as a line: the date in the first column, then where and how.

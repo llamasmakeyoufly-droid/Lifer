@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/domain/place_names.dart';
 
 /// Dates and numbers as people in the UK write them (en-GB by default).
 abstract final class Format {
@@ -70,6 +71,10 @@ abstract final class Format {
           };
     return '$n$suffix';
   }
+
+  /// "in Norfolk", "in the United Kingdom": a place's name after "in", with
+  /// "the" before names that take it.
+  static String inPlace(String name) => 'in ${placeInSentence(name)}';
 
   // Calendar days, ignoring the time and the time zone of the value.
   static int _dayNumber(DateTime d) =>

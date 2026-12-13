@@ -322,6 +322,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
             itemBuilder: (context, i) => switch (items[i]) {
               final ChecklistEntry entry => _EntryRow(
                 entry: entry,
+                placeId: checklist.placeId,
                 seen: seen(entry),
                 scientificFirst: scientificFirst,
                 onToggle: (name) => unawaited(_toggle(checklist, entry, name: name)),
@@ -718,12 +719,16 @@ class _Summary extends StatelessWidget {
 class _EntryRow extends StatelessWidget {
   const new({
     required this.entry,
+    required this.placeId,
     required this.seen,
     required this.scientificFirst,
     required this.onToggle,
   });
 
   final ChecklistEntry entry;
+
+  /// The checklist's place, which the species page then describes it in.
+  final int placeId;
   final bool seen;
   final bool scientificFirst;
 
@@ -752,7 +757,7 @@ class _EntryRow extends StatelessWidget {
       children: [
         Expanded(
           child: PressableSurface(
-            onTap: () => unawaited(context.push(Routes.taxon(taxon.id))),
+            onTap: () => unawaited(context.push(Routes.taxon(taxon.id, placeId: placeId))),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 Insets.screen,

@@ -175,6 +175,28 @@ class ChecklistRepository {
   Future<ChecklistRow?> checklist(String id) =>
       (_db.select(_db.checklists)..where((c) => c.id.equals(id))).getSingleOrNull();
 
+  /// What your checklists of the place [placeId] say about species
+  /// [taxonId]: the place's name, and the species' line on one of them, when
+  /// one holds it. Null when you have no checklist of the place.
+  Future<({String placeName, ChecklistSpeciesRow? species})?> speciesInPlace(
+    String taxonId,
+    int placeId,
+  ) async {
+    final c = _db.checklists;
+    final cs = _db.checklistSpecies;
+    final query =
+        _db.select(c).join([
+            leftOuterJoin(cs, cs.checklistId.equalsExp(c.id) & cs.taxonId.equals(taxonId)),
+          ])
+          ..where(c.placeId.equals(placeId))
+          // A checklist holding the species first: SQLite sorts nulls last here.
+          ..orderBy([OrderingTerm.desc(cs.recordCount)])
+          ..limit(1);
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+    return (placeName: row.readTable(c).placeName, species: row.readTableOrNull(cs));
+  }
+
   /// The checklist with its species, updated as you tick species off, log
   /// sightings or photos arrive.
   Stream<ChecklistView?> watchView(String id, CountingRules rules) => _watch({

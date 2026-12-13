@@ -198,6 +198,41 @@ void main() {
   );
 
   testApp(
+    "a species' page tells you about it in the checklist's place",
+    location: Routes.checklist(dragonfliesId),
+    seed: (db) => seedDragonflies(db, ticked: [commonDarter]),
+    (app) async {
+      await _press(app.tester, find.text('Common Darter'));
+      await app.scrollTo(find.text('Your sightings'));
+      expect(find.text('Seen once, today.'), findsOneWidget);
+      await app.scrollTo(find.text('In Norfolk'));
+      expect(find.text('856 research-grade records in Norfolk on iNaturalist.'), findsOneWidget);
+      await app.scrollTo(find.text('Recorded from June to November, most often in September.'));
+      expect(find.bySemanticsLabel(RegExp(r'^September, 272 records$')), findsOneWidget);
+      expect(
+        app.adapter.requests.map((r) => r.uri.queryParameters),
+        contains(containsPair('place_id', '30379')),
+      );
+    },
+  );
+
+  testApp(
+    "without the months, a species' page still has what the checklist knows",
+    location: Routes.checklist(dragonfliesId),
+    seed: seedDragonflies,
+    (app) async {
+      // There are no records of Brown Hawkers by month in the fixtures, as
+      // when you are offline.
+      await app.type('brown hawker');
+      await _press(app.tester, find.text('Brown Hawker'));
+      await app.scrollTo(find.text('In Norfolk'));
+      expect(find.text('76 research-grade records in Norfolk on iNaturalist.'), findsOneWidget);
+      expect(find.text('Vulnerable in Europe, IUCN'), findsOneWidget);
+      expect(find.text('Through the year'), findsNothing);
+    },
+  );
+
+  testApp(
     'deleting a checklist keeps the species you ticked off',
     location: Routes.checklist(dragonfliesId),
     seed: (db) => seedDragonflies(db, ticked: [commonDarter]),

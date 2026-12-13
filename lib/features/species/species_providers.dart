@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lifer/app/providers.dart';
 import 'package:lifer/data/db/database.dart';
 import 'package:lifer/data/repositories/sighting_repository.dart';
+import 'package:lifer/data/sources/gbif/gbif_client.dart';
 
 final StreamProviderFamily<TaxonRow?, String> taxonProvider = StreamProvider.autoDispose
     .family<TaxonRow?, String>((ref, id) => ref.watch(taxonRepositoryProvider).watchTaxon(id));
@@ -68,3 +69,23 @@ final FutureProviderFamily<void, String> refreshTaxonProvider = FutureProvider.a
         // The cross-reference is a nicety; the page works without it.
       }
     });
+
+/// Research-grade records of a species in each month, January first: in an
+/// iNaturalist place, or everywhere when it is null.
+final FutureProviderFamily<List<int>?, (String, int?)> placeMonthsProvider = FutureProvider
+    .autoDispose
+    .family<List<int>?, (String, int?)>(
+      (ref, key) => ref.read(taxonRepositoryProvider).placeMonths(key.$1, key.$2),
+    );
+
+/// What your checklists of a place say about a species: the place's name and
+/// the species' line, if one holds it.
+final FutureProviderFamily<({String placeName, ChecklistSpeciesRow? species})?, (String, int)>
+speciesInPlaceProvider = FutureProvider.autoDispose
+    .family<({String placeName, ChecklistSpeciesRow? species})?, (String, int)>(
+      (ref, key) => ref.read(checklistRepositoryProvider).speciesInPlace(key.$1, key.$2),
+    );
+
+/// How many records GBIF can map for a Catalogue of Life taxon.
+final FutureProviderFamily<GbifRecords, String> gbifRecordsProvider = FutureProvider.autoDispose
+    .family<GbifRecords, String>((ref, colId) => ref.read(gbifClientProvider).records(colId));
