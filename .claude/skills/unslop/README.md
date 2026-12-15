@@ -1,0 +1,9 @@
+# unslop skill
+
+A Claude Code skill by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)). It turns an AI-looking interface into a designed one. It lists the signs of slop it finds, proposes a direction and waits for your answer, then fixes the screen in nine passes: spacing, colour, icons, copy, type, layout, details, visuals and motion. Claude Code loads it when a task matches the description at the top of `SKILL.md`, and you can also type `/unslop`.
+
+- **Where it fits:** it is written for web code (HTML, CSS, React, Vue, Tailwind), so in this repository it suits mockups and web pages best. For the Flutter screens, `DESIGN.md` still sets the palette, type and components.
+- **What it runs:** `scripts/snapshot.mjs` loads one page you point it at and saves a copy and a screenshot of it. `scripts/story.mjs` records a short video of a screen being unslopped, from a server that only this machine can reach and that serves only the story file's folder; its videos carry a small `unslop by @heydamir` credit. Both need Node and Playwright, and the video also needs ffmpeg. When a landing page needs a generated image, the skill shows the prompt and asks before using any paid image service.
+- **Source:** the `skills/unslop` folder and `LICENSE` from [heydamir/unslop](https://github.com/heydamir/unslop) (commit `896748a`, 11 December 2026), unchanged, under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence in `LICENSE`, which also holds its disclaimer of warranties. Its README, examples, tests and plugin files are left out.
+- **Updating:** read the newer files first, copy the same set over, and change the commit above. If you install the plugin instead (`claude plugin install unslop --marketplace heydamir/unslop`), delete this folder, or `/unslop` keeps running this copy.
+- **Turning it off:** delete this folder.
